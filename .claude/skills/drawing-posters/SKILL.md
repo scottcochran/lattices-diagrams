@@ -24,8 +24,11 @@ skill is how each of those is done here, with this repository's library, and the
     `d_f1_departures.py`;
   - a long list as tables in columns, with tables that count it: `d_f2_index.py` (`COLUMNS`);
   - a chain of files in rows, an arrow from each to the next: `d_t1_trace_imports.py` (`PATH`);
-  - the declarations of one file with arrows, placed by hand: `d_r3_paper4.py` (`PLACE`, `EXPECTED`). Papers
-    1 to 3 are to be drawn from it.
+  - a paper's start file, statement by statement: `d_r4_paper3.py` or `d_r3_paper4.py`. The drawing and the
+    checks are in `paper.py`, which is not a poster; the module records `SECTIONS`, `STATED`, `AMONG`,
+    `PLACE`, `EXPECTED`, `INDEXED`, `OUTSIDE`, `N_UNNAMED` and `N_DEPARTURES`, writes `reading(ctx)`,
+    `key(ctx)` and `UNNAMED`, and hands each to `paper.build` by name in its own `build()`, so that
+    `check-expectations.py` sees every record read. Every sentence of `key` is computed or raises.
 
 ## The module
 

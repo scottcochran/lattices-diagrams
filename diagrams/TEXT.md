@@ -10,14 +10,14 @@ licence. Nothing on a poster is quoted from a paper: the papers are not read.
 
 | What | Where it is drawn | How it is marked |
 |---|---|---|
-| A declaration's text, whole, comments and blank lines left out | R3, the Lean panel of every card; R1, band 2, the proposition and the Challenge theorem | a white panel in the code face, wrapped; a wrapped line continues four columns in |
+| A declaration's text, whole, comments and blank lines left out | R3 and R4, the Lean panel of every card; R1, band 2, the proposition and the Challenge theorem | a white panel in the code face, wrapped; a wrapped line continues four columns in |
 | A theorem's statement, and the count of the lines of its proof | R1, band 2, the card "The proof" | the same panel; the line in grey italics is the diagram's |
 | The `import` line of a Solution file for the example | R1, band 2 | the same panel, the other lines counted in grey italics |
-| A docstring, whole | R3, every card, in italics | italics; its paragraphs joined |
-| A docstring's first paragraph | R1, band 2; R3, the table of band 3 | italics, or a table cell; abridged at 420 or 230 characters with " …" |
-| The paragraphs "What the paper proves" and "What is assumed" of a start file's head | R1, band 1, as bullets; R3, band 1, whole | bullets under the bold label, abridged with " …" on R1; a card with the pill "quoted" on R3 |
-| The paragraphs "Conventions" and "Where things are" of the head of `PaperDefs/P04.lean` | R3, band 1 | cards with the pill "quoted" |
-| The headings of `PaperDefs/P04.lean` | R3: the table of band 1, the legend, a statement's pill | as written |
+| A docstring, whole | R3 and R4, every card, in italics | italics; its paragraphs joined |
+| A docstring's first paragraph | R1, band 2; R3 and R4, the table of band 3 | italics, or a table cell; abridged at 420 or 230 characters with " …" |
+| The paragraphs "What the paper proves" and "What is assumed" of a start file's head | R1, band 1, as bullets; R3 and R4, band 1, whole | bullets under the bold label, abridged with " …" on R1; a card with the pill "quoted" on R3 and R4 |
+| The paragraphs "Conventions" and "Where things are" of the head of `PaperDefs/P04.lean` and `PaperDefs/P03.lean` | R3 and R4, band 1 | cards with the pill "quoted" |
+| The headings of `PaperDefs/P04.lean` and `PaperDefs/P03.lean` | R3 and R4: the table of band 1, the legend, a statement's pill | as written |
 | The comment at the head of a Solution file | R1, band 2, in italics; T1, card 104 | italics |
 | A file's title, the `# ` line of its head comment, whole | T1, the title of a card | the card's title; a file with no title has its path there, in the code face |
 | The first paragraph of a file's head | T1, a card's line in italics | italics; abridged at 200 characters with " …" |
@@ -28,16 +28,16 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 
 | What | From | Where |
 |---|---|---|
-| A paper's title, start file and file name | `README.md`, the table "The papers" | R1, band 1; R3, the subtitle, in quotation marks |
+| A paper's title, start file and file name | `README.md`, the table "The papers" | R1, band 1; R3 and R4, the subtitle, in quotation marks |
 | The numbers of main and further statements | the same table, and "What is formalized" | R1, band 3, the columns headed "README" |
 | Three paragraphs of "How to check it" | `README.md` | R1, band 4, cards with the pill "quoted" |
-| The first paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | R3, band 1, the card "Conventions", after the words "The README" |
+| The first paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | R3 and R4, band 1, the card "Conventions", after the words "The README" |
 | The line on a folder | `README.md`, the table "How the files are laid out" | R2, a card's first bullet and the header of band 3, in quotation marks |
 | The comment above a library's table, whole | `lakefile.toml` | R2, a card's line in italics; the pill takes its first word where that is "Trusted" or "Untrusted" |
 | A configuration, as its JSON reads, the list of names cut | `comparator-papers2to4.json` | R1, band 2, a code panel |
-| The heading a Challenge theorem stands under | `Challenge/*.lean` | R1, the tables' headers; R3, a statement's bullet, in quotation marks |
-| The printed numbers a declaration is listed under | `docs/INDEX.md` | R3, a card's footer, after "Index" |
-| The three bullets on paper 4 | `docs/departures.md` | R3, band 3, a card titled "… quoted" |
+| The heading a Challenge theorem stands under | `Challenge/*.lean` | R1, the tables' headers; R3 and R4, a statement's bullet, in quotation marks |
+| The printed numbers a declaration is listed under | `docs/INDEX.md` | R3 and R4, a card's footer, after "Index" |
+| The three bullets on paper 4, the four on paper 3 | `docs/departures.md` | R3 and R4, band 3, a card titled "… quoted" |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -56,11 +56,11 @@ files'.
   diagram checks".
 - On R2: every number of a card's bullets and footer, the whole table of imports, both tables of folders, and
   the card "The lakefile's comments, beside the import lines".
-- On R3: the table of headings, the table of names of other files, the footer of every card (file and line,
+- On R3 and R4: the table of headings, the table of names of other files, the footer of every card (file and line,
   "Names of"), the chain under a statement (the Challenge theorem, its number among the configuration's, the
   proof's file, line and length), every arrow, and the table of further statements but for its docstring column.
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
-  `src/lat.py`), on R3 the heading of the file (`SECTIONS`). The hues carry no meaning.
+  `src/lat.py`), on R3 and R4 the heading of the file (`SECTIONS`). The hues carry no meaning.
 - The file and line at the foot of a card, and the link to it.
 - On F1: every line under a bullet's text (the items, the compared propositions and other declarations, the
   counts of names; for a folder or file, its files, declarations and lines of code), and the foot of a card
@@ -94,6 +94,11 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R3 | band 2: six declarations take `x : Parameters` from a `variable` line, so no arrow runs to them | computed from the `variable` lines in force |
 | R3 | "Read: the last three rows": the statements fall into three groups by the notions they name | `EXPECTED`; the wording is a reading of it, and says so |
 | R3 | "Read: this diagram" | every clause is one of the checks above; `N_UNNAMED` |
+| R4 | band 1: the file's 19 statements are the README's 19 main statements, 8 and 11 by the file's headings | `STATED`, `AMONG`, and a check against the Challenge file |
+| R4 | band 2: no statement names another; how many arrows of each kind | `EXPECTED`; a check that no arrow leaves a statement |
+| R4 | band 2: `A.FindsInLinearTime` is read as `TwoForms.FindsInLinearTime` where the text binds `A : TwoForms`; the text of `AttacksLWE` names `Common.AttacksLWE` of another file, not itself | a check that the arrow from `TwoForms.FindsInLinearTime` to `Theorem_A`, and the name `QL.Common.AttacksLWE` of `PaperDefs/Common/Circuits` in the card's text, are what the reader gives |
+| R4 | "Read: the arrows into the statements": four statements name `AttacksLWE` and `SolvesByCalls` alone; `Theorem_20_1` names them and four more; `Theorem_A` names seven, the most; two statements name no declaration of the file; the notions named by most statements | computed from `EXPECTED`; the build fails if `Theorem_20_1` comes to name the most or loses the two, or a statement names nothing at all. That the placing follows "distinguishers, attacks by coherent calls, Section 21" is a reading, and says so |
+| R4 | "Read: this diagram" | every clause is one of the checks above |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -104,12 +109,13 @@ Interpretations, each computed or behind a check that fails the build when the d
 
 ## 5. Relations the source does not state
 
-- **An arrow on R3**, and the arrow from the proposition to the proof on R1, is inferred: the text of one
+- **An arrow on R3 or R4**, and the arrow from the proposition to the proof on R1, is inferred: the text of one
   declaration, after its own name, holds an identifier that `Proof.resolve` (`src/lat.py`) reads as the other.
   It looks under the namespaces around the declaration and under the declaration's own name, then under the
-  namespaces it opens; a name `v.f` it reads as `T.f` where the text or a `variable` line binds `v : T`. Lean's
-  own resolution is not run. The pairs are recorded in `EXPECTED`, and R3's 52 were read against the file by eye
-  on 2026.12.06.
+  namespaces it opens; a name `v.f` it reads as `T.f` where the text or a `variable` line binds `v : T`, in brackets or after a
+  binder such as `∃ A : TwoForms,`; where nothing binds a lower-case `v`, as `N.f` if exactly one visible
+  namespace `N` that ends in a capitalised name has an `f`. Lean's own resolution is not run. The pairs are
+  recorded in `EXPECTED`, and R3's 52 and R4's 76 were read against the files by eye on 2026.12.06.
 - **The other arrows of R1's chain** are of four kinds, each stated in the files: the Challenge theorem writes
   the proposition as `_root_.P`; the configuration lists the theorem's name and names the Challenge and Solution
   modules; the Solution file has an `import` line for the proof's file.
@@ -127,15 +133,15 @@ Interpretations, each computed or behind a check that fails the build when the d
   `…_detailed` a pattern of names. The build checks that the folder has each.
 - **An item's place** (F2) is the first of `PaperDefs/`, `PaperDetails/`, `S/` and `Q/` under which the document
   lists a file for it. The document gives the files; "first" and the colour are the diagram's.
-- **Where a name of the index is declared** (F2, F1, R3): the document writes names short. The reader looks in
+- **Where a name of the index is declared** (F2, F1, R3, R4): the document writes names short. The reader looks in
   the file the document gives, for a declaration whose full name is the written one under `QL.` or `QL.P0n.`
   or as written, and failing that for a field of that name in a structure or class the file declares. 5,119 of
   the 5,207 are found the first way and 88 the second (`N_NAMES`).
 - **The chain of T1** is one of several of its length: at 10 of its 104 steps two or more imports have equally
   long chains below them, and the first by path is taken. The folder a file is counted under is the diagram's
   (`group` in `src/d_t1_trace_imports.py`): the first folder under `proof/QL`, else the library's.
-- **The placing of R3's cards** is the diagram's (`PLACE`): a card below all it names, the statements grouped by
-  what they name and not in the file's order.
+- **The placing of R3's and R4's cards** is the diagram's (`PLACE`): a card below all it names, the statements
+  grouped by what they name and not in the file's order.
 
 ## 6. What is not used
 

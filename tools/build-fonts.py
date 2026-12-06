@@ -99,6 +99,11 @@ WANT = _ranges(
     # fraktur, sans-serif and double-struck letters, and a few accented letters.
     "ǎȟȲȳȷʲʳˡˢϰᗮᴴᴹᴺᵀᵁᵃᵇᵈᵉᵏᵐᵒᵖᵗᵢᵥᶜᶠḠḡṼẐẽỸᾱῑ‾⁄⁅⁆↥↾↿⊓⊔⋊⋖⋙▷◁♭♮♯⟮⟯⤳⥤⦃⦄⨅⨆⨍⨯⬝ⱼ"
     "𝐞𝓀𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔲𝔴𝕜𝖤𝖥𝖦𝖪𝖬𝖴𝖺𝖻𝖼𝖿𝗀𝗆𝗇𝗎𝟭"
+    # What the Lean files and documents of lattices/ set beyond the above, read at 6bb031d7ec from PaperDefs/,
+    # PaperDetails/, Challenge/, Solution/, CryptoDefs/, ConsistencyDefs/ and docs/: bold letters for matrices
+    # and vectors, sans-serif and fraktur letters, and five operators. One more they set, ᗮ, is above and in no
+    # face.
+    "ṽ⅔∸∼⊏⪯⫶𝐀𝐁𝐚𝐛𝐫𝐬𝔥𝖲𝖽𝗄𝗉𝚲"
 )
 
 

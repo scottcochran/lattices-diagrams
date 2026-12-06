@@ -254,7 +254,8 @@ def arrows(c, pos, rowof, edges, accent, vg, g, x0, x1, ncols, colx, dashed=(), 
     def gx_of(gx, a, b):
         es = sorted(gutter_use[gx])
         i, n = es.index((a, b)), len(es)
-        return gx + (i - (n - 1) / 2) * min(10, 56 / n)
+        room = g - 8 if gx in gutter_x else 56         # a margin is 56 wide whatever the gutter
+        return gx + (i - (n - 1) / 2) * min(10, room / n)
 
     for kind, a, b, data in plans:
         acc = "amber" if (a, b) in dashed else accent(a)

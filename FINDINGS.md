@@ -88,9 +88,36 @@ contributions.
     equally long chain below it, so it is one of several. The 105 files hold 20,436 of the folder's 650,600
     lines of code. T1: `PATH`; R2: `N_CHAIN`.
 
+## Paper 3, statement by statement
+
+17. **"Main" means two things for paper 3 as well, and its heading holds two notions.** The README counts 19
+    main statements for the paper, the 19 propositions of `PaperDefs/P03.lean`. The file sets 8 under its
+    heading "Main theorems" and 11 under "Further theorems"; the README's 35 "further statements" are other
+    propositions, in `PaperDetails/`. Two definitions that are not propositions, `criticalRank` and
+    `hermiteExponent`, stand under "Main theorems" before `Theorem_20_1`, which names both. R4: `STATED`,
+    `AMONG`.
+18. **The 19 statements name 23 of the file's 32 notions, and none names another statement.** Of the 76 names
+    one declaration's text has of another, 25 are between notions and 51 from a statement to a notion. Four
+    statements (`Theorem_B`, `Proposition_16_5`, `Overview_moduli`, `Corollary_18_10`) name `AttacksLWE` and
+    `SolvesByCalls` and no other; `Theorem_20_1` names those two and four more; `Theorem_A` names seven, the
+    most. `Theorem_C` and `Proposition_13_1` name no declaration of the file: their text is in the names of
+    `PaperDefs/Common/` alone. Each of the 9 notions no statement names is named by another notion. R4:
+    `EXPECTED`.
+19. **Reading R4's arrows against the file found 2 names this repository's reader had missed.** `Theorem_A`
+    writes `A.FindsInLinearTime` after `∃ A : TwoForms,` (`PaperDefs/P03.lean:325`) and `Corollary_5_2` writes
+    `Alg.FindsInLinearTime` after `∃ Alg : TwoForms,` (line 467): field notation on a variable with a capital
+    letter, bound without brackets. The reader took `v.f` for field notation only where `(v : T)` stood in
+    brackets or `v` was in lower case; it now reads a binding without brackets too, and gives 76 names where it
+    gave 74. The expectations of R1 and R3 came out as they were. R4: `EXPECTED`.
+20. **The text of `PaperDefs/P03.lean` names 53 declarations of 6 other files**, 52 of them in five files of
+    `PaperDefs/Common/` and 1 in `CryptoDefs/Foundations`. One of them, `QL.Common.AttacksLWE`, has the last
+    name of the declaration that names it, `QL.P03.AttacksLWE`. `docs/INDEX.md` lists 24 of the file's 51
+    declarations, under 21 printed numbers, and none the file does not declare. R4: `OUTSIDE`, `INDEXED`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
 item of the index is the paper's item of that number; whether any of this survives a build; anything about
-papers 1 to 3 beyond the counts of R1, the index and the list of differences; anything about
-`proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.
+papers 1 and 2 beyond the counts of R1, the index and the list of differences, and about paper 3 beyond
+those and R4; anything about `proof/QLStatement/`, the statements on explicit programs, beyond the names the
+index gives there.

@@ -1,6 +1,6 @@
 # Diagrams of the Lean formalization of four papers on lattices
 
-Six generated SVG posters of the folder `lattices/` of
+Seven generated SVG posters of the folder `lattices/` of
 [anthropics/formal-math](https://github.com/anthropics/formal-math). They have clickable links, adapt to light
 and dark, and are meant to be opened on their own and zoomed.
 
@@ -13,7 +13,8 @@ not read.
 **Start here.**
 - [R1](R1-compared-2026.12.06.svg) for what the folder says is checked, and what that rests on in the files
 - [R2](R2-tree-2026.12.06.svg) for orientation in the tree
-- [R3](R3-paper4-2026.12.06.svg) for what one paper states
+- [R3](R3-paper4-2026.12.06.svg) for what one paper states, the smallest; [R4](R4-paper3-2026.12.06.svg) for
+  the next
 - [F1](F1-departures-2026.12.06.svg) for where the folder says its statements differ from the papers
 - [F2](F2-index-2026.12.06.svg) to find a printed number in the Lean files
 - [T1](T1-trace-imports-2026.12.06.svg) for one path through the files, bottom to top
@@ -23,6 +24,7 @@ not read.
 | R1 | [What is compared](R1-compared-2026.12.06.svg) | The four papers as the README lists them, each with the opening of its start file's head. The chain of five files on one statement, `QL.P04.theorem_1_2`: the proposition in `PaperDefs/`, the theorem that states it with `sorry` in `Challenge/`, the comparator configuration that names it, the `Solution/` file, and the theorem of the same name in `proof/`; an arrow from A to B says the text of B names A. Two tables count the same chain for all 385 compared theorems, by paper and by configuration, beside the README's numbers. Four cards quote the README's section "How to check it" and say what this diagram did not check. |
 | R2 | [The tree](R2-tree-2026.12.06.svg) | The 12 libraries of `lakefile.toml`, a card each: the comment above its table, whole; the README's line on its folder; files, lines, lines of code and declarations; the `import` lines that leave and enter it. A table of the `import` lines between libraries and to the packages outside the folder, and a card setting the lakefile's comments beside them. Two tables of the 36 folders of `proof/QL`. |
 | R3 | [Paper 4, statement by statement](R3-paper4-2026.12.06.svg) | The 30 declarations of `PaperDefs/P04.lean`, a card each with its text and docstring whole, coloured by the heading of the file it stands under: 22 notions in four rows and the 8 propositions below them, each with the Challenge theorem, the configuration and the proof it leads to. 52 arrows: the text of B names A. Above, the file's headings and three paragraphs of its head, quoted; below, a table of the paper's 16 further statements and the three differences `docs/departures.md` lists for the paper, quoted. |
+| R4 | [Paper 3, statement by statement](R4-paper3-2026.12.06.svg) | The 51 declarations of `PaperDefs/P03.lean`, drawn as R3 draws paper 4's by the same code (`src/paper.py`): 32 notions in six rows and the 19 propositions below them, three to a row, each with the Challenge theorem, the configuration and the proof it leads to. 76 arrows: the text of B names A; 25 run between notions and 51 into the statements. Above, the file's 11 headings and three paragraphs of its head, quoted; below, a table of the paper's 35 further statements and the four differences `docs/departures.md` lists for the paper, quoted. |
 | F1 | [Where the statements differ](F1-departures-2026.12.06.svg) | `docs/departures.md`, whole: its 20 bullets, a card each with the bullet's text, in three bands (the 6 on all papers; the 14 on one paper, a row for each paper; the paragraphs on the machine and on what is not formalized, with the README's paragraph on the same). Under a bullet, for each printed number it writes, the item of `docs/INDEX.md` with that number, the compared propositions and other declarations the index gives for it in `PaperDefs/` and `PaperDetails/`, and how many names it gives in `proof/QLStatement` and `proof/QL`. Under a bullet of the first band, what each folder or file its code runs name holds. |
 | F2 | [The index by printed number](F2-index-2026.12.06.svg) | `docs/INDEX.md`: three tables that count its 744 items by kind and paper, by the first of `PaperDefs/`, `PaperDetails/`, `S/` and `Q/` that has a file for the item, and the files and names it writes under each; then all 744 items in six columns, each row with the item, the first declaration the document gives for it, linked to its line, and four marks for the places it has a file in; then the document beside the 322 compared propositions of the papers, with a table of the 33 it does not list. |
 | T1 | [The longest chain of imports](T1-trace-imports-2026.12.06.svg) | 105 files in rows of six, each card a file: its place on the chain, its title, the opening of the first paragraph of its head where it has one, its declarations by keyword, its lines of code, and how many other files of the folder it imports and is imported by. 104 arrows: B has the line `import A`. A table of the 14 folders the chain passes through, and a card on how the chain was chosen and what it does not show. |
@@ -51,13 +53,15 @@ literal of the poster's module; `proof-posters.toml` lists their names.
 | No library the lakefile marks Trusted imports one it does not mark so | computed; the card would say which | R2 |
 | The folders of `proof/QL`, with files and lines of code | `FOLDERS` | R2 |
 | The files in no library; the files no file imports; the longest chain of imports | `UNOWNED`, `N_UNIMPORTED`, `N_CHAIN` | R2 |
-| The declarations of `PaperDefs/P04.lean` are the cards, each drawn once, and a card stands below all it names | `PLACE` | R3 |
-| The file's headings | `SECTIONS` | R3 |
-| The propositions under its last two headings; they are, in order, the propositions of the paper's main theorems in the Challenge file | `STATED` | R3 |
-| The names one declaration's text has of another of the file | `EXPECTED` | R3 |
-| The files of other folders whose declarations the text names | `OUTSIDE` | R3 |
-| The printed numbers under which `docs/INDEX.md` lists the file's declarations; it lists none the file does not declare | `INDEXED` | R3 |
-| Unnamed instances of the file, which are not drawn; the bullets of `docs/departures.md` on the paper | `N_UNNAMED`, `N_DEPARTURES` | R3 |
+| The declarations of the paper's start file (`PaperDefs/P04.lean`, `PaperDefs/P03.lean`) are the cards, each drawn once, and a card stands below all it names | `PLACE` | R3, R4 |
+| The file's headings | `SECTIONS` | R3, R4 |
+| The propositions under its last two headings; they are, in order, the propositions of the paper's main theorems in the Challenge file | `STATED` | R3, R4 |
+| The declarations under those two headings that are not propositions | `AMONG` | R4; R3 records none, and one there fails its build |
+| The names one declaration's text has of another of the file; none is from a statement | `EXPECTED` | R3, R4 |
+| The files of other folders whose declarations the text names | `OUTSIDE` | R3, R4 |
+| The printed numbers under which `docs/INDEX.md` lists the file's declarations; it lists none the file does not declare | `INDEXED` | R3, R4 |
+| Unnamed instances of the file, which are not drawn; the bullets of `docs/departures.md` on the paper | `N_UNNAMED`, `N_DEPARTURES` | R3, R4 |
+| Three sentences of R4's card "Read: the arrows into the statements": which statements name `AttacksLWE` and `SolvesByCalls` alone, that `Theorem_20_1` names both and is not the statement that names the most, that a statement with no arrow names declarations of other files | computed from `EXPECTED`; the build fails if the second or third no longer holds | R4 |
 | The sections of `docs/departures.md`, with the bullets and paragraphs of each | `SECTIONS` | F1 |
 | The code runs of the document, and the folder or file each names; the folder has it | `CODE` | F1 |
 | Each printed number a bullet writes is the number of exactly one item of the paper's index, and these are the items | `REFERS` | F1 |
@@ -92,8 +96,9 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 - The papers. No PDF is read.
 - The reading of names. `Proof.resolve` in `src/lat.py` reads an identifier under the namespaces around a
   declaration and those it opens, and `x.f` by the type the text binds `x` to. It does not know a local
-  variable from a declaration of the same name. The 52 arrows of R3 were each read against the file by eye
-  once, on 2026.12.06; no build has confirmed them.
+  variable from a declaration of the same name. The 52 arrows of R3 and the 76 of R4 were each read against
+  the file by eye once, on 2026.12.06; no build has confirmed them. R4's reading found 2 names the reader
+  had missed, and the reader was changed (`../FINDINGS.md`, 19).
 - The declaration reader. It finds a declaration by its keyword at the start of a line, or on the line after
   its modifiers. How many of the 89,300 it finds are misread, and how many it misses, is not known;
   grh-lean-diagrams' reader, from which it is taken, misread 15 of 23,243 there. One test it has passed: all
@@ -116,7 +121,8 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 | `gen-diagrams.py` | the generator: finds `src/d_*.py`, writes the posters and `manifest.json` |
 | `manifest.json` | each poster's file, title, counts and anchors: the registry of the links between posters |
 | `src/lat.py` | the reader of the folder: libraries, files, declarations, the README's tables, the compared theorems and their chains, `docs/INDEX.md` and `docs/departures.md`, names, imports |
-| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
+| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_r4_paper3.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
+| `src/paper.py` | the drawing and the checks R3 and R4 share: a paper's start file, statement by statement. Not a poster; a poster's module hands it its records |
 | `src/lib.py`, `src/cards.py`, `src/metrics.py`, `src/fonts/` | the drawing library, from riemann-diagrams by way of grh-lean-diagrams |
 | `TEXT.md` | whose words are on a poster |
 | `../tools/check-pin.py` | whether the folder the posters read has changed past the pin; run daily by `sources.yml` |

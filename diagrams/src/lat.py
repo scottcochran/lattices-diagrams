@@ -791,12 +791,12 @@ class Proof:
         """The declarations an identifier in the text of declaration b may mean, among those b's file can see
         (its own and the files it imports, directly or through others). As Lean looks a name up, in outline:
         under each namespace around b, innermost first, and under b's own name; then under each namespace opened
-        where b stands, and by the names an `open N (name)` lists. A name written `v.f` that is none of these,
-        with `v` in lower case, is taken for field notation: where the text of b, or a `variable` line in force,
-        binds `v : T`, it is `T.f`, if that is declared; where it binds no `v`, it is `f` in the one namespace,
-        among those visible, that ends in a capitalised component and declares it. A reading of the text, not
-        Lean's resolution: it does not know a local variable from a declaration of the same name, nor the type
-        of a `v` bound without one."""
+        where b stands, and by the names an `open N (name)` lists. A name written `v.f` that is none of these
+        is taken for field notation: where the text of b, or a `variable` line in force, binds `v : T`, with or
+        without brackets (`(v : T)`, `∃ v : T,`), it is `T.f`, if that is declared; where it binds no `v` and `v`
+        is in lower case, it is `f` in the one namespace, among those visible, that ends in a capitalised
+        component and declares it. A reading of the text, not Lean's resolution: it does not know a local
+        variable from a declaration of the same name, nor the type of a `v` bound without one."""
         seen = self.visible(b.file) | {b.file}
         w = written.rstrip(".")
         prefixes = []
@@ -825,7 +825,7 @@ class Proof:
         if out:
             return list({id(d): d for d in out}.values())
         parts = w.split(".")
-        if field and len(parts) == 2 and parts[0][:1].islower():
+        if field and len(parts) == 2 and parts[0][:1].isalpha():
             bound = re.findall(r"(?<![\w.'])" + re.escape(parts[0]) + r"(?:\s+[^\W\d][\w'₀-₉]*)*\s*:\s*([^\W\d][\w.']*)",
                                b.variables + " " + self.text_of(b))
             if bound:
@@ -836,7 +836,7 @@ class Proof:
                 return list({id(d): d for d in out}.values())
             ds = [d for d in self.by_last.get(parts[1], []) if d.file in seen and "." in d.name
                   and d.name.split(".")[-2][:1].isupper()]
-            if len({d.name for d in ds}) == 1:
+            if parts[0][:1].islower() and len({d.name for d in ds}) == 1:
                 return ds
         return []
 
