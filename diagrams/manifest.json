@@ -19,6 +19,16 @@
   "links_out": 2,
   "links_ext": 0
  },
+ "F3": {
+  "file": "F3-programs-2026.12.06.svg",
+  "title": "The statements on explicit programs: `proof/QLStatement/`, its README's table of lines counted again, the 44 files of its main theorems and the 39 forms of its clause",
+  "cards": 5,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 34,
+  "links_ext": 8
+ },
  "R1": {
   "file": "R1-compared-2026.12.06.svg",
   "title": "What is compared: four papers, the theorems Comparator is given, and the chain from a statement to its proof",

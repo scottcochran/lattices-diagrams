@@ -295,6 +295,50 @@ contributions.
     (108), `Quantum/` (95) and `Host/` (66) have most of the lines for `proof/Crypto/`, the library on the
     machine. `Papers/` has 86 lines for `PaperDetails/` and 27 for `PaperDefs/`. R9: `OUTSIDE`.
 
+## The statements on explicit programs
+
+48. **The README's table of lines can be made again from the files: all 22 numbers.**
+    `proof/QLStatement/README.md` counts 22,322 lines in the main line, 15,148 in lemmas and side claims and
+    25,389 in texts, by six folders, and says the lines are "counted without the license headers" and the main
+    line "by imports: the files below and all that they import, without the texts". Taking as texts the files
+    under `Text/` at the top of `Cited/` and of each paper's folder and under `Base/Routines/` and
+    `Base/Tasks/`, as the main line every other file the 44 listed files reach by `import` lines, and as
+    lemmas and side claims the rest, the 564 files give each of the 18 numbers by folder, the 4,388 of
+    `Base/Tie/` and the three totals. The rule is F3's; the README does not state it, and another could give
+    the same numbers. F3: `LINES`, `TIERS`.
+49. **A tier is where the imports put a file, not the folder it stands in.** 3 files under `Lemmas/` (399
+    lines: `P01/Lemmas/AppendixC/Bits.lean`, `P01/Lemmas/Descent/Oracles.lean`, `P03/Lemmas/Notions.lean`) are
+    counted in the main line, because a main file reaches them. 28 files outside `Lemmas/` and `Side/` (1,258
+    lines: 24 of `Base/`, 3 of `P01/`, `P04/Model.lean`) are counted with the lemmas and side claims, because
+    none does. 12 of the 156 texts (1,125 lines) are reached by no main file. The 12 files of `Base/Tie/Text/`
+    (519 lines) are not counted as texts, nor is `P01/Side/RankTwo/Text.lean` (103 lines). The README's first
+    item names eight folders of `Base/` and `Base/RealModel` for the main line and not `Base/Tie/`, which has
+    4,388 of the 8,263 lines of that folder's main line, as the table says. F3: `COUNTS`.
+50. **The README's other counts hold, and one is of lines.** "The 2,502 theorems of `QL/` that are marked
+    `PAPER`": 2,502 lines of the files of `proof/QL/` have `-- PAPER`, the pattern of the README's own `grep`;
+    F3 counts lines and did not count theorems. `PaperDefs/` has 6,632 lines after the licence headers, 2,224
+    of them in `Common/`, and `PaperDetails/` 13,047, each without the root file beside the folder. The 564
+    files have 1,618 `import` lines, for `QLStatement` (1,232), `PaperDetails` (151), `PaperDefs` (56),
+    `CryptoDefs` (4), Mathlib (173) and Batteries (2), and for nothing else, as the README says. F3: `COUNTS`,
+    `IMPORTS`, `OUTSIDE`.
+51. **One name of the table of forms is not declared where the table says.** The table "The forms of the
+    clause" has 39 rows and 122 names; 121 are the name, or the end of the name, of a declaration in the files
+    its column "File" gives. `stopped`, given with `Guest/Clocked`, is not: `Base/Tie/Guest/Clocked.lean` has
+    the word on 4 lines, all comments (read by eye), and declarations of that name stand at
+    `P01/Text/Two/Stop.lean:113` (`QL.Sampler.stopped`) and `P02/Text/Five.lean:83` (`QL.P02.Five.stopped`). The
+    next row of the table gives `P01/Text/Two/Total` for `Sampler.total`, a file beside the first of the two.
+    Which the table means F3 does not say. F3: `FORMS`, `NOT_FOUND`.
+52. **The statements of this folder are not tied to their proofs by name.** The 44 files the README lists as
+    the files of the main theorems declare 895 names, 505 of them `def … : Prop`, and no theorem; no theorem
+    of `proof/QL/` has the name of one of the 895. The 385 compared theorems are found by name (1); these are
+    not, and F3 does not say which theorem proves which. The folder has 203 theorems of its own, none with
+    `sorry`, in a library the lakefile calls "The full statements"; the head of every one of its 564 files
+    begins with the word `TRUSTED`. F3: `FILES`, `KINDS`.
+53. **The table names 41 of the 86 files of named programs and gives the rest to paper 1 by a phrase.** Five
+    rows of the column "Named programs" name 7, 9, 14, 10 and 1 files of `proof/QL/Named/`, each of which
+    exists; the row `P01` says "the files not named after another paper", and 45 files directly in the folder
+    are named in no other row. 22 more files stand in its folders `Library/` and `Shared/`. F3: `PROGRAMS`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
@@ -303,5 +347,7 @@ declarations of paper 1's eight files name one by one, beyond the counts of R6 b
 `Challenge/Machine.lean` says what a textbook says; what a detailed form adds to its statement, text beside
 text; what the 1,248 declarations of `PaperDetails/` that are neither a statement nor a theorem define; what a
 folder of `proof/QL/` is for, beyond the titles of its files, and any folder from the inside; anything about the
-papers beyond R3 to R6, the counts of R1, the index and the list of differences; anything about
-`proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.
+papers beyond R3 to R6, the counts of R1, the index and the list of differences; which theorem of
+`proof/QL/` proves which statement of `proof/QLStatement/`; the 520 files of that folder outside the README's
+list of 44, one by one; what a form of the clause says in Lean; the README's sections on time and memory and
+on the keys of cited works.

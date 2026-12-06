@@ -3,7 +3,7 @@
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
 workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9
-are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+and F3 are built; the cited works are not. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -308,7 +308,8 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
   list of works is typed from them once and said to be.
 - **The statements on explicit programs.** `proof/QLStatement/README.md` has a table of lines by tier and
   folder (22,322, 15,148 and 25,389 in all) and a list of the files of the main theorems; a poster draws it and
-  fails unless the counts are the reader's.
+  fails unless the counts are the reader's. Built as F3 (Phase 4g, below), with the README's table of the forms
+  of the clause.
 
 **Phase 4a, done 2026.12.06.** R4, paper 3 statement by statement, at `LATTICES_COMMIT` = `6bb031d7ec`: 3400 ×
 11,602 pixels, 54 cards and 76 arrows, with the six posters of Phase 1 built again. The generator exits 0 with no
@@ -475,6 +476,33 @@ the dark theme.
   reader's reading of `import` lines, which is exact.
 - **Not drawn:** a folder from the inside; the 3,187 files; the folders inside a folder (`P01/` has 60).
 - No character of R9 was outside the fonts.
+
+**Phase 4g, done 2026.12.06.** F3, the statements on explicit programs, at the same pin: 3400 × 5,926 pixels, 7
+cards and no arrows, with the twelve earlier posters built again; their bytes did not change. The generator
+exits 0 with no WARNING, ERROR or NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 107
+expectations under 46 of 46 names, all literals; `determinism.py`, 14 files byte-identical over 2 rounds;
+`check-links.py`, 3,976 links, 3,612 to the source at the pin, 129 within a poster, 235 to another poster. F3
+was rendered with Chromium and looked at in the light and the dark theme.
+
+- **The reader parses `proof/QLStatement/README.md`** (`Proof.programs_readme`), strictly: its sections, the
+  items of "Three tiers", the tables of "Lines" and of "The forms of the clause" with their headers, the list
+  of main files. A file has `licence` and `own_lines`, its lines after the licence header; `lat.braces` reads
+  `a/{b, c}`.
+- **The count is made again by a rule the poster states** (`FINDINGS.md`, 48 and 49). The rule was found by
+  trying: the first reading, a text is any file with `Text` in its path and a lemma any file under `Lemmas/` or
+  `Side/`, did not give the README's numbers; the rule by imports gives all 22. `LINES` is compared with the
+  README's cells and with the files, `TIERS` and `COUNTS` with the files.
+- **The table of forms is drawn whole**, 39 rows, and each of its 122 names is looked for among the
+  declarations of the files its row gives (`FORMS`, `NOT_FOUND`; `FINDINGS.md`, 51). How a path is read is the
+  poster's and is said in the header of band 4.
+- **Read by eye:** the 4 lines of `Base/Tie/Guest/Clocked.lean` that have the word `stopped`, all comments. The
+  121 names found were not read against the files by eye; each is a declaration the reader found by its
+  keyword.
+- **Not drawn:** which theorem of `proof/QL/` proves a statement of this folder (`FINDINGS.md`, 52); the 520
+  files outside the README's list; the sections "What time and memory mean" and "Keys of cited works", the
+  second of which is for the poster of the cited works.
+- **New record names** in `proof-posters.toml`: `LINES`, `FORMS`, `NOT_FOUND`, `PROGRAMS`.
+- No character of F3 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

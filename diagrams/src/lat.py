@@ -183,6 +183,9 @@ class Decl:
         return f"<{self.kind} {self.name} {self.file}:{self.line}>"
 
 
+_LICENCE = re.compile(r"\s*/-\n?Copyright.*?-/\n", re.S)
+
+
 class File:
     """One Lean file of the folder. path: `proof/QL/Papers/P04`, relative to the folder and without `.lean`;
     module: `QL.Papers.P04`, as an `import` line names it, or None for a file no library holds."""
@@ -191,6 +194,9 @@ class File:
         self.path, self.module, self.library = path, module, library
         self.text = text
         self.n_lines = text.count("\n") + (0 if text.endswith("\n") or not text else 1)
+        m = _LICENCE.match(text)
+        self.licence = text[:m.end()].count("\n") if m else 0        # the lines of the licence header
+        self.own_lines = self.n_lines - self.licence
         code, blocks = strip_comments(text)
         self.code = code.split("\n")
         self.code_lines = sum(1 for ln in self.code if ln.strip())
@@ -396,6 +402,14 @@ def section(md, title, what):
     if not m:
         raise ValueError(f"{what} has no section {title!r}")
     return m.group(1).strip()
+
+
+def braces(path):
+    """The paths a document writes as one with alternatives in braces: `a/{b, c}/d` is `a/b/d` and `a/c/d`."""
+    m = re.search(r"\{([^{}]*)\}", path)
+    if not m:
+        return [path]
+    return [x for alt in m.group(1).split(",") for x in braces(path[:m.start()] + alt.strip() + path[m.end():])]
 
 
 def codes(cell):
@@ -765,6 +779,52 @@ class Proof:
             if bullets and rest:
                 raise ValueError(f"{FOLDER}/docs/departures.md, {title}: bullets and prose under one heading")
             out.append((title.strip(), bullets, rest))
+        return out
+
+    def programs_readme(self):
+        """proof/QLStatement/README.md, the document of the statements on explicit programs, strictly: a dict with
+        `sections` (the titles of level 2, in order), `intro` (the paragraphs before the first), `tiers` (the
+        numbered items of "Three tiers", each (title in bold, text)), `forms` (the rows of the table of "The forms
+        of the clause": (form, file, what it says)), `counted` (the paragraphs of "Lines" before its table),
+        `lines` (the rows of that table, each a dict of its five cells), `main` (folder -> the files of the main
+        theorems, as "The files of the main theorems" lists them, a remark in parentheses taken out) and `keys`
+        (the text of "Keys of cited works"). A changed header, a row of the wrong length, an item of "Three
+        tiers" without a title in bold or a line of the list of files that is not a folder in code, a colon and names raises."""
+        name = "proof/QLStatement/README.md"
+        what = f"{FOLDER}/{name}"
+        md = self.doc(name)
+        out = {"name": name, "sections": [t.strip() for t in re.findall(r"^## (.+)$", md, re.M)]}
+        m = re.match(r"# (.+)\n", md)
+        if not m:
+            raise ValueError(f"{what}: no title")
+        out["title"] = m.group(1).strip()
+        out["intro"] = paragraphs(re.split(r"^## ", md[m.end():], flags=re.M)[0])
+        tiers = section(md, "Three tiers", what)
+        items = re.findall(r"^(\d+)\. (.*?)(?=^\d+\. |\n\s*\n|\Z)", tiers, re.M | re.S)
+        out["tiers"] = []
+        for i, (n, body) in enumerate(items, 1):
+            t = re.match(r"\*\*(.+?)\.\*\*\s*(.*)", body, re.S)
+            if int(n) != i or not t:
+                raise ValueError(f"{what}, Three tiers: item {n} is not `{i}. **Title.** text`")
+            out["tiers"].append((t.group(1), " ".join(t.group(2).split())))
+        forms_at = f"## {next((t for t in out['sections'] if t.startswith('The forms of the clause')), '?')}"
+        out["forms"] = [tuple(r) for r in table_after(md, forms_at, ("Form", "File", "What it says"), what)]
+        lines = section(md, "Lines", what)
+        out["counted"] = paragraphs(lines)
+        cols = ("Folder", "Main line", "Lemmas and side claims", "Texts", "Named programs")
+        out["lines"] = [dict(zip(("folder", "main", "lemmas", "texts", "named"), r))
+                        for r in table_after(md, "## Lines", cols, what)]
+        out["main"] = {}
+        body = section(md, "The files of the main theorems", what)
+        for item in re.split(r"\n(?=- )", body):
+            t = re.fullmatch(r"- `(\w+)`: (.+)", item.strip(), re.S)
+            if not t or t.group(1) in out["main"]:
+                raise ValueError(f"{what}, The files of the main theorems: cannot read {item[:80]!r}")
+            names = [x.strip() for x in re.sub(r"\([^()]*\)", "", " ".join(t.group(2).split())).split(",")]
+            if not all(re.fullmatch(r"[\w/]+", x) for x in names):
+                raise ValueError(f"{what}, The files of the main theorems, {t.group(1)}: cannot read {names}")
+            out["main"][t.group(1)] = names
+        out["keys"] = " ".join(section(md, "Keys of cited works", what).split())
         return out
 
     @staticmethod

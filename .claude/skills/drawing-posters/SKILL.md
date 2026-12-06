@@ -40,7 +40,10 @@ skill is how each of those is done here, with this repository's library, and the
   - statements in tables alone, file by file, and pairs of statements set beside each other by name:
     `d_r8_details.py` (`FOLDERS`, `FILES`, `UNPAIRED`). It has no arrows and five cards, all quoted;
   - units with too many relations for arrows, as a card each in the order of the relation and one table with
-    a row and a column for each: `d_r9_folders.py` (`PLACE` as levels, `IMPORTS`, `CYCLE`).
+    a row and a column for each: `d_r9_folders.py` (`PLACE` as levels, `IMPORTS`, `CYCLE`);
+  - a document's own counts made again from the files, each of its numbers beside the reader's, and a table of
+    the document checked row by row: `d_f3_programs.py` (`LINES`, `FORMS`, `NOT_FOUND`, `PROGRAMS`). Where the
+    document does not say how it counted, the rule is the poster's and the poster says so.
 
 ## The module
 
@@ -50,7 +53,8 @@ skill is how each of those is done here, with this repository's library, and the
   seconds): `libs`, `files` (each with `library`, `module`, `title`, `head`, `said(label)`, `headings()`,
   `under(decl)`, `imports`, `outside`, `decls`, `body(decl)`, `code_lines`), `papers`, `formalized`, `layout`,
   `configs`, `statements`, `compared(paper, tier)`, `index(paper)` (a list of items, each a dict with `item`,
-  `note`, `files` and `found`), `departures()`, `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
+  `note`, `files` and `found`), `departures()`, `programs_readme()` (`proof/QLStatement/README.md`),
+  `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
   `after_dot`, `names`, `visible`, `depth`, `importers`. A table of a document a poster needs and the reader does
   not parse yet is parsed there, strictly: a changed header or a row of the wrong length raises.
 - **The papers are not read.** Link a paper with `p.doc_url(paper["pdf"])` and say that the poster does not read

@@ -1,6 +1,6 @@
 # Diagrams of the Lean formalization of four papers on lattices
 
-Twelve generated SVG posters of the folder `lattices/` of
+Thirteen generated SVG posters of the folder `lattices/` of
 [anthropics/formal-math](https://github.com/anthropics/formal-math). They have clickable links, adapt to light
 and dark, and are meant to be opened on their own and zoomed.
 
@@ -21,6 +21,8 @@ not read.
 - [R8](R8-details-2026.12.06.svg) for the 190 further statements, and the detailed forms beside the
   statements they detail
 - [R9](R9-folders-2026.12.06.svg) for the proofs, folder by folder, and which folder imports which
+- [F3](F3-programs-2026.12.06.svg) for the statements on explicit programs, and the README's count of their
+  lines made again
 - [F1](F1-departures-2026.12.06.svg) for where the folder says its statements differ from the papers
 - [F2](F2-index-2026.12.06.svg) to find a printed number in the Lean files
 - [T1](T1-trace-imports-2026.12.06.svg) for one path through the files, bottom to top
@@ -38,6 +40,7 @@ not read.
 | R9 | [The proofs by folder](R9-folders-2026.12.06.svg) | The 36 folders of `proof/QL/`, a card each, lowest first: a folder's level is one more than the highest among the folders its files import. A card has the folder's files, lines of code, declarations and theorems; the folders it imports, each with its number of `import` lines; how many folders import it; what its files import from outside `proof/QL/`; and, in quotation marks, the titles of the three files that the most files of other folders import. Above, the README's two rows on `proof/QL/`, the lakefile's comment and the root file's. Below, a table with a row and a column for each folder: the `import` lines of the row's files for the column's, 388 pairs and 8,697 lines, with the lines among a folder's own files on the diagonal. No arrows. |
 | F1 | [Where the statements differ](F1-departures-2026.12.06.svg) | `docs/departures.md`, whole: its 20 bullets, a card each with the bullet's text, in three bands (the 6 on all papers; the 14 on one paper, a row for each paper; the paragraphs on the machine and on what is not formalized, with the README's paragraph on the same). Under a bullet, for each printed number it writes, the item of `docs/INDEX.md` with that number, the compared propositions and other declarations the index gives for it in `PaperDefs/` and `PaperDetails/`, and how many names it gives in `proof/QLStatement` and `proof/QL`. Under a bullet of the first band, what each folder or file its code runs name holds. |
 | F2 | [The index by printed number](F2-index-2026.12.06.svg) | `docs/INDEX.md`: three tables that count its 744 items by kind and paper, by the first of `PaperDefs/`, `PaperDetails/`, `S/` and `Q/` that has a file for the item, and the files and names it writes under each; then all 744 items in six columns, each row with the item, the first declaration the document gives for it, linked to its line, and four marks for the places it has a file in; then the document beside the 322 compared propositions of the papers, with a table of the 33 it does not list. |
+| F3 | [The statements on explicit programs](F3-programs-2026.12.06.svg) | `proof/QLStatement/`: 564 files with 8,077 declarations. Above, five cards of quotations from the folder's README: its opening paragraph, with the lines of the folder's README and of the lakefile on it; the three items of "Three tiers"; the paragraph on the two parts of a statement and the paragraph above the table of "Lines". The README's table of lines, a row for each of its rows: each number it gives beside the count made again from the files (lines after the licence header, in how many files), by a rule the header states; a table of where that rule and the README's words part (files of `Lemmas/` or `Side/` in the main line, files outside them with the lemmas, texts no main file reaches, files under a folder `Text/` that are not counted texts); the README's column of named programs beside the files of `proof/QL/Named/`; and four other counts of its paragraph, with the libraries the folder imports. A table of the 44 files the README lists as the files of the main theorems: lines, declarations by keyword, definitions `: Prop`, `import` lines by library, the files each reaches, and the first paragraph of its head. A table of the 39 rows of "The forms of the clause", whole: the names, the files the README gives, the files the reader takes for them, how many of the names are declared there (121 of 122), and what the README says of the form. No arrows. |
 | T1 | [The longest chain of imports](T1-trace-imports-2026.12.06.svg) | 105 files in rows of six, each card a file: its place on the chain, its title, the opening of the first paragraph of its head where it has one, its declarations by keyword, its lines of code, and how many other files of the folder it imports and is imported by. 104 arrows: B has the line `import A`. A table of the 14 folders the chain passes through, and a card on how the chain was chosen and what it does not show. |
 
 ## What the build checks
@@ -107,6 +110,17 @@ literal of the poster's module; `proof-posters.toml` lists their names.
 | The level of each folder, computed from `IMPORTS`; the folders that import each other, and that no other folder imports one that is not below it | `PLACE`, `CYCLE`; the last raised | R9 |
 | The folders that hold the theorems of the same names as the 322 compared statements | `WHERE` | R9 |
 | The README's row on `proof/QL/`, word for word, and that each folder it names is one | `SAID`; the second raised | R9 |
+| The sections of `proof/QLStatement/README.md`; its tables have the columns the reader expects, each row their length; each item of "Three tiers" opens with a title in bold; each line of the list of main files is a folder and names | `SECTIONS`; the rest raised by the reader | F3; `src/lat.py`, `Proof.programs_readme` |
+| Every number of the README's table of lines: the table gives it, and the files give it by the diagram's rule; the row `all` is the sum of the rows | `LINES`; the last raised | F3 |
+| The files the rule puts in each tier, by folder | `TIERS` | F3 |
+| The lines of the main line in `Base/Tie/`; the lines of `proof/QL/` with `-- PAPER`; the lines of `PaperDefs/`, of `PaperDefs/Common/` and of `PaperDetails/`, each equal to the number of the README's paragraph; and five counts of where the rule and the README's words part | `COUNTS`; the equalities raised | F3 |
+| Each file of the README's list of main files is a file; their lines, declarations and definitions `: Prop`, by folder; none declares a theorem, and no theorem of `proof/QL/` has the name of one of their declarations | `FILES`; the rest raised | F3 |
+| The `import` lines of the 564 files, by library and by package, and that they name no other | `IMPORTS`, `OUTSIDE`; the last raised | F3 |
+| The declarations of the 564 files by keyword; no theorem of the folder has `sorry`; every head begins `TRUSTED`; every file has a licence header | `KINDS`; the rest raised | F3 |
+| Each program the README's table names is a file of `proof/QL/Named/`, none in two rows; the files no row names | `PROGRAMS`; the first two raised | F3 |
+| The rows of the table of forms, its names, and the names a declaration of the files given has; each path of its column "File" is a file or a folder | `FORMS`; the last raised | F3 |
+| The name that is not found, with the cell it is given with; it stands in comments of that file alone and is declared elsewhere in the folder | `NOT_FOUND`; the rest raised | F3 |
+| Seven sentences of the README that the diagram's own rest on | `SAID` | F3 |
 | The sections of `docs/departures.md`, with the bullets and paragraphs of each | `SECTIONS` | F1 |
 | The code runs of the document, and the folder or file each names; the folder has it | `CODE` | F1 |
 | Each printed number a bullet writes is the number of exactly one item of the paper's index, and these are the items | `REFERS` | F1 |
@@ -160,6 +174,13 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
   grh-lean-diagrams' reader, from which it is taken, misread 15 of 23,243 there. One test it has passed: all
   5,207 names of `docs/INDEX.md` are found in the files the document gives for them, after the reader was
   changed to find 3 declarations it had missed (`FINDINGS.md`, 12).
+- The count of lines on F3. Its rule gives every number of the README's table, and is the README's two
+  sentences with three choices of the poster's: which folders hold texts, that a file of `Lemmas/` or `Side/`
+  a main file imports is of the main line (3 files), and that a file no main file imports is with the lemmas
+  and side claims wherever it stands (28 files outside `Lemmas/` and `Side/`). How the README's numbers were
+  made is not in the folder, and another rule could give the same numbers. A name of the table of forms is
+  found when a declaration of the files given has it; a field of a structure or a name a command makes is not
+  looked for. Which theorem of `proof/QL/` proves a statement of `proof/QLStatement/` was not read.
 - The index against the papers. F2 checks that a name the index lists is declared in the file it gives, not
   that the declaration is the paper's item, and not that the item is in the paper.
 - What a bullet of `docs/departures.md` is about. F1 finds the items whose printed numbers a bullet writes; 9
@@ -176,8 +197,8 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 |---|---|
 | `gen-diagrams.py` | the generator: finds `src/d_*.py`, writes the posters and `manifest.json` |
 | `manifest.json` | each poster's file, title, counts and anchors: the registry of the links between posters |
-| `src/lat.py` | the reader of the folder: libraries, files, declarations, the README's tables, the compared theorems and their chains, `docs/INDEX.md` and `docs/departures.md`, names, imports |
-| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_r4_paper3.py`, `src/d_r5_paper2.py`, `src/d_r6_paper1.py`, `src/d_r7_machine.py`, `src/d_r8_details.py`, `src/d_r9_folders.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
+| `src/lat.py` | the reader of the folder: libraries, files, declarations, the README's tables, the compared theorems and their chains, `docs/INDEX.md`, `docs/departures.md` and `proof/QLStatement/README.md`, names, imports |
+| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_r4_paper3.py`, `src/d_r5_paper2.py`, `src/d_r6_paper1.py`, `src/d_r7_machine.py`, `src/d_r8_details.py`, `src/d_r9_folders.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_f3_programs.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
 | `src/paper.py` | the drawing and the checks R3, R4 and R5 share: a paper's start file, statement by statement. Not a poster; a poster's module hands it its records |
 | `src/lib.py`, `src/cards.py`, `src/metrics.py`, `src/fonts/` | the drawing library, from riemann-diagrams by way of grh-lean-diagrams |
 | `TEXT.md` | whose words are on a poster |
