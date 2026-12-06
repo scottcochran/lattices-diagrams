@@ -114,10 +114,40 @@ contributions.
     name of the declaration that names it, `QL.P03.AttacksLWE`. `docs/INDEX.md` lists 24 of the file's 51
     declarations, under 21 printed numbers, and none the file does not declare. R4: `OUTSIDE`, `INDEXED`.
 
+## Paper 2, statement by statement
+
+21. **One of the README's 24 main statements of paper 2 is not in the paper's start file.** 23 are
+    propositions of `PaperDefs/P02.lean`. The 24th, `QL.StandardGatesExist` ("There is a standard set of
+    gates"), is declared in `PaperDefs/Common/Circuits.lean:165`; the Challenge file states it last under the
+    heading "Paper 2, the theorems (`PaperDefs/`)", as `QL.standardGatesExist`
+    (`Challenge/Papers2to4.lean:123`). Its text names no declaration of `PaperDefs/P02.lean`. The file sets 8
+    statements under "Main theorems" and 15 under the three parts of "Further theorems" (8, 5 and 2); five
+    other declarations stand under those headings, four under "Main theorems" and `SolverYieldsSIS` under
+    "Part 1: SIS". R5: `STATED`, `AMONG`, `ELSEWHERE`.
+22. **One declaration of the file is outside its namespace.** `PaperDefs/P02.lean:104` declares
+    `_root_.QL.Euclid.IsSmooth` inside `namespace QL.P02`; the other 55 are in `QL.P02`. R5: `PLACE`, which has
+    it by its whole name.
+23. **13 of the file's 23 statements reach `SolvesWith` by a chain of names, 6 reach `SolvesWithCircuit`.** The
+    two stand under the file's heading "What a classical reduction does with an oracle, and a quantum one with
+    a circuit". `Proposition_23_1a` reaches both; 5 reach neither. Of the 80 names one declaration's text has
+    of another, 19 are between notions and 61 from a statement to a notion; none is from a statement. The
+    statements name 29 of the 33 notions, and each of the other 4 is named by a notion. The text of `Theorem_C`
+    is `∃ C, TheoremCWith C`; `Theorem_18_1` and `Proposition_23_1a` name `TheoremCWith` too.
+    `Corollary_9_1_parameters` names no declaration of the folder that the reader finds. Read against the file
+    by eye, the 80 were what the reader gave. R5: `EXPECTED`.
+24. **The reader had taken one heading from a module comment, the one that opens it.** `PaperDefs/P02.lean`
+    writes `### Part 1: SIS` (line 387) in the comment that opens with `## Further theorems` (line 385), so 9
+    declarations were read as standing under "Further theorems". The reader now takes every heading line of a
+    module comment. The headings of `PaperDefs/P03.lean` and `PaperDefs/P04.lean` came out as they were. R5:
+    `SECTIONS`.
+25. **The text of `PaperDefs/P02.lean` names 59 declarations of 5 other files**, all in `PaperDefs/Common/`, 31
+    of them in `Lattices`. `docs/INDEX.md` lists 34 of the file's 56 declarations, under 27 printed numbers,
+    and none the file does not declare. R5: `OUTSIDE`, `INDEXED`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
 item of the index is the paper's item of that number; whether any of this survives a build; anything about
-papers 1 and 2 beyond the counts of R1, the index and the list of differences, and about paper 3 beyond
-those and R4; anything about `proof/QLStatement/`, the statements on explicit programs, beyond the names the
+paper 1 beyond the counts of R1, the index and the list of differences, and about papers 2 and 3 beyond
+those, R4 and R5; anything about `proof/QLStatement/`, the statements on explicit programs, beyond the names the
 index gives there.

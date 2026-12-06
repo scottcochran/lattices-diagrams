@@ -292,10 +292,17 @@ class File:
         return [ln.rstrip() for ln in self.code[d.line - 1:d.end] if ln.strip()]
 
     def headings(self):
-        """(line, level, title) of every heading that opens a module comment, `/-! ## … -/`, the line counted
-        from 1 and the level the number of `#`. The title is the rest of that line."""
-        return [(i + 1, len(m.group(1)), " ".join(m.group(2).split())) for i, ln in enumerate(self.raw)
-                for m in [re.match(r"/-! (#+) (.*?)(?: -/)?$", ln)] if m]
+        """(line, level, title) of every heading of a module comment: the one that opens it, `/-! ## … -/`,
+        and any line `## …` further down the same comment. The line is counted from 1, the level is the number
+        of `#`, and the title is the rest of that line."""
+        out, inside = [], False
+        for i, ln in enumerate(self.raw):
+            opens = ln.startswith("/-!")
+            m = re.match(r"(?:/-! )?(#+) (.*?)(?: -/)?$", ln) if opens or inside else None
+            if m:
+                out.append((i + 1, len(m.group(1)), " ".join(m.group(2).split())))
+            inside = (opens or inside) and "-/" not in ln
+        return out
 
     def under(self, d):
         """The headings a declaration stands under, outermost first: for each level, the last heading above it

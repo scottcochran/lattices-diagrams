@@ -2,13 +2,18 @@
 card with its text and docstring whole, and an arrow wherever the text of one names another.
 
 `build(m)` draws it from what a poster's module hands it: `m` holds what the module records that the file is
-expected to say (SECTIONS, STATED, AMONG, PLACE, EXPECTED, INDEXED, OUTSIDE, N_UNNAMED, N_DEPARTURES) and the
-three pieces of wording that are about one paper: `reading(ctx)`, the end of band 2's header, on how a name of this file is read; `key(ctx)`, the
-title and paragraphs of the card beside the last statements; and UNNAMED, the sentence on declarations not drawn.
-The build fails if the file's declarations are not the keys of PLACE, if its headings are not SECTIONS, if the
-names read are not EXPECTED, if the propositions under the last two headings are not STATED, or the notions among
-them not AMONG, or the propositions are not those of the paper's main theorems in the Challenge file, or if
-docs/INDEX.md lists the file's declarations under other printed numbers than INDEXED."""
+expected to say (SECTIONS, STATED, AMONG, ELSEWHERE, PLACE, EXPECTED, INDEXED, OUTSIDE, N_UNNAMED, N_DEPARTURES)
+and the three pieces of wording that are about one paper: `reading(ctx)`, the end of band 2's header, on how a
+name of this file is read; `key(ctx)`, the title and paragraphs of the card beside the last statements; and
+UNNAMED, the sentence on declarations not drawn.
+
+The build fails if the file's declarations, with the keys of ELSEWHERE, are not the keys of PLACE; if its
+headings are not SECTIONS; if the names read are not EXPECTED; if the propositions under the headings of
+statements are not STATED, or the other declarations under them not AMONG; if the propositions of the paper's
+main theorems in the Challenge file are not, in order, those of STATED and then those of ELSEWHERE, each of the
+latter declared by the file ELSEWHERE gives; or if docs/INDEX.md lists the file's declarations under other
+printed numbers than INDEXED. A key of PLACE is a name without NS, or the whole name of a declaration the file
+makes outside NS."""
 import collections
 import re
 import types
@@ -45,22 +50,25 @@ def build(m):
     N_UNNAMED = m.N_UNNAMED
     N_DEPARTURES = m.N_DEPARTURES
     AMONG = getattr(m, "AMONG", {})
+    ELSEWHERE = getattr(m, "ELSEWHERE", {})
     NC = getattr(m, "NC", 6)
     p = lat.load()
     f = p.files[FILE]
     paper = next(x for x in p.papers if x["n"] == PAPER)
     if paper["start"] != FILE:
         raise ValueError(f"{ID}: README.md says paper {PAPER} starts at {paper['start']}, the diagram reads {FILE}")
-    decls = {d.name[len(NS):]: d for d in f.decls if d.name.startswith(NS)}
-    if len(decls) != len(f.decls):
-        raise ValueError(f"{ID}: a declaration of {FILE}.lean is outside the namespace {NS[:-1]}: "
-                         f"{sorted(d.name for d in f.decls if not d.name.startswith(NS))}")
+
+    def short(name):
+        """A name as a card has it: without NS, or whole where the file declares it outside NS (PLACE has it so)."""
+        return name[len(NS):] if name.startswith(NS) else name
+
+    decls = {short(d.name): d for d in f.decls}
     order = {k: i for i, k in enumerate(decls)}
 
     # ---------------------------------------------------------------------------------- what the file holds
-    if set(decls) != set(PLACE):
-        raise ValueError(f"{ID}: the declarations of {FILE}.lean and the cards of PLACE differ: "
-                         f"{sorted(set(decls) ^ set(PLACE))}")
+    if set(decls) | set(ELSEWHERE) != set(PLACE) or set(decls) & set(ELSEWHERE):
+        raise ValueError(f"{ID}: the declarations of {FILE}.lean, with ELSEWHERE, and the cards of PLACE differ: "
+                         f"{sorted((set(decls) | set(ELSEWHERE)) ^ set(PLACE))}")
     heads = [(lv, t) for _, lv, t in f.headings() if lv > 1]
     if heads != [(lv, t) for lv, t, _ in SECTIONS]:
         raise ValueError(f"{ID}: the headings of {FILE}.lean are {heads}; the diagram says "
@@ -72,29 +80,43 @@ def build(m):
         raise ValueError(f"{ID}: the notions under a heading of statements are {among}; the diagram says {AMONG}")
     stated = {t: [k for k in decls if section_of[k] == t and k not in AMONG.get(t, [])] for t in STATED}
     if stated != STATED:
-        raise ValueError(f"{ID}: under its last two headings {FILE}.lean declares {stated}; the diagram says {STATED}")
+        raise ValueError(f"{ID}: under its headings of statements {FILE}.lean declares {stated}; the diagram says "
+                         f"{STATED}")
+    parent, last2 = {}, None             # a heading of statements -> the heading of level 2 it is, or is under
+    for lv, t, _ in SECTIONS:
+        last2 = t if lv == 2 else last2
+        parent[t] = last2
     statements = [k for t in STATED for k in STATED[t]]
     notions = [k for k in decls if k not in statements]
     for k in statements:
         if decls[k].kind != "def" or not re.search(r":\s*Prop\s*:=", p.text_of(decls[k])):
             raise ValueError(f"{ID}: {k} is no longer a `def … : Prop`")
     main = p.compared(PAPER, "main")
-    if [s["prop"].name for s in main] != [NS + k for k in statements]:
+    if [s["prop"].name for s in main] != [NS + k for k in statements] + list(ELSEWHERE):
         raise ValueError(f"{ID}: the main theorems of paper {PAPER} in the Challenge file state "
-                         f"{[s['prop'].name for s in main]}; the file's statements are {statements}")
-    chain = {s["prop"].name[len(NS):]: s for s in main}
+                         f"{[s['prop'].name for s in main]}; the file's statements are {statements}, and ELSEWHERE "
+                         f"has {list(ELSEWHERE)}")
+    chain = {short(s["prop"].name): s for s in main}
+    own = {d.name for d in decls.values()}
+    for k, path in ELSEWHERE.items():
+        d = chain[k]["prop"]
+        if d.file != path or d.name != k:
+            raise ValueError(f"{ID}: ELSEWHERE says {path} declares {k}; it is {d.name} in {d.file}")
+        if own & set(p.named_in(d)):
+            raise ValueError(f"{ID}: {k} names {sorted(own & set(p.named_in(d)))} of {FILE}.lean; band 2 says it "
+                             "names nothing of the file, and no arrow is recorded for it")
+    drawn = statements + list(ELSEWHERE)
     n_unnamed = sum(1 for ln in f.code if re.match(r"\s*instance\s*:", ln))
     if n_unnamed != N_UNNAMED:
         raise ValueError(f"{ID}: {n_unnamed} lines of {FILE}.lean open an instance without a name; the diagram says "
                          f"{N_UNNAMED}")
 
     # ---------------------------------------------------------------------------------- the names
-    own = {d.name for d in decls.values()}
     edges, outside = [], collections.defaultdict(set)
     for k, d in decls.items():
         for n in p.named_in(d):
             if n in own:
-                edges.append((n[len(NS):], k))
+                edges.append((short(n), k))
             else:
                 where = sorted({x.file for x in p.by_name[n] if x.file in p.visible(FILE)})
                 if len(where) != 1:
@@ -121,7 +143,7 @@ def build(m):
     indexed = collections.defaultdict(list)
     for e in p.index(PAPER):                 # the reader raises on a name the file does not declare
         for n in e["files"].get(FILE, []):
-            indexed[e["found"][(FILE, n)][0].name[len(NS):]].append(e["item"])
+            indexed[short(e["found"][(FILE, n)][0].name)].append(e["item"])
     if dict(sorted(indexed.items())) != INDEXED:
         raise ValueError(f"{ID}: docs/INDEX.md lists the declarations of {FILE} as {dict(sorted(indexed.items()))}; "
                          f"the diagram says {INDEXED}")
@@ -132,12 +154,14 @@ def build(m):
                          f"{N_DEPARTURES}")
     further = p.compared(PAPER, "further")
     n_rows = 1 + max(r for r, _, _ in PLACE.values())
-    s_rows = len({PLACE[k][0] for k in statements})
-    if {PLACE[k][0] for k in statements} != set(range(n_rows - s_rows, n_rows)) or \
+    s_rows = len({PLACE[k][0] for k in drawn})
+    if {PLACE[k][0] for k in drawn} != set(range(n_rows - s_rows, n_rows)) or \
             any(PLACE[k][0] >= n_rows - s_rows for k in notions):
         raise ValueError(f"{ID}: PLACE no longer sets the notions in the first rows and the statements in the last")
     ctx = types.SimpleNamespace(p=p, f=f, decls=decls, statements=statements, notions=notions, s_rows=s_rows,
-                                outside=outside)
+                                outside=outside, elsewhere=list(ELSEWHERE))
+    # What a poster with a main statement of another file adds to four sentences; nothing where there is none.
+    other_file = " and ".join(f"`{k}`, a proposition of `{path}.lean`" for k, path in ELSEWHERE.items())
 
     c = Canvas(ID, f"Paper {PAPER}, statement by statement: the {num(len(statements))} propositions of `{FILE}.lean` and the "
                f"{len(notions)} notions they are written in",
@@ -145,7 +169,8 @@ def build(m):
                f"counts {paper['main']} main statements for it and names `{FILE}.lean` as the place to start. "
                f"That file declares {len(decls)} names: {len(statements)} propositions, each a `def … : Prop` that "
                f"states a printed result, and {len(notions)} notions, the definitions the propositions are written "
-               "in. This diagram draws all of them, each with its text and its docstring whole, and an arrow "
+               "in. " + (f"The README's count has {num(len(ELSEWHERE))} more, {other_file}, drawn after the file's. "
+                         if ELSEWHERE else "") + "This diagram draws all of them, each with its text and its docstring whole, and an arrow "
                "wherever the text of one names another. Under a statement stands the chain of diagram R1: the "
                "theorem that states it with `sorry`, the configuration that names that theorem, and the theorem "
                "of the same name in the proofs. **No Lean was built** for this diagram, and it does not compare a "
@@ -211,10 +236,13 @@ def build(m):
         dict(name="Where things are, and the paper", accent="grey", pill="quoted", formula=[], say=rich(where),
              bullets=[f"**The paper** {linked(p.doc_url(paper['pdf']), code(paper['pdf'], 70))}, a PDF file this "
                       "diagram does not read.",
-                      f"**The file's {num(len(statements))} statements** are the README's {paper['main']} main "
+                      f"**The file's {num(len(statements))} statements** are "
+                      + (f"{len(statements)} of " if ELSEWHERE else "") + f"the README's {paper['main']} main "
                       "statements of the paper: "
-                      + " and ".join(f"{len(ks)} under " + ("the file's heading " if i == 0 else "") + f"“{t}”"
-                                     for i, (t, ks) in enumerate(STATED.items()))
+                      + " and ".join(f"{n} under " + ("the file's heading " if i == 0 else "") + f"“{t}”"
+                                     for i, (t, n) in enumerate(collections.Counter(
+                                         parent[t] for t in STATED for _ in STATED[t]).items()))
+                      + (f". The other is {other_file}" if ELSEWHERE else "")
                       + ". The README's "
                       f"{paper['further']} further statements are propositions of `PaperDetails/`, listed in band 3."],
              foot=[f"{src}, the head, “Where things are”"]),
@@ -225,14 +253,18 @@ def build(m):
     y += hh + 70
 
     # ---------------------------------------------------------------------------------- band 2: the graph
-    y = band(c, X0, y, f"2 · The {len(notions)} notions and the {len(statements)} statements",
+    y = band(c, X0, y, f"2 · The {len(notions)} notions and the {len(drawn)} statements",
              f"A card is a declaration: its name without the namespace `{NS[:-1]}`, its text whole, comments left "
              f"out, and its docstring whole in italics. Rows 1 to {n_rows - s_rows} are the notions, placed so that "
              f"a card stands below all it names; the last {num(s_rows)} rows are the statements, placed by the "
              "notions they name and not in the file's order. **An arrow from A to B** says that the text of B "
              f"names A: {len(EXPECTED) - n_in} between two notions, {n_in} from a notion to a statement; no "
-             "statement names another. " + m.reading(ctx))
+             "statement names another. " + m.reading(ctx)
+             + (f" The card {' and '.join(f'`{k}`' for k in ELSEWHERE)} is not a declaration of this file: it is "
+                f"{other_file}, which a main theorem of the paper states. Its text names nothing of this file, and "
+                "no arrow is read for it." if ELSEWHERE else ""))
     y += c.legend(X0, y, [("box", a, t) for _, t, a in SECTIONS]
+                  + ([("box", "grey", "a main statement that another file declares")] if ELSEWHERE else [])
                   + [("arrow", "muted", "A → B: the text of B names A (the arrow takes A's colour)")],
                   title="Legend") + 26 + 40
     CW = (WW - (NC - 1) * G) / NC
@@ -247,6 +279,17 @@ def build(m):
         cnt = collections.Counter(path for path, _ in outside[k])
         return ", ".join(f"`{path}` {n}" for path, n in sorted(cnt.items()))
 
+    def chain_bullets(k):
+        s = chain[k]
+        cfg = next(q for q in p.configs if q["file"] == s["config"])
+        return [
+            f"**With `sorry`** `{s['challenge'].name}`, {at(s['challenge'])}, under the heading "
+            f"“{rich(s['heading'])}”: theorem {cfg['names'].index(s['name']) + 1} of the "
+            f"{len(cfg['names'])} that {linked(p.doc_url(cfg['file']), code(cfg['file'], 60))} names.",
+            f"**Proved** by the theorem of the same name at {at(s['proof'])}, "
+            f"{len(p.files[s['proof'].file].body(s['proof']))} lines of code with its statement.",
+        ]
+
     cards = {}
     for k, d in decls.items():
         acc = accent_of[section_of[k]]
@@ -256,19 +299,15 @@ def build(m):
         foot = [f"**Lean** {at(d, short=True)}"
                 + (" · **Index** " + ", ".join(INDEXED[k]) if k in INDEXED else "")
                 + (f" · **Names of** {other(k)}" if outside[k] else "")]
-        bullets = []
-        if k in statements:
-            s = chain[k]
-            cfg = next(q for q in p.configs if q["file"] == s["config"])
-            bullets = [
-                f"**With `sorry`** `{s['challenge'].name}`, {at(s['challenge'])}, under the heading "
-                f"“{rich(s['heading'])}”: theorem {cfg['names'].index(s['name']) + 1} of the "
-                f"{len(cfg['names'])} that {linked(p.doc_url(cfg['file']), code(cfg['file'], 60))} names.",
-                f"**Proved** by the theorem of the same name at {at(s['proof'])}, "
-                f"{len(p.files[s['proof'].file].body(s['proof']))} lines of code with its statement.",
-            ]
+        bullets = chain_bullets(k) if k in statements else []
         cards[k] = dict(name=k, accent=acc, formula=formula, say=say, bullets=bullets, foot=foot,
                         pill=section_of[k] if k in statements else d.kind, title_mono=True, anchor=d.name)
+    for k, path in ELSEWHERE.items():
+        d = chain[k]["prop"]
+        cards[k] = dict(name=k, accent="grey", formula=lean_lines(p.files[path].body(d), columns(wid(k)), 60),
+                        say=" ".join(rich(t) for t in paragraphs(d.doc)) if d.doc else None,
+                        bullets=chain_bullets(k), pill="another file", title_mono=True, anchor=d.name,
+                        foot=[f"**Lean** {at(d)}, not a declaration of `{FILE}.lean`"])
     byrow = collections.defaultdict(list)
     for k, (r, col, span) in PLACE.items():
         byrow[r].append(k)
@@ -323,8 +362,9 @@ def build(m):
     c.card(rx, y + h1 + 30, rw, "Read: this diagram", [
         f"**Checked at build time:** that `{FILE}.lean` declares these {len(decls)} names under these headings; "
         f"that the names read from its text are the {len(EXPECTED)} arrows, no more and no fewer; that its "
-        f"{num(len(statements))} propositions are, in order, those of the {num(len(statements))} main theorems of "
-        f"paper {PAPER} in "
+        f"{num(len(statements))} propositions" + (f", and then {' and '.join(f'`{k}`' for k in ELSEWHERE)},"
+                                                  if ELSEWHERE else "")
+        + f" are, in order, those of the {num(len(main))} main theorems of paper {PAPER} in "
         f"`{main[0]['challenge'].file}.lean`, each with one theorem of the same name in the proofs; that "
         "`docs/INDEX.md` lists the file's declarations under the printed numbers the cards give.",
         "**Not checked:** that a proposition says what the paper prints, that a docstring describes its "

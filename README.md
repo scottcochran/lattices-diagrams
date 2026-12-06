@@ -2,8 +2,8 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-seven generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
-two of the papers state, proposition by proposition, the folder's own list of where its statements differ from
+eight generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+three of the papers state, proposition by proposition, the folder's own list of where its statements differ from
 the papers, its index of the papers' 744 numbered items, and the longest chain of imports. More are planned
 ([PLAN.md](PLAN.md)).
 
@@ -42,6 +42,9 @@ Open them on their own and zoom in.
 - [Paper 3, statement by statement](diagrams/R4-paper3-2026.12.06.svg): the same for the 51 declarations of
   `PaperDefs/P03.lean`: the 19 propositions that state the paper's main results and the 32 notions they are
   written in, with 76 arrows.
+- [Paper 2, statement by statement](diagrams/R5-paper2-2026.12.06.svg): the same for the 56 declarations of
+  `PaperDefs/P02.lean`: 23 propositions that state the paper's main results, the 24th main statement, which
+  another file declares, and the 33 notions they are written in, with 80 arrows.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the

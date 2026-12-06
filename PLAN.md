@@ -2,8 +2,8 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 is
-built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 and R5
+are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -256,8 +256,8 @@ gets a successor tag. The numbers mean:
 | MINOR | `LATTICES_COMMIT` moves, a poster is added or removed, or an `EXPECTED` or `PATH` changes | Re-read the posters the tag message names |
 | PATCH | Layout, wording or library changes; the pin and every `EXPECTED` and `PATH` unchanged | Nothing: the same cards and arrows, drawn again |
 
-Before 1.0, releases stay at `0.x`. The first release, `v0.1.0`, would be the posters on `main` when it is cut; on 2026.12.06, asked, the custodian
-said not yet.
+Before 1.0, releases stay at `0.x`. The first release, `v0.1.0`, would be the posters on `main` when it is cut;
+on 2026.12.06, asked, the custodian said not yet.
 
 - **`release.yml`** runs on a pushed `v*` tag. It refuses a tag that is not the custodian's, not annotated, not
   `vMAJOR.MINOR.PATCH` or not on `main`; runs `posters.yml` on the tag; writes `pins.json`
@@ -290,7 +290,7 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
 - **R4 to R6**, papers 3, 2 and 1 statement by statement: 19, 24 and 81 main statements. Paper 1 is one card
   for each of its five parts and for `Cases`, with the statements listed inside, unless 81 full cards prove
   readable. R3 is 3400 × 5500 pixels for 30 declarations; 81 statements with their notions would be several
-  times that, so paper 1 is drawn by part. R4 is built (Phase 4a, below); R5 and R6 are not.
+  times that, so paper 1 is drawn by part. R4 and R5 are built (Phases 4a and 4b, below); R6 is not.
 - **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
   `…_detailed` forms are to be read beside the statements they detail.
 - **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
@@ -338,6 +338,29 @@ rendered with Chromium and looked at in the light and the dark theme. What was d
   most notions of any statement; `Theorem_A` names seven to its six. The sentence is now computed, and the
   build fails if `Theorem_20_1` comes to name the most.
 - Paper 3's ids: R4 is paper 3 as the plan had it; open item 3, below, was not taken up.
+
+**Phase 4b, done 2026.12.06.** R5, paper 2 statement by statement, at the same pin: 3400 × 11,874 pixels, 60
+cards and 80 arrows, with the seven earlier posters built again. The generator exits 0 with no WARNING, ERROR or
+NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 58 expectations under 38 of 38 names, all
+literals; `determinism.py`, 9 files byte-identical over 2 rounds; `check-links.py`, 2,144 links, 1,949 to the
+source at the pin, 129 within a poster, 66 to another poster. R5 was rendered with Chromium and looked at in the
+light and the dark theme. Paper 2's file differs from those of papers 3 and 4 in three ways, and `paper.py` and
+the reader took each; R3's and R4's SVGs were byte for byte the same after the changes:
+
+- **A 24th main statement that the file does not declare** (`FINDINGS.md`, 21). `ELSEWHERE`, a new record,
+  names it and its file; it is drawn as a grey card after the file's statements, with its chain, and the build
+  checks that its text names nothing of the file.
+- **A declaration outside the namespace** (`FINDINGS.md`, 22): a key of `PLACE` may be a whole name. The check
+  that every declaration is in the namespace is gone from `paper.py`; `PLACE` holds what it held, since R3 and
+  R4 record no whole name and a declaration outside their namespaces would match no key.
+- **Headings below the opening of a module comment** (`FINDINGS.md`, 24): `File.headings` takes them, and
+  `STATED` may have a heading of level 3 for a key. Band 1 counts the statements by the heading of level 2
+  above.
+- The 80 arrows were each read against `PaperDefs/P02.lean` by eye, and were what the reader gave. Not looked
+  for: a name of Mathlib or Lean that a declaration of the file shadows.
+- The notions stand in six columns by subject and the gutters are 128 pixels: with the first placing, by the
+  file's order, one gutter carried 30 arrows; it now carries 23, the most of any.
+- No character of R5 was outside the fonts.
 
 ### Phase 5: how the proof is written
 
