@@ -18,6 +18,10 @@ licence. Nothing on a poster is quoted from a paper: the papers are not read.
 | The paragraphs "What the paper proves" and "What is assumed" of a start file's head | R1, band 1, as bullets; R3, R4 and R5, band 1, whole | bullets under the bold label, abridged with " …" on R1; a card with the pill "quoted" on R3, R4 and R5 |
 | The paragraphs "Conventions" and "Where things are" of the head of `PaperDefs/P04.lean`, `P03.lean` and `P02.lean` | R3, R4 and R5, band 1 | cards with the pill "quoted" |
 | The headings of `PaperDefs/P04.lean`, `P03.lean` and `P02.lean` | R3, R4 and R5: the table of band 1, the legend, a statement's pill | as written |
+| Four paragraphs of the head of `PaperDefs/P01.lean`, whole: "What the paper proves" with its six items, "What is assumed", "How to read", "Where things are" | R6, band 1 | cards with the pill "quoted": the paragraph in italics, the items as bullets; "What is assumed" in the first card's foot after its bold label |
+| The title and the opening paragraph of the head of each of the nine files `PaperDefs/P01.lean` and `PaperDefs/P01/*.lean` | R6, band 2, a card's line in italics | italics, the title first; whole |
+| A docstring's first paragraph, for each of the 81 statements of paper 1 | R6, band 3, the fifth column | a table cell; abridged at 420 characters with " …" |
+| The headings of the six files of `PaperDefs/P01/` that have statements | R6, band 3, the third column | as written, a heading of level 3 after " · " |
 | The comment at the head of a Solution file | R1, band 2, in italics; T1, card 104 | italics |
 | A file's title, the `# ` line of its head comment, whole | T1, the title of a card | the card's title; a file with no title has its path there, in the code face |
 | The first paragraph of a file's head | T1, a card's line in italics | italics; abridged at 200 characters with " …" |
@@ -28,16 +32,16 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 
 | What | From | Where |
 |---|---|---|
-| A paper's title, start file and file name | `README.md`, the table "The papers" | R1, band 1; R3, R4 and R5, the subtitle, in quotation marks |
+| A paper's title, start file and file name | `README.md`, the table "The papers" | R1, band 1; R3, R4, R5 and R6, the subtitle, in quotation marks |
 | The numbers of main and further statements | the same table, and "What is formalized" | R1, band 3, the columns headed "README" |
 | Three paragraphs of "How to check it" | `README.md` | R1, band 4, cards with the pill "quoted" |
-| The first paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | R3, R4 and R5, band 1, the card "Conventions", after the words "The README" |
+| The first paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | R3, R4 and R5, band 1, the card "Conventions", after the words "The README"; R6, band 1, the card "How to read", after the same words |
 | The line on a folder | `README.md`, the table "How the files are laid out" | R2, a card's first bullet and the header of band 3, in quotation marks |
 | The comment above a library's table, whole | `lakefile.toml` | R2, a card's line in italics; the pill takes its first word where that is "Trusted" or "Untrusted" |
 | A configuration, as its JSON reads, the list of names cut | `comparator-papers2to4.json` | R1, band 2, a code panel |
 | The heading a Challenge theorem stands under | `Challenge/*.lean` | R1, the tables' headers; R3, R4 and R5, a statement's bullet, in quotation marks |
-| The printed numbers a declaration is listed under | `docs/INDEX.md` | R3, R4 and R5, a card's footer, after "Index" |
-| The three bullets on paper 4, the four on paper 3, the two on paper 2 | `docs/departures.md` | R3, R4 and R5, band 3, a card titled "… quoted" |
+| The printed numbers a declaration is listed under | `docs/INDEX.md` | R3, R4 and R5, a card's footer, after "Index"; R6, band 3, the column "Index" |
+| The three bullets on paper 4, the four on paper 3, the two on paper 2, the five on paper 1 | `docs/departures.md` | R3, R4 and R5, band 3, and R6, band 4, a card titled "… quoted" |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -59,8 +63,13 @@ files'.
 - On R3, R4 and R5: the table of headings, the table of names of other files, the footer of every card (file and line,
   "Names of"), the chain under a statement (the Challenge theorem, its number among the configuration's, the
   proof's file, line and length), every arrow, and the table of further statements but for its docstring column.
+- On R6: every bullet of a file's card (declarations by keyword, lines, headings, imports, names, further
+  statements), every arrow, the table of band 3 but for its docstring column, the table of names of band 4, and
+  in the header of band 3 the order of the files, the counts by heading, the statements with no printed number
+  and the folders of the proofs.
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
-  `src/lat.py`), on R3, R4 and R5 the heading of the file (`SECTIONS`). The hues carry no meaning.
+  `src/lat.py`), on R3, R4 and R5 the heading of the file (`SECTIONS`), on R6 the file (`ACCENT` in its
+  module). The hues carry no meaning.
 - The file and line at the foot of a card, and the link to it.
 - On F1: every line under a bullet's text (the items, the compared propositions and other declarations, the
   counts of names; for a folder or file, its files, declarations and lines of code), and the foot of a card
@@ -104,6 +113,13 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R5 | band 2: `QL.Euclid.IsSmooth` has its whole name because the file declares it under `_root_`, and `smoothTerm` writes it `Euclid.IsSmooth`; `AttacksLWE` in three cards is a declaration of another file | `PLACE` has the whole name; a check that the arrow to `smoothTerm` and the three names of `PaperDefs/Common/Circuits` are what the reader gives |
 | R5 | "Read: the arrows into the statements": 13 statements reach `SolvesWith` and 6 `SolvesWithCircuit` by a chain of arrows, 1 both and 5 neither; three name `TheoremCWith`, and `Theorem_C` is `∃ C, TheoremCWith C`; one names no declaration of the file, and none of the folder that the reader finds | computed from `EXPECTED`, the file's text and the names of other files; the build fails if the two notions leave their heading, if `Theorem_C` has other text, or if no statement reaches both or neither. The grouping in the last paragraph is a reading, and says so |
 | R5 | "Read: this diagram" | every clause is one of the checks above |
+| R6 | the subtitle: the start file declares nothing; the statements are in six of the eight files of `PaperDefs/P01/`, and two hold definitions alone; the eight declare 350 names | `COUNTS`, `STATED` |
+| R6 | band 2: `P01.lean` imports five of the eight and reaches the other three through them; `Cases.lean` imports none of the other eight, and its head says that it reads the machine and Mathlib only | `EXPECTED`; the last clause is drawn only while the head has those words |
+| R6 | band 3: the Challenge file takes the files in this order and, within each but `Cases.lean`, the file's own order; no statement names another | `STATED`; computed from the files' order; a check that raises on a name between statements |
+| R6 | band 3: 57 of the 81 stand under a heading that begins "Main theorems" and 24 under "Further theorems", and the README counts both as main | `SECTIONS`, `COUNTS` against the README's number |
+| R6 | band 3: the index lists 65 under a printed number; which 16 it does not; the folders of the proving theorems | `INDEXED`; the names and the folders are computed |
+| R6 | band 4: a file can name a declaration of a file it does not import itself | `NAMED` beside `EXPECTED` |
+| R6 | "Read: this diagram" | every clause is one of the checks above |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -122,6 +138,11 @@ Interpretations, each computed or behind a check that fails the build when the d
   namespace `N` that ends in a capitalised name has an `f`. Lean's own resolution is not run. The pairs are
   recorded in `EXPECTED`, and R3's 52, R4's 76 and R5's 80 were read against the files by eye on 2026.12.06. A
   notation is not read: `uniformLaw` stands for a name of Mathlib and is no declaration.
+- **An arrow on R6** is an `import` line and is stated in the file. **The counts of names in R6's band 4** are
+  inferred, by the same reading of identifiers, for every declaration of the eight files; they are recorded in
+  `NAMED` and were not read against the files by eye. A name is counted once for a file however many of its
+  declarations write it, and only where the declaration it is read as is in a file the namer imports, directly
+  or through other files.
 - **The other arrows of R1's chain** are of four kinds, each stated in the files: the Challenge theorem writes
   the proposition as `_root_.P`; the configuration lists the theorem's name and names the Challenge and Solution
   modules; the Solution file has an `import` line for the proof's file.
@@ -150,6 +171,8 @@ Interpretations, each computed or behind a check that fails the build when the d
   statements grouped by what they name and not in the file's order. On R5 the notions stand in six columns by
   subject, chosen so that the arrows into the statements are spread over the gutters; the subjects are the
   diagram's, not the file's headings.
+- **The placing of R6's cards** is the diagram's (`PLACE`): a file below every file it imports, the five parts
+  in the paper's order. Which file a statement is "of" is the file that declares its proposition.
 - **A heading of a start file** (R3, R4, R5) is a line `## …` of a module comment, at its opening or further
   down: `### Part 1: SIS` of `PaperDefs/P02.lean` stands in the comment that opens with `## Further theorems`.
   A declaration stands under the last heading above it.

@@ -2,8 +2,8 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 and R5
-are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4, R5
+and R6 are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -290,7 +290,8 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
 - **R4 to R6**, papers 3, 2 and 1 statement by statement: 19, 24 and 81 main statements. Paper 1 is one card
   for each of its five parts and for `Cases`, with the statements listed inside, unless 81 full cards prove
   readable. R3 is 3400 × 5500 pixels for 30 declarations; 81 statements with their notions would be several
-  times that, so paper 1 is drawn by part. R4 and R5 are built (Phases 4a and 4b, below); R6 is not.
+  times that, so paper 1 is drawn by part. All three are built (Phases 4a, 4b and 4c, below). R6 came out as
+  a card for each of the nine files and one table of the 81 statements, not as statements inside the cards.
 - **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
   `…_detailed` forms are to be read beside the statements they detail.
 - **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
@@ -361,6 +362,32 @@ the reader took each; R3's and R4's SVGs were byte for byte the same after the c
 - The notions stand in six columns by subject and the gutters are 128 pixels: with the first placing, by the
   file's order, one gutter carried 30 arrows; it now carries 23, the most of any.
 - No character of R5 was outside the fonts.
+
+**Phase 4c, done 2026.12.06.** R6, paper 1 by part, at the same pin: 3400 × 6,836 pixels, 12 cards and 11
+arrows, with the eight earlier posters built again. The generator exits 0 with no WARNING, ERROR or NOTE. By hand
+at plugin version 0.5.0: `check-expectations.py`, 67 expectations under 39 of 39 names, all literals;
+`determinism.py`, 10 files byte-identical over 2 rounds; `check-links.py`, 2,418 links, 2,221 to the source at
+the pin, 129 within a poster, 68 to another poster. R6 was rendered with Chromium and looked at in the light and
+the dark theme.
+
+- **R6 is its own module**, `d_r6_paper1.py`, not a fourth use of `paper.py`: paper 1's start file declares
+  nothing and eight files declare 350 names (`FINDINGS.md`, 26). A card is a file, an arrow an `import` line, a
+  row of a table a statement. The arrows are exact, so nothing was read by eye for them.
+- **`NAMED`**, a new record: how many declarations of each file the text of each of the eight files names, as
+  the reader reads a name. **Not read against the files by eye**; the poster, `diagrams/README.md` and
+  `diagrams/TEXT.md` say so. What it would take: the 350 declarations, each as R3 to R5 were read.
+- **Not drawn:** the 269 declarations of the eight files that state no main theorem, one by one; the arrows
+  between declarations; the 104 further statements of `PaperDetails/P01/`, which each card counts for its file.
+  A poster for one part, drawn as R3 draws paper 4, is possible for `PartOne` (7 declarations), `PartThree`
+  (19) and `PartFour` (21) as they are, and is not planned until one is wanted.
+- **Two arrows on one line** (`FINDINGS.md`, 32). R6's first drawing had one such place; a count over the
+  committed SVGs found 4 on R4 and 5 on R5. `cards.arrows` has `lane_order`: in a lane, an arrow that comes
+  down where another goes on down is drawn above it. `Canvas.check` warns of two arrows less than 3 pixels
+  apart that run beside each other for more than 1; with the old order it gives the 10 warnings, with the new
+  none. The bytes of R4 and R5 changed in 10 and 15 paths, those of R3 and T1 in none.
+- **A table's column rules stop at a group row** (`Canvas.table`), whose label runs across the columns. R6 is
+  the first poster with group rows; the tables of the others are byte for byte as they were.
+- No character of R6 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

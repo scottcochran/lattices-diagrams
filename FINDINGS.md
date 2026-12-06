@@ -144,10 +144,49 @@ contributions.
     of them in `Lattices`. `docs/INDEX.md` lists 34 of the file's 56 declarations, under 27 printed numbers,
     and none the file does not declare. R5: `OUTSIDE`, `INDEXED`.
 
+## Paper 1, by part
+
+26. **The start file of paper 1 declares nothing.** `PaperDefs/P01.lean` is 60 lines: a comment, the word
+    `module` and 5 `import` lines. The eight files of `PaperDefs/P01/` declare 350 names, and six of them hold the 81 propositions of
+    the paper's main theorems: `PartOne` 7, `PartTwo` 27, `PartThree` 6, `PartFour` 7, `PartFive` 26, `Cases`
+    8. `Notions` (51 declarations) and `Hermitian` (37) hold none. The start files of papers 2 to 4 declare
+    56, 51 and 30. R6: `COUNTS`, `STATED`.
+27. **Among the nine files there are 11 `import` lines, and `Cases` is on one of them, the start file's.**
+    The start file imports `Cases` and four of the five parts; `PartFive` imports `PartFour`, the parts one to
+    four import `Notions`, and `PartThree` imports `Hermitian` as well. `Cases` imports none of the other
+    eight; of the folder it imports three files of `CryptoDefs/`, and its head says "The file reads the
+    machine and Mathlib only". The names the reader finds in it agree: 58 of its own declarations and 14 of
+    four files of `CryptoDefs/`, none of `PaperDefs/Common/` or of the other eight. R6: `EXPECTED`, `OUTSIDE`,
+    `NAMED`.
+28. **"Main" means two things for paper 1 as well.** Of the 81 propositions the README counts as main
+    statements, 57 stand under a heading of their file that begins "Main theorems" and 24 under "Further
+    theorems": 1 of 7 in `PartOne`, 7 of 27 in `PartTwo`, 3 of 6 in `PartThree`, 2 of 7 in `PartFour`, 7 of 26
+    in `PartFive`, 4 of 8 in `Cases`. The paper's 104 further statements by the README's count are in
+    `PaperDetails/P01/`. R6: `SECTIONS`.
+29. **`docs/INDEX.md` lists 65 of the 81 under a printed number.** The 16 it does not are the 8 of `Cases`, 7
+    of the 9 whose name begins `Abstract_`, and `FiltrationOraclesExist`. By file: `PartOne` 7 of 7, `PartTwo`
+    22 of 27, `PartThree` 6 of 6, `PartFour` 6 of 7, `PartFive` 24 of 26, `Cases` 0 of 8. R6: `INDEXED`; the
+    names are computed and drawn in the header of band 3.
+30. **No statement of paper 1 names another, and the Challenge file keeps each file's order but one.**
+    `Challenge/Paper1.lean` takes the files in the order `PartOne`, `PartTwo`, `PartThree`, `PartFour`,
+    `PartFive`, `Cases`; within `Cases` its order is not the file's. The theorems of the same names are in
+    files of `proof/QL/Papers/P01/` (74) and `proof/QL/Named/` (7). R6: `STATED`; the order within a file and
+    the folders are computed.
+31. **A file's text names declarations of files it has no `import` line for.** `PartFive` imports `PartFour`
+    alone among the nine and names 21 declarations of `Notions`, which `PartFour` imports; six of the eight
+    files name declarations of `PaperDefs/Common/Encodings`, which none of the nine imports. These are counts
+    of the reader's and were not read against the files by eye. R6: `NAMED`, `EXPECTED`, `OUTSIDE`.
+32. **Two arrows were drawn one on the other on R4 and on R5, and looking had not found it.** Drawing R6 put
+    the line out of `Cases` on the line into `PartFour`. A count over the committed posters then found 4 such
+    places on R4 and 5 on R5, eight of them 7 to 14 pixels long and one of 81, where an arrow left a card at
+    the x at which another entered the card below, or went down a gutter at it. `cards.arrows` now orders the
+    arrows of a lane so that none does, and `Canvas.check` warns of two arrows on one line. This is a finding
+    about the posters, not the folder. `src/cards.py`, `lane_order`; `src/lib.py`, `Canvas.check`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
-item of the index is the paper's item of that number; whether any of this survives a build; anything about
-paper 1 beyond the counts of R1, the index and the list of differences, and about papers 2 and 3 beyond
-those, R4 and R5; anything about `proof/QLStatement/`, the statements on explicit programs, beyond the names the
-index gives there.
+item of the index is the paper's item of that number; whether any of this survives a build; what the 350
+declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; anything about the
+papers beyond R3 to R6, the counts of R1, the index and the list of differences; anything about
+`proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.

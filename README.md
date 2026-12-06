@@ -2,10 +2,10 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-eight generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
-three of the papers state, proposition by proposition, the folder's own list of where its statements differ from
-the papers, its index of the papers' 744 numbered items, and the longest chain of imports. More are planned
-([PLAN.md](PLAN.md)).
+nine generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+each of the four papers states, three of them declaration by declaration and the largest file by file, the
+folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
+and the longest chain of imports. More are planned ([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
 not run. The posters are read from the folder at one pinned commit, `LATTICES_COMMIT` = `6bb031d7ec`: its Lean
@@ -45,6 +45,12 @@ Open them on their own and zoom in.
 - [Paper 2, statement by statement](diagrams/R5-paper2-2026.12.06.svg): the same for the 56 declarations of
   `PaperDefs/P02.lean`: 23 propositions that state the paper's main results, the 24th main statement, which
   another file declares, and the 33 notions they are written in, with 80 arrows.
+- [Paper 1, by part](diagrams/R6-paper1-2026.12.06.svg): the nine files of `PaperDefs/` that state the paper,
+  a card each, with 11 arrows for the `import` lines among them: the start file `PaperDefs/P01.lean`, which
+  declares nothing, and the eight files of `PaperDefs/P01/`, which declare 350 names. A table of the 81
+  propositions that state the paper's main results, file by file, each with its heading, its printed number in
+  the index, the first paragraph of its docstring and the chain under it; and a table of how many declarations
+  of which files each file's text names.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the

@@ -29,7 +29,11 @@ skill is how each of those is done here, with this repository's library, and the
     `ELSEWHERE` (a main statement another file declares; R5 has one), `PLACE`, `EXPECTED`, `INDEXED`, `OUTSIDE`,
     `N_UNNAMED` and `N_DEPARTURES`, writes `reading(ctx)`, `key(ctx)` and `UNNAMED`, and hands each to `paper.build`
     by name in its own `build()`, so that `check-expectations.py` sees every record read. Every sentence of `key` is
-    computed or raises.
+    computed or raises;
+  - a paper, or any subject, in several files with too many declarations for a card each: `d_r6_paper1.py`. A
+    card is a file, an arrow an `import` line, a row of a table a statement (`PLACE`, `EXPECTED`, `OUTSIDE`,
+    `COUNTS`, `STATED`, `SECTIONS`, `INDEXED`, `NAMED`). Counts of names that were not read by eye are said to
+    be so on the poster.
 
 ## The module
 
@@ -79,8 +83,9 @@ regenerates the posters and compares bytes; it does not run these three, so thes
 what they check.
 
 Any WARNING or ERROR is a failure: a word too wide for its cell, two texts overlapping, a character outside the
-font subsets (add it to `WANT` in `tools/build-fonts.py` and rebuild the fonts), or an anchor that is not an XML
-name.
+font subsets (add it to `WANT` in `tools/build-fonts.py` and rebuild the fonts), an anchor that is not an XML
+name, or two arrows drawn one on the other (place the cards otherwise, or widen the gutter with `G`; looking
+did not find nine such places on R4 and R5, `FINDINGS.md`, 32).
 
 **Look at it** in both themes, opened on its own. Render with Chromium headless at the poster's own size, once
 light (the 93% grey page) and once dark, and read it at zoom: a card's text, the arrows' ends, the legend

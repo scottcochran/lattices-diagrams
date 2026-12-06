@@ -40,10 +40,24 @@ And on the three posters of Phase 1b, the same day and the same way:
 F1 and T1 are tinted cards, F2 a table whose every row is tinted; the three are four to six levels darker than
 `#eeeeee`, as R1 is.
 
+And on the three posters of Phase 4, the same day and the same way:
+
+| | R4 | R5 | R6 |
+|---|---|---|---|
+| Pixels | 3400 × 11602 | 3400 × 11874 | 3400 × 6836 |
+| Page background | 30.5% of the pixels | 32.0% | 25.7% |
+| Content | 69.5% | 68.0% | 74.3% |
+| Mean relative luminance of the content | 0.8579 | 0.8507 | 0.8184 |
+| As an sRGB grey | 238.4, 93.5% white, `#eeeeee` | 237.5, 93.1% white, `#ededed` | 233.4, 91.5% white, `#e9e9e9` |
+| Mean sRGB value of the content, for comparison | 234.2, 91.8% white | 232.5, 91.2% white | 231.2, 90.7% white |
+
+R4 and R5, drawn as R3 is, are at `#eeeeee` and one level under it. R6 is a tinted table for nearly half of its
+height and is five levels darker, as F2 is.
+
 R2 and R3 are within three levels of `#eeeeee`. R1 is six levels darker: its band of the four papers is tinted
 cards with little white in them. That is more than the step or two riemann-diagrams' document expects between
 posters, and the page stays `#eeeeee` all the same: one number for the three sets of posters, which share a
-library and a palette. With four of the six posters here at `#e8` to `#ea`, a page a few levels darker would
+library and a palette. With five of the nine posters here at `#e8` to `#ea`, a page a few levels darker would
 match this set better; that is a change to weigh across the three repositories, and it was not made. The dark theme is as the library had it (`#12151b` behind panels of `#1a1e26`).
 
 These renders were made with Chromium, which reads the embedded fonts, and not with `tools/measure-page.py`,

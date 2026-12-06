@@ -242,20 +242,55 @@ def arrows(c, pos, rowof, edges, accent, vg, g, x0, x1, ncols, colx, dashed=(), 
             gutter_use.setdefault(gx, []).append((a, b))
             plans.append(("drop", a, b, gx))
 
-    def lane_y(r, a, b):
-        es = sorted(lane_use[r], key=lambda e: (ex[e[0]][e[1]], e))
-        i, n = es.index((a, b)), len(es)
-        if r < 0 or r not in bot:
-            base = top[r + 1] - vg
-        else:
-            base = bot[r]
-        return base + vg * (i + 1) / (n + 1)
+    plan_of = {(a, b): (kind, data) for kind, a, b, data in plans}
 
     def gx_of(gx, a, b):
         es = sorted(gutter_use[gx])
         i, n = es.index((a, b)), len(es)
         room = g - 8 if gx in gutter_x else 56         # a margin is 56 wide whatever the gutter
         return gx + (i - (n - 1) / 2) * min(10, room / n)
+
+    def lane_order(r):
+        """The edges of lane r from the top down: by where each leaves its card, and then so that no two are
+        drawn one on the other. In a lane an edge comes down from above at one x (out of its card, or down the
+        gutter it drops through) and goes on down at another (into its card, or into the gutter). An edge that
+        comes down where another goes on down is moved above that one: its line has turned away before the
+        other's reaches that x."""
+        es = sorted(lane_use[r], key=lambda e: (ex[e[0]][e[1]], e))
+
+        def ends(e):
+            kind, data = plan_of[e]
+            a, b = e
+            if kind == "over":
+                return None, (ex[a][b], en[b][a])
+            if kind == "down":
+                return ex[a][b], (en[b][a],)
+            g_x = gx_of(data, a, b)
+            return (ex[a][b], (g_x,)) if rowof[a] == r else (g_x, (en[b][a],))
+
+        for _ in range(len(es)):
+            moved = False
+            for e in list(es):
+                above = ends(e)[0]
+                if above is None:
+                    continue
+                under = [f for f in es[:es.index(e)] if any(abs(x - above) < 3 for x in ends(f)[1])]
+                if under:
+                    es.remove(e)
+                    es.insert(min(es.index(f) for f in under), e)
+                    moved = True
+            if not moved:
+                break
+        return es
+
+    def lane_y(r, a, b):
+        es = lane_order(r)
+        i, n = es.index((a, b)), len(es)
+        if r < 0 or r not in bot:
+            base = top[r + 1] - vg
+        else:
+            base = bot[r]
+        return base + vg * (i + 1) / (n + 1)
 
     for kind, a, b, data in plans:
         acc = "amber" if (a, b) in dashed else accent(a)

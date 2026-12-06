@@ -228,6 +228,26 @@
   "links_out": 0,
   "links_ext": 100
  },
+ "R6": {
+  "file": "R6-paper1-2026.12.06.svg",
+  "title": "Paper 1, by part: the nine files of `PaperDefs/` that state it, what imports what, and the 81 propositions of its main theorems",
+  "cards": 12,
+  "arrows": 11,
+  "anchors": [
+   "PaperDefs.P01",
+   "PaperDefs.P01.Cases",
+   "PaperDefs.P01.Hermitian",
+   "PaperDefs.P01.Notions",
+   "PaperDefs.P01.PartFive",
+   "PaperDefs.P01.PartFour",
+   "PaperDefs.P01.PartOne",
+   "PaperDefs.P01.PartThree",
+   "PaperDefs.P01.PartTwo"
+  ],
+  "links": 0,
+  "links_out": 2,
+  "links_ext": 1
+ },
  "T1": {
   "file": "T1-trace-imports-2026.12.06.svg",
   "title": "The longest chain of imports, file by file: 105 files from `proof/Crypto/Util/ByRecursor` to `scripts/PrintAxioms.lean`",

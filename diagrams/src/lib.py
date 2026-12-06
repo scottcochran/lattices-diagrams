@@ -312,7 +312,7 @@ TEXT_BOXES = []   # (x0, y0, x1, y1, text) of every line drawn, for the overlap 
 # that draws it in full, the first in HOME_ORDER that anchors it. An anchor is a Lean declaration's full name
 # (QL.P04.Theorem_1_2), a file or folder of lattices/ by its path with dots (PaperDefs.P04, proof.QL.Papers), or a
 # name a poster gives a card of its own (paper-4).
-HOME_ORDER = ["R3", "R4", "R5", "R1", "R2"]
+HOME_ORDER = ["R3", "R4", "R5", "R6", "R1", "R2"]
 POSTERS, ANCHORS_OF, REGISTRY = {}, {}, {}
 # The links out, set by lat.load: EXTERNAL, every file and folder of lattices/ (by its path with dots) to its source
 # in anthropics/formal-math at LATTICES_COMMIT; PINNED, the prefixes an absolute href may have, that repository at
@@ -391,6 +391,7 @@ class Canvas:
         self.links_out = 0 # and those that name a card on another poster of the set, linked there
         self.links_ext = 0 # and those that name a file of the proof no poster draws, linked to its source at the pin
         self.overflow = [] # table cells whose text is wider than the cell, which Canvas.check warns about
+        self.runs = []     # the points of each arrow, for the check that no two are drawn one on the other
         self.aliases = {}  # a name as a document or a file writes it -> the anchor it means
         self.y = self._header()
 
@@ -544,6 +545,7 @@ class Canvas:
         path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in pts)
         if head:
             self.n_arrows += 1
+        self.runs.append([(round(x, 1), round(y, 1)) for x, y in pts])
         me = f' marker-end="url(#arw-{accent})"' if head else ""
         ms = f' marker-start="url(#arw-{accent})"' if both else ""
         self.add(f'<path d="{path}" {sonly(accent)} stroke-width="{sw}"{d}{me}{ms} '
@@ -591,6 +593,7 @@ class Canvas:
         tw = sum(c[1] for c in cols)
         cy = y
         parts = []
+        spans = []           # (top, bottom) of each group row: its label runs across the columns, so no rule there
 
         def cell_lines(s, cw, opt):
             s = s if s is not None else ""
@@ -624,6 +627,7 @@ class Canvas:
                                  f'{fs(gacc + "-t", "line")} stroke-width="1"/>')
                     for i, ln in enumerate(gl):
                         parts.append(render_line(x + pad, cy + pad + size - 2 + i * lead, ln, size, gacc, bold=True))
+                spans.append((cy, cy + gh))
                 cy += gh
                 continue
             racc, rdash = None, False
@@ -648,11 +652,15 @@ class Canvas:
             cy += rh
         if draw:
             self.blocks.append((x, y, x + tw, cy, "table " + cols[0][0][:30]))
-            # column rules
+            # column rules, broken at the group rows
             cx = x
             for c in cols[:-1]:
                 cx += c[1]
-                parts.append(f'<line x1="{cx}" y1="{y}" x2="{cx}" y2="{cy:.1f}" {sonly("line")} stroke-width="1"/>')
+                y0 = f"{y}"
+                for g0, g1 in spans + [(cy, cy)]:
+                    parts.append(f'<line x1="{cx}" y1="{y0}" x2="{cx}" y2="{g0:.1f}" {sonly("line")} '
+                                 f'stroke-width="1"/>')
+                    y0 = f"{g1:.1f}"
             parts.append(f'<rect x="{x}" y="{y}" width="{tw}" height="{cy - y:.1f}" {sonly(accent)} '
                          f'stroke-width="1.4"/>')
             self.add("\n".join(parts), cy)
@@ -720,11 +728,30 @@ class Canvas:
         self.out = [line(s) if "<tspan" in s else s for s in self.out]
 
     def check(self):
-        """Warn about text lines whose boxes intersect, or that leave the canvas, and about characters the
-        embedded fonts do not have, which a browser would draw from a system font at an unmeasured width.
-        Returns the warnings."""
+        """Warn about text lines whose boxes intersect, or that leave the canvas, about characters the embedded
+        fonts do not have, which a browser would draw from a system font at an unmeasured width, and about two
+        arrows drawn one on the other. Returns the warnings."""
         boxes = [b for b in TEXT_BOXES if b[4].strip()]
         warn = [f"wider than its table cell: {''.join(t for t, _, _ in ln)!r}" for ln in self.overflow]
+        # A stretch of an arrow along x or along y, as (direction, where, from, to, arrow). Two of different arrows
+        # less than 3 apart that run beside each other for more than 1 are read as one line.
+        runs = collections.defaultdict(list)
+        for i, pts in enumerate(self.runs):
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                if x1 == x2 and y1 != y2:
+                    runs["down"].append((x1, min(y1, y2), max(y1, y2), i))
+                elif y1 == y2 and x1 != x2:
+                    runs["across"].append((y1, min(x1, x2), max(x1, x2), i))
+        for way, rs in sorted(runs.items()):
+            rs.sort()
+            for i, a in enumerate(rs):
+                for b in rs[i + 1:]:
+                    if b[0] - a[0] >= 3:
+                        break
+                    if a[3] != b[3] and min(a[2], b[2]) - max(a[1], b[1]) > 1:
+                        at = f"x={a[0]:.0f}, y={max(a[1], b[1]):.0f}" if way == "down" else \
+                            f"y={a[0]:.0f}, x={max(a[1], b[1]):.0f}"
+                        warn.append(f"two arrows drawn one on the other, {way} from {at}")
         ids = re.findall(r' id="([^"]*)"', "\n".join(self.out))
         for i in sorted(i for i, n in collections.Counter(ids).items() if n > 1):
             warn.append(f"id drawn twice: {i!r}")
