@@ -339,6 +339,41 @@ contributions.
     exists; the row `P01` says "the files not named after another paper", and 45 files directly in the folder
     are named in no other row. 22 more files stand in its folders `Library/` and `Shared/`. F3: `PROGRAMS`.
 
+## The cited works
+
+54. **The folder proves what it uses of 20 cited works in 137 files with 4,018 theorems.** `proof/QL/Cited/`
+    has a folder for each of `ALNS20` to `Reg09`: the largest are `LS19` (27 files, 905 theorems), `HBD17`
+    (16, 558) and `Reg09` (24, 490), the smallest `GPV08` (1 file, 3 theorems). No file outside `proof/QL/`
+    imports one. `proof/QLStatement/Cited/` states them in 35 files: 12 directly in it (1,070 lines), 2 in
+    `Lemmas/` (106) and 21 in `Text/` (4,208), the three numbers of the row `Cited` of the README's table of
+    lines (48). F4: `FOLDERS`, `FILES`.
+55. **Six of the 20 folders are imported by no paper's proofs directly.** `proof/QL/P01/` alone of the four
+    imports 5 of the folders (`FIPS204`, `GPV08`, `HBD17`, `LS19`, `PT18`), `P02/` alone 3, `P03/` alone 1,
+    `P04/` alone none, and 5 are imported by more than one. `AR05`, `GN08`, `LM09`, `MP12`, `MP13` and `PRS17`
+    are imported only by other folders of the 20, by `Named/` or by `Consistency/`. `Reg09` is imported by all
+    four and by three of the 20. An import is a line, not a use. F4: `IMPORTS`.
+56. **The comments cite 68 works by a key in square brackets, 839 times.** `LM09` (57 times), `LLL82` (56),
+    `Reg09` (55) and `HBD17` (52) are written most; 16 keys are written once. 19 of the 20 folders of
+    `proof/QL/Cited/` are named with a key the comments write; `FIPS204` is a standard, cited by name. `LLL82`,
+    `SSTX09` (29) and `LRR26` (28) are the most written keys with no folder there; `SSTX09` has one at
+    `proof/QL/P02/Cited/SSTX09/`. F4: `KEYS`.
+57. **Fourteen keys also stand in comments outside brackets, five of them more often than in them.** 383
+    times in all: `LS19` 204 times against 3 in brackets, `Reg09` 74 against 55, `BLPRS13` 35 against 31,
+    `AKS04` 17 against 3, `AR05` 12 against 3 (the 12 read by eye); `PRS17` 25 against 34. `BHMT02` (9 times)
+    and `LS17` (8) are in no bracket at all, so the 68 are not every work the comments cite. F4 counts such a
+    word apart and does not call it a citation: it does not tell a work from a namespace of that name. F4:
+    `UNBRACKETED`.
+58. **One document of the folder writes a key the README gives as the papers', where the Lean files write the
+    folder's.** `proof/QLStatement/README.md` lists 13 keys that differ from the papers' bibliographies, among
+    them "RS24 = RSD24". The comments write `[RS24` 12 times in 5 files, and no Lean file writes any of the 13
+    papers' keys. `docs/departures.md` writes "[RSD24]", in the bullet "Cited subroutines". The other 6
+    documents write none of the 13. F4: `ELSEWHERE`, `SAID`.
+59. **The README names 4 works "cited in proofs only"; 26 other keys are also written in `proof/QL/` alone.**
+    `Ben18`, `DORS08`, `FHL80` and `Neu17` are each written only in files of `proof/QL/` (read by eye: 2, 1, 1
+    and 2 times). 26 further keys, `LRR26` (28 times) and `BvH16` (18) the most written, are too. By the
+    README's first sentence those are keys of the papers' bibliographies that the statements do not write;
+    F4 cannot tell, since the bibliographies are in the PDFs. F4: `COUNTS`, `KEYS`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
@@ -349,5 +384,6 @@ text; what the 1,248 declarations of `PaperDetails/` that are neither a statemen
 folder of `proof/QL/` is for, beyond the titles of its files, and any folder from the inside; anything about the
 papers beyond R3 to R6, the counts of R1, the index and the list of differences; which theorem of
 `proof/QL/` proves which statement of `proof/QLStatement/`; the 520 files of that folder outside the README's
-list of 44, one by one; what a form of the clause says in Lean; the README's sections on time and memory and
-on the keys of cited works.
+list of 44, one by one; what a form of the clause says in Lean; the README's section on time and memory;
+what work a key of F4 stands for, whether it is a key of a paper's bibliography, and where the work is to be
+found; what a folder of `proof/QL/Cited/` proves of its work, file by file.

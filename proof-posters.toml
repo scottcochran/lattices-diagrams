@@ -33,7 +33,8 @@ expected_names = ["EXPECTED", "PLACE", "EXAMPLE", "COUNTS", "CONFIGS", "AXIOMS",
                   "SECTIONS", "STATED", "INDEXED", "N_UNNAMED", "N_DEPARTURES", "ITEMS", "KINDS", "PLACES",
                   "TIERS", "NOT_STATED", "N_NAMES", "FILES", "LISTED", "COLUMNS", "REFERS", "CODE", "N_DETAILED",
                   "NOT_FORMALIZED", "PATH", "AMONG", "ELSEWHERE", "NAMED", "N_DOTTED",
-                  "UNPAIRED", "CYCLE", "LINES", "FORMS", "NOT_FOUND", "PROGRAMS"]
+                  "UNPAIRED", "CYCLE", "LINES", "FORMS", "NOT_FOUND", "PROGRAMS",
+                  "KEYS", "UNBRACKETED"]
 # The expected_names whose change makes a release MINOR (PLAN.md, Phase 3): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]

@@ -183,6 +183,9 @@ class Decl:
         return f"<{self.kind} {self.name} {self.file}:{self.line}>"
 
 
+_KEYW = r"[A-Z][A-Za-z'+]*\d\d[a-z]?"
+_CITE = re.compile(r"\[(" + _KEYW + r")(?![\w'+])([^\[\]\n]*)")
+_KEY = re.compile(r"(?<![\w'+.])(" + _KEYW + r")(?![\w'+.])")
 _LICENCE = re.compile(r"\s*/-\n?Copyright.*?-/\n", re.S)
 
 
@@ -292,6 +295,41 @@ class File:
                 j -= 1
             d.end = j
             self.decls.append(d)
+
+    def comments(self):
+        """The file's lines with everything but its comments blanked: line comments, block comments, docstrings
+        and module docs, the licence header among them."""
+        out = []
+        for raw, code_ in zip(self.raw, self.code):
+            if raw == code_:
+                out.append("")
+            elif not code_.strip():
+                out.append(raw)
+            else:
+                out.append("".join(r if c_ == " " else " " for r, c_ in zip(raw, code_)))
+        return out
+
+    def citations(self):
+        """The keys of cited works that the file's comments write in square brackets, each with how often: a
+        key is a word of letters that opens with a capital and ends with two digits and at most one small letter
+        (`Reg09`, `BLPRS13`, `GN08a`), read where it opens a bracket (`[Reg09, Theorem 3.1]`) or follows another
+        key inside one (`[GMSS99; AR05, Appendix A]`). A key written without brackets is not read, nor is a work
+        cited by a name (`FIPS 204`); a bracket in code is not a citation (`simp [Reg09.point]`)."""
+        out = collections.Counter()
+        for ln in self.comments():
+            for g in _CITE.finditer(ln):
+                out[g.group(1)] += 1
+                for more in _KEY.finditer(g.group(2)):
+                    out[more.group(1)] += 1
+        return out
+
+    def mentions(self):
+        """Every word of the shape of a key in the file's comments, with how often, in brackets or not: `Reg09`
+        of `Reg09 Lemma 3.20` and of `[Reg09]`, not of `Reg09.point`, a name."""
+        out = collections.Counter()
+        for ln in self.comments():
+            out.update(g.group(1) for g in _KEY.finditer(ln))
+        return out
 
     def body(self, d):
         """The lines of a declaration, comments and blank lines left out."""
@@ -787,8 +825,10 @@ class Proof:
         numbered items of "Three tiers", each (title in bold, text)), `forms` (the rows of the table of "The forms
         of the clause": (form, file, what it says)), `counted` (the paragraphs of "Lines" before its table),
         `lines` (the rows of that table, each a dict of its five cells), `main` (folder -> the files of the main
-        theorems, as "The files of the main theorems" lists them, a remark in parentheses taken out) and `keys`
-        (the text of "Keys of cited works"). A changed header, a row of the wrong length, an item of "Three
+        theorems, as "The files of the main theorems" lists them, a remark in parentheses taken out), `keys`
+        (the text of "Keys of cited works"), `differences` (its keys that differ from the papers', each (the
+        folder's key, the papers' key, the paper or None)) and `proofs_only` (its works cited in proofs only, each
+        (key, the work in words)). A changed header, a row of the wrong length, an item of "Three
         tiers" without a title in bold or a line of the list of files that is not a folder in code, a colon and names raises."""
         name = "proof/QLStatement/README.md"
         what = f"{FOLDER}/{name}"
@@ -825,7 +865,24 @@ class Proof:
                 raise ValueError(f"{what}, The files of the main theorems, {t.group(1)}: cannot read {names}")
             out["main"][t.group(1)] = names
         out["keys"] = " ".join(section(md, "Keys of cited works", what).split())
+        m = re.fullmatch(r"Keys are those of the papers' bibliographies, with these differences: (.+?)\. Cited in "
+                         r"proofs only: (.+)\.", out["keys"])
+        if not m:
+            raise ValueError(f"{what}, Keys of cited works: not the two sentences the reader expects")
+        out["differences"] = []          # (the folder's key, the papers' key, of which paper or None)
+        for item in m.group(1).split(", "):
+            t = re.fullmatch(r"(\S+) = (\S+?)(?: of paper (\d))?", item)
+            if not t:
+                raise ValueError(f"{what}, Keys of cited works: cannot read the difference {item!r}")
+            out["differences"].append((t.group(1), t.group(2), int(t.group(3)) if t.group(3) else None))
+        out["proofs_only"] = re.findall(r"(\w+) \(([^()]+)\)", m.group(2))          # (key, the work in words)
+        if ", ".join(f"{k} ({w})" for k, w in out["proofs_only"]) != m.group(2):
+            raise ValueError(f"{what}, Keys of cited works: cannot read the works cited in proofs only")
         return out
+
+    def documents(self):
+        """The Markdown documents of the folder, by path."""
+        return sorted(str(q.relative_to(self.dir)) for q in self.dir.rglob("*.md"))
 
     @staticmethod
     def index_path(path):

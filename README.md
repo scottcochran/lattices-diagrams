@@ -2,10 +2,10 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-thirteen generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+fourteen generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
 each of the four papers states, three of them declaration by declaration and the largest file by file, the
 machine the statements count steps of and the 63 theorems that hold it against textbook notions, the 190
-further statements of the papers, the 36 folders of the proofs, the statements on explicit programs with their README's count of lines made again, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
+further statements of the papers, the 36 folders of the proofs, the statements on explicit programs with their README's count of lines made again, the cited works, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
 and the longest chain of imports. More are planned ([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
@@ -72,6 +72,12 @@ Open them on their own and zoom in.
   count made again from the files by a rule the poster states; the 44 files it calls the files of the main
   theorems; and the 39 rows of its table of the forms of the clause "the program executes the text", with 121 of
   its 122 names found declared in the files it gives.
+- [The cited works](diagrams/F4-cited-2026.12.06.svg): the 20 folders of `proof/QL/Cited/`, a card each with
+  its files, declarations, theorems, the titles of its first files and the folders that import it; the 35
+  files of `proof/QLStatement/Cited/`, each with the opening of its head; and the 68 keys of cited works the
+  comments of the Lean files write in square brackets, 839 times, each with where it is written and what the
+  README of `proof/QLStatement/` says of it. The bibliographies are in the papers, which are not read: no key
+  is set beside a work but in the folder's own words, and the works are not linked.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the

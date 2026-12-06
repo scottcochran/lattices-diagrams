@@ -38,6 +38,8 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | A docstring's first paragraph, for each of the 190 further statements | R8, band 3, the fifth column | a table cell; abridged at 400 characters with " …" |
 | The title of a file of `proof/QL/`: for each folder, of the three files that the most files of other folders import | R9, band 2, a card's last bullet | in quotation marks, after the file's name and the number of files |
 | The comment of the root file `proof/QL.lean`, whole but for the licence | R9, band 1, the second card | a card with the pill "quoted" |
+| The titles of the first three files, by path, of each of the 20 folders of `proof/QL/Cited/` | F4, band 2, a card's second bullet | in quotation marks, each before its file's name |
+| The first paragraph of the comment at the head of each of the 35 files of `proof/QLStatement/Cited/` | F4, band 3, the last column | a table cell; abridged at 430 characters with " …" |
 | The first paragraph of the comment at the head of each of the 44 files `proof/QLStatement/README.md` lists as the files of the main theorems | F3, band 3, the last column | a table cell; abridged at 520 characters with " …" |
 
 ## 2. Quoted from the documents
@@ -69,6 +71,10 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | Two sentences of "Lines" on how it counts, and five clauses of the README with a number or a list of libraries | `proof/QLStatement/README.md` | F3, the header of band 2 and the first column of the table "The README says", in quotation marks |
 | Every row of the table of "The forms of the clause": the names, the column "File", and the column "What it says", whole | `proof/QLStatement/README.md` | F3, band 4, the first, second and last columns; a name is linked to the declaration found for it |
 | "The proofs are in `QL/`" | `proof/QLStatement/README.md` | F3, the header of band 3, in quotation marks |
+| The section "Keys of cited works", whole; its differences and its works cited in proofs only, key by key | `proof/QLStatement/README.md` | F4, band 1, a card with the pill "quoted"; band 4, the last column, in quotation marks |
+| The bullet "Cited subroutines", whole | `docs/departures.md` | F4, band 1, a card with the pill "quoted" |
+| One sentence of the third item of "Three tiers", on `Base/Routines` and `Base/Tasks` | `proof/QLStatement/README.md` | F4, band 1, the second card's bullet |
+| "are those of the papers' bibliographies" | `proof/QLStatement/README.md` | F4, the subtitle, in quotation marks |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -101,6 +107,8 @@ files'.
   and the first two bullets of "Read: this diagram".
 - On R9: every bullet of a card but the titles in quotation marks, the pill "level n", and the whole table of
   band 3.
+- On F4: every bullet of a folder's card but the titles; the table of band 3 but for its last column; the
+  tables of band 4 but for the README's note; the counts of the header of each band.
 - On F3: every column headed "counted" and the whole table of where the rule and the README part, in band 2;
   the table of band 3 but for its last column; in band 4 the files the reader takes and the column "Found".
   A line is a line of a file after its licence header.
@@ -183,6 +191,13 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F3 | band 3: the 44 reach 375 of the 564 files; each of the 564 heads begins `TRUSTED`; 895 declarations, 505 of them definitions `: Prop`; 203 theorems, none in these files and none with `sorry`; no theorem of `proof/QL/` has the name of one of these definitions | computed; `FILES`, `KINDS`; four checks that raise. "which is how this folder writes a statement" is the diagram's reading and is not checked |
 | F3 | band 4: how a path is read; 121 of 122 names found; `stopped` stands in comments of the file given and is declared in two other files | `FORMS`, `NOT_FOUND`; a check that raises; read against `Base/Tie/Guest/Clocked.lean` by eye |
 | F3 | the two cards headed "Read" | `LINES`, `COUNTS`, `FORMS`; the lists of what is checked and not are the diagram's |
+| F4 | the subtitle: 20 folders with 137 files, 4,773 declarations and 4,018 theorems; 35 files; 68 keys, 839 times; 13 differences and 4 works | `FOLDERS`, `FILES`, `KEYS`, `COUNTS` |
+| F4 | "How a citation is read": 19 of the 20 names are keys the comments write, and `FIPS204` is not of the shape of a key | computed from `FOLDERS` and `KEYS` |
+| F4 | band 2: how many folders one paper's folder imports, more than one, none | computed from `IMPORTS` |
+| F4 | band 3: 107 `import` lines name one of the 35 files; how many files each paper's statements import; the three groups have the lines of the README's row `Cited` | computed; a check that raises |
+| F4 | band 4: 14 keys are also written outside brackets, 383 times, `LS19` 204 times against 3; `BHMT02` and `LS17` stand in no bracket; `P01` to `P04` are not counted | `UNBRACKETED`; a check that raises |
+| F4 | band 4: 19 keys have a folder; the three most written without one; 16 keys written once; each of the 13 is written, and no Lean file writes a papers' key; `docs/departures.md` writes `RSD24` where the Lean files write `RS24`; the 4 are written in `proof/QL/` alone, and so are 26 other keys | computed; `ELSEWHERE`; three checks that raise |
+| F4 | band 4: "by its first sentence they would be keys of the papers' bibliographies, which the diagram cannot check" | the diagram's reading of the README's first sentence; not checked |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -256,6 +271,13 @@ Interpretations, each computed or behind a check that fails the build when the d
   `Quantum/`" are not this order, and the diagram sorts no folder into the README's groups. The colours are
   the diagram's: a paper's folder in the paper's colour, the two with compared theorems, the others the README
   names, the rest.
+- **A citation on F4** is the diagram's reading: a key in square brackets in a comment of a Lean file
+  (`File.citations` in `src/lat.py`). A word of the shape of a key outside brackets (`File.mentions`) is
+  counted in a column of its own and is not called a citation: `Reg09` is a namespace of the folder as well as
+  a key. The source does not mark citations otherwise, and the diagram does not
+  say what work a key stands for. That a folder of `proof/QL/Cited/` holds what is used of the work of its key
+  is the folder's naming. "Imported by" is an `import` line from a file of the place named, directly. The
+  colour of a card or of a row, a paper where exactly one paper's folders import it, is the diagram's.
 - **The three tiers of F3** are the README's words and the diagram's rule. The README says the main line "is
   counted by imports: the files below and all that they import, without the texts"; the diagram takes as texts
   the files under `Text/` at the top of `Cited/` and of each paper's folder and under `Base/Routines/` and
@@ -277,7 +299,6 @@ Interpretations, each computed or behind a check that fails the build when the d
 
 The four papers. The bodies of proofs beyond the names in them, and the comments inside proofs. Of
 `docs/INDEX.md`, the files and names are read; the dots it writes for the further declarations of a file are
-not followed, so which declarations they stand for is on no poster. Of `proof/QLStatement/README.md`, F3 reads the sections named in section 2; its sections "What time and memory
-mean" and "Keys of cited works", three paragraphs before its first section and three of "Three tiers" are on no
-poster. `PaperDefs/README.md` and the other READMEs inside the folder are read by no poster yet. `.github/` of the repository, with the Comparator and nanoda
+not followed, so which declarations they stand for is on no poster. Of `proof/QLStatement/README.md`, F3 and F4 read the sections named in section 2; its section "What time and
+memory mean", three paragraphs before its first section and three of "Three tiers" are on no poster. `PaperDefs/README.md` and the other READMEs inside the folder are read by no poster yet. `.github/` of the repository, with the Comparator and nanoda
 commits its CI uses, is not read. No file of another project of anthropics/formal-math is read.

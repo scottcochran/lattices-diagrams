@@ -2,8 +2,8 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9
-and F3 are built; the cited works are not. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9,
+F3 and F4 are built; the links from F4 to the cited works are not, and wait for the custodian (Phase 4h). Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -305,7 +305,9 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
 - **The cited works.** The 20 folders of `proof/QL/Cited/`, the keys and their differences listed in
   `proof/QLStatement/README.md`, and which papers' statements import each. Then links to the works with
   `proof-posters:linking-papers` and `diagrams/src/papers.toml`. The bibliographies are in the PDFs, so the
-  list of works is typed from them once and said to be.
+  list of works is typed from them once and said to be. The first half is built as F4 (Phase 4h, below). The
+  links are not: no PDF is read by a poster or by whoever draws one here, so there is no `papers.toml` and F4
+  links no work. It is for the custodian to type the list from the papers, or to say that it may be read.
 - **The statements on explicit programs.** `proof/QLStatement/README.md` has a table of lines by tier and
   folder (22,322, 15,148 and 25,389 in all) and a list of the files of the main theorems; a poster draws it and
   fails unless the counts are the reader's. Built as F3 (Phase 4g, below), with the README's table of the forms
@@ -477,8 +479,8 @@ the dark theme.
 - **Not drawn:** a folder from the inside; the 3,187 files; the folders inside a folder (`P01/` has 60).
 - No character of R9 was outside the fonts.
 
-**Phase 4g, done 2026.12.06.** F3, the statements on explicit programs, at the same pin: 3400 × 5,926 pixels, 7
-cards and no arrows, with the twelve earlier posters built again; their bytes did not change. The generator
+**Phase 4g, done 2026.12.06.** F3, the statements on explicit programs, at the same pin: 3400 × 5,926 pixels, 5
+cards as the manifest counts them (two more are headed "Read"; the commit's message says 7) and no arrows, with the twelve earlier posters built again; their bytes did not change. The generator
 exits 0 with no WARNING, ERROR or NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 107
 expectations under 46 of 46 names, all literals; `determinism.py`, 14 files byte-identical over 2 rounds;
 `check-links.py`, 3,976 links, 3,612 to the source at the pin, 129 within a poster, 235 to another poster. F3
@@ -503,6 +505,36 @@ was rendered with Chromium and looked at in the light and the dark theme.
   second of which is for the poster of the cited works.
 - **New record names** in `proof-posters.toml`: `LINES`, `FORMS`, `NOT_FOUND`, `PROGRAMS`.
 - No character of F3 was outside the fonts.
+
+**Phase 4h, done 2026.12.06, but for the links.** F4, the cited works, at the same pin: 3400 × 5,671 pixels, 22
+cards and no arrows, with the thirteen earlier posters built again; their bytes did not change. The generator
+exits 0 with no WARNING, ERROR or NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 115
+expectations under 48 of 48 names, all literals; `determinism.py`, 15 files byte-identical over 2 rounds;
+`check-links.py`, 4,193 links, 3,829 to the source at the pin, 129 within a poster, 235 to another poster. F4
+was rendered with Chromium and looked at in the light and the dark theme.
+
+- **The reader reads comments.** `File.comments` is a file's lines with all but the comments blanked, and
+  `File.citations` the keys in square brackets in them. The first reading took every line, code included, and
+  counted `P02` as a key 99 times: a bracket in code opens with a namespace (`simp [Reg09.point]`). Comments
+  alone give 68 keys and none of `P01` to `P04`.
+- **`Proof.programs_readme` parses "Keys of cited works"** into `differences` and `proofs_only`, and raises if
+  the section is not its two sentences. `Proof.documents` lists the 8 Markdown documents of the folder.
+- **`KEYS` was written by a script from the reader** and is compared whole; `FOLDERS` and `IMPORTS` were typed
+  from the reader's output and compared.
+- **Read by eye:** the citations of `Ben18`, `DORS08`, `FHL80`, `Neu17` and `AR05`, with `grep`: 2, 1, 1, 2 and
+  3 in brackets, as the reader counts. The other 63 keys were not.
+- **Outside brackets.** That reading found `AR05` in comments without brackets; a first count by `grep` gave 5
+  and missed the file `AR05Verifier.lean`, whose path the filter matched. `File.mentions` counts every word of
+  the shape of a key in comments; `UNBRACKETED` records the 14 keys written outside brackets (383 times) and
+  the 2 words in no bracket. The 12 of `AR05` were read by eye, line by line; the others were not.
+- **Not done: the links to the works** (`proof-posters:linking-papers`, `diagrams/src/papers.toml`). A link
+  needs a work's authors, title and year; the folder gives them for the 4 works cited in proofs only and, in
+  the heads of some statement files, for others, and the bibliographies give them for all. The PDFs are not
+  read here. Typing 68 entries from the heads alone would leave most without one, so none was typed.
+- **Not drawn:** the 137 files of `proof/QL/Cited/` one by one; `proof/QL/P02/Cited/`,
+  `proof/QL/Consistency/Cited/` and the 7 files `proof/QL/Named/Cited*.lean`.
+- **New record names** in `proof-posters.toml`: `KEYS`, `UNBRACKETED`.
+- No character of F4 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

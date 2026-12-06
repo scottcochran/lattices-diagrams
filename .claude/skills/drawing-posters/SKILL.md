@@ -43,7 +43,9 @@ skill is how each of those is done here, with this repository's library, and the
     a row and a column for each: `d_r9_folders.py` (`PLACE` as levels, `IMPORTS`, `CYCLE`);
   - a document's own counts made again from the files, each of its numbers beside the reader's, and a table of
     the document checked row by row: `d_f3_programs.py` (`LINES`, `FORMS`, `NOT_FOUND`, `PROGRAMS`). Where the
-    document does not say how it counted, the rule is the poster's and the poster says so.
+    document does not say how it counted, the rule is the poster's and the poster says so;
+  - the works the papers cite, by the keys the comments write and the folders named with them:
+    `d_f4_cited.py` (`KEYS`, with `File.citations`). It links no work: the bibliographies are in the PDFs.
 
 ## The module
 

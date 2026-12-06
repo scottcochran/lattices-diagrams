@@ -29,6 +29,37 @@
   "links_out": 34,
   "links_ext": 8
  },
+ "F4": {
+  "file": "F4-cited-2026.12.06.svg",
+  "title": "The cited works: the 20 folders of `proof/QL/Cited/`, the 35 files of `proof/QLStatement/Cited/` and the 68 keys the comments write",
+  "cards": 22,
+  "arrows": 0,
+  "anchors": [
+   "proof.QL.Cited.ALNS20",
+   "proof.QL.Cited.AR05",
+   "proof.QL.Cited.BLPRS13",
+   "proof.QL.Cited.DH11",
+   "proof.QL.Cited.FIPS204",
+   "proof.QL.Cited.GINX16",
+   "proof.QL.Cited.GMSS99",
+   "proof.QL.Cited.GN08",
+   "proof.QL.Cited.GPV08",
+   "proof.QL.Cited.HBD17",
+   "proof.QL.Cited.LM09",
+   "proof.QL.Cited.LS19",
+   "proof.QL.Cited.MM11",
+   "proof.QL.Cited.MP12",
+   "proof.QL.Cited.MP13",
+   "proof.QL.Cited.MV13",
+   "proof.QL.Cited.Mic08",
+   "proof.QL.Cited.PRS17",
+   "proof.QL.Cited.PT18",
+   "proof.QL.Cited.Reg09"
+  ],
+  "links": 0,
+  "links_out": 0,
+  "links_ext": 0
+ },
  "R1": {
   "file": "R1-compared-2026.12.06.svg",
   "title": "What is compared: four papers, the theorems Comparator is given, and the chain from a statement to its proof",
