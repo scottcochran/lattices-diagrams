@@ -27,7 +27,8 @@ And:
 - **Never loosen a check.** Fix a failure by recording what the source now says, traced to a source line.
 - **Never touch a published release or tag:** no edits, moves, deletions or re-creations, and no suggesting them.
   A wrong release gets a successor. The custodian (scottcochran) signs and pushes tags. Draft the message; don't
-  push. No release has been made; the first would be `v0.1.0` (`PLAN.md`, Phase 3).
+  push. No release has been made; the first would be `v0.1.0` (`PLAN.md`, Phase 3). `release.yml` and `pages.yml`
+  are written and have not run.
 - **Never switch Pages on, or make the repository public, on your own judgment.** A Pages site is public even
   while the repository is private. Say what would become public and leave the step to the custodian.
 - **The papers are not read.** They are PDF files; a poster links one and says that it does not read it. What a

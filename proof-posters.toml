@@ -24,7 +24,7 @@ manifests = ["diagrams/manifest.json"]
 # fields differ between a tag and HEAD.
 manifest_counts = ["cards", "arrows"]
 modules = "diagrams/src/d_*.py"       # one per poster; each records what it expects the source to say
-# No CI yet (PLAN.md, Phase 2): the build is run by hand, and nothing fails a push with a stale poster.
+ci = ".github/workflows/posters.yml"  # regenerates at the pin and fails on any byte that differs
 
 # Module-level names in the poster modules that record what the source says. A pin move may change their values
 # to what the source now says; it never removes a check or widens one.
@@ -33,9 +33,9 @@ expected_names = ["EXPECTED", "PLACE", "EXAMPLE", "COUNTS", "CONFIGS", "AXIOMS",
                   "SECTIONS", "STATED", "INDEXED", "N_UNNAMED", "N_DEPARTURES", "ITEMS", "KINDS", "PLACES",
                   "TIERS", "NOT_STATED", "N_NAMES", "FILES", "LISTED", "COLUMNS", "REFERS", "CODE", "N_DETAILED",
                   "NOT_FORMALIZED", "PATH"]
-# The expected_names whose change would make a release MINOR: the arrows. A change to the others is reported,
-# and is PATCH unless something else moved.
-minor_names = ["EXPECTED"]
+# The expected_names whose change makes a release MINOR (PLAN.md, Phase 3): the arrows and the chain. A change
+# to the others is reported, and is PATCH unless something else moved.
+minor_names = ["EXPECTED", "PATH"]
 
 [pins]
 file = "diagrams/src/lat.py"
@@ -46,7 +46,7 @@ what = "the commit of anthropics/formal-math every poster is read from: the Lean
 repo = "anthropics/formal-math"
 checkout_env = "FORMAL_MATH"          # the top of the checkout, the directory that holds lattices/
 checkout_default = "../formal-math"
-watch = "nothing yet (PLAN.md, Phase 2): the repository holds other projects, so the check to write asks whether a commit past the pin changes lattices/"
+watch = ".github/workflows/sources.yml, daily: tools/check-pin.py fails when the tree lattices/ at the head of the repository's default branch is not the tree at the pin; a commit for another project of the repository does not fail it"
 
 [links]
 # For linking-posters' check-links.py. A code run that names a card links to it, on the same poster or, through the
@@ -60,7 +60,16 @@ unrendered = ["[[@"]          # this library's link marker (lat.linked): never l
 allow = []
 
 [release]
-# No release has been made (PLAN.md, Phase 3). The first would be v0.1.0.
-classification = "PLAN.md, Phase 3"
+# No release has been made, and Pages is not switched on (PLAN.md, Phase 3). The first release would be v0.1.0.
+# The workflows and their tools are written and have not run.
+classification = "PLAN.md, Phase 3: the MAJOR / MINOR / PATCH table"
 tag = "vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
-tag_match = "v*"
+tag_match = "v*"                                   # the glob that finds the last release tag (git describe --match)
+workflow = ".github/workflows/release.yml"
+pages_workflow = ".github/workflows/pages.yml"     # no pages_url: there is no site
+assets = ["diagrams/*.svg"]                        # each is in the release's checksum file under its file name
+generated_assets = ["pins.json"]                   # written by the workflow (tools/release-pins.py), not in the tree
+checksums = "SHA256SUMS"                           # the release asset with the SHA-256 of every other asset
+metadata = "pins.json"                             # the workflow's record of the release; a site would serve it too
+metadata_tag = "tag"                               # the key in metadata that names the release's tag
+done_note = "the phase's Done paragraph in PLAN.md: tag, commit, run id, asset count, checksums against the tree"

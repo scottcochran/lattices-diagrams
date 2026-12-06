@@ -121,4 +121,5 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 | `TEXT.md` | whose words are on a poster |
 | `../tools/check-pin.py` | whether the folder the posters read has changed past the pin; run daily by `sources.yml` |
 | `../.github/workflows/posters.yml`, `sources.yml` | the two checks CI runs |
+| `../.github/workflows/release.yml`, `pages.yml`, `../tools/release-pins.py`, `release-notes.py`, `pages-index.py`, `../github-settings` | for a release and a site (`../PLAN.md`, Phase 3); written, not run: there is no release and no site |
 | `PAGE.md` | the grey of the light page |

@@ -1,0 +1,112 @@
+#!/bin/sh
+# The settings of this repository on GitHub that are not in the tree, as grh-lean-diagrams' script of the same
+# name sets them there. Needs the gh CLI, signed in as an admin of the repository. Safe to run again: every call
+# sets a state, and a ruleset that already exists is left as it is.
+#
+#     ./github-settings          everything but Pages
+#     ./github-settings pages    Pages as well: the custodian's step, and it makes a public site possible
+#
+# Not applied yet: written 2026.12.06 from grh-lean-diagrams' script and never run on this repository. There, two
+# calls were refused while the repository was private; they are marked "public only" below. A call that fails
+# prints GitHub's message and the script carries on.
+set -u
+REPO=scottcochran/lattices-diagrams
+R=repos/$REPO
+
+# Secret scanning, with push protection. A repository that was private when it was made does not get them on
+# becoming public.
+gh api -X PATCH $R --input - >/dev/null <<'EOF'
+{"security_and_analysis": {"secret_scanning": {"status": "enabled"}, "secret_scanning_push_protection": {"status": "enabled"}}}
+EOF
+# Also the generic (non-provider) patterns. On grh-lean-diagrams GitHub accepts the call and the setting reads
+# back disabled.
+gh api -X PATCH $R --input - >/dev/null <<'EOF'
+{"security_and_analysis": {"secret_scanning_non_provider_patterns": {"status": "enabled"}}}
+EOF
+
+# Private vulnerability reporting. Public only: 404 on a private repository.
+gh api -X PUT $R/private-vulnerability-reporting
+
+# Dependabot alerts, and security-update PRs for them
+gh api -X PUT $R/vulnerability-alerts
+gh api -X PUT $R/automated-security-fixes
+
+# Delete a branch once its PR is merged
+gh repo edit $REPO --delete-branch-on-merge
+
+# Actions: only GitHub-owned and verified-creator actions may run
+gh api -X PUT $R/actions/permissions --input - <<'EOF'
+{"enabled": true, "allowed_actions": "selected"}
+EOF
+gh api -X PUT $R/actions/permissions/selected-actions --input - <<'EOF'
+{"github_owned_allowed": true, "verified_allowed": true, "patterns_allowed": []}
+EOF
+
+# Fork PRs: every outside contributor's workflow run waits for your approval. Public only: for a private
+# repository GitHub answers "Fork PR approval is not allowed for private repositories".
+gh api -X PUT $R/actions/permissions/fork-pr-contributor-approval --input - <<'EOF'
+{"approval_policy": "all_external_contributors"}
+EOF
+
+# A ruleset is made once, by its name: a second POST of the same name is refused, so look first.
+ruleset() {
+    name=$1
+    if gh api $R/rulesets -q '.[].name' | grep -qxF "$name"; then
+        echo "ruleset \"$name\": already there, left as it is"
+        cat >/dev/null
+    else
+        gh api -X POST $R/rulesets --input - -q '"ruleset \"\(.name)\": created, \(.enforcement)"'
+    fi
+}
+
+# Ruleset: a v* tag is never deleted, moved or rewritten (PLAN.md, Phase 3; applies to you too)
+ruleset "releases are never moved" <<'EOF'
+{"name": "releases are never moved", "target": "tag", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "update"}, {"type": "non_fast_forward"}]}
+EOF
+
+# Ruleset: main is never force-pushed or deleted. It does not require a pull request or the `regenerate` check:
+# a direct push to main is allowed.
+ruleset "main is not rewritten" <<'EOF'
+{"name": "main is not rewritten", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}},
+ "rules": [{"type": "deletion"}, {"type": "non_fast_forward"}]}
+EOF
+
+# Pages, for the site that serves a release (.github/workflows/pages.yml): the source is GitHub Actions, and the
+# github-pages environment allows main (a run by hand) and v* tags (the call from release.yml). A Pages site is
+# public even while the repository is private: switching it on publishes nothing, and the first release deployed
+# publishes its posters, its pins.json and the rendered diagrams/README.md to anyone. Only with the argument
+# `pages`, and only at the custodian's word. Each call is made only if what it makes is not there.
+policy() {
+    gh api $R/environments/github-pages/deployment-branch-policies -q '.branch_policies[] | "\(.name) \(.type)"' \
+        | grep -qxF "$1 $2" || gh api -X POST $R/environments/github-pages/deployment-branch-policies -f "name=$1" -f "type=$2" >/dev/null
+}
+if [ "${1:-}" = pages ]; then
+    gh api $R/pages >/dev/null 2>&1 || gh api -X POST $R/pages -f build_type=workflow -q '"pages: \(.build_type), public \(.public), \(.html_url)"'
+    gh api -X PUT $R/environments/github-pages --input - >/dev/null <<'EOF'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+    policy main branch
+    policy 'v*' tag
+else
+    echo "pages: left as it is (the argument pages switches it on)"
+fi
+
+# Optional: issues on, for reports of a wrong arrow or a broken link
+#gh repo edit $REPO --enable-issues
+
+# Read everything back
+echo "--- as GitHub has it now"
+echo "visibility: $(gh api $R -q '.visibility')"
+gh api $R -q '.security_and_analysis | to_entries[] | "\(.key): \(.value.status)"'
+echo "private vulnerability reporting: $(gh api $R/private-vulnerability-reporting 2>&1 | head -1)"
+echo "delete_branch_on_merge: $(gh api $R -q '.delete_branch_on_merge')"
+echo "automated security fixes: $(gh api $R/automated-security-fixes)"
+echo "actions: $(gh api $R/actions/permissions -q '"enabled \(.enabled), allowed \(.allowed_actions)"')"
+echo "selected actions: $(gh api $R/actions/permissions/selected-actions)"
+echo "fork PR approval: $(gh api $R/actions/permissions/fork-pr-contributor-approval 2>&1 | head -1)"
+gh api $R/rulesets -q '.[] | "ruleset: \(.name) | \(.target) | \(.enforcement)"'
+echo "pages: $(gh api $R/pages -q '"\(.build_type), public \(.public), \(.html_url)"' 2>/dev/null || echo "not switched on")"
+gh api $R/environments/github-pages/deployment-branch-policies -q '.branch_policies[] | "pages may deploy from: \(.name) (\(.type))"' 2>/dev/null

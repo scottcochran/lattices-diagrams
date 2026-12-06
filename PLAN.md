@@ -1,7 +1,9 @@
 # Development plan
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
-`LATTICES_COMMIT` = `6bb031d7ec`. Everything after it is a plan, not a record. The table "The source, as counted" was made before the
+`LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
+workflows and tools are written and have not run: no release has been made and Pages is off. Everything after
+that is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -218,11 +220,67 @@ differs. `sources.yml` runs `tools/check-pin.py` daily (decision 1). The folder 
 **Done when** a pull request with a stale poster and one with a failing expectation have each been seen to fail
 on a throwaway branch, and the pin check has run once by hand.
 
+**Phase 2, built 2026.12.06; one test open.** `posters.yml` and `sources.yml` are on `main`, with
+`tools/check-pin.py`. On GitHub: `posters.yml` passed on the push of commit `88b4857` (run 47700589124, 19
+seconds), and `sources.yml`, started by hand, passed (run 47700609188: the head of `main` of
+anthropics/formal-math is the pin).
+
+How it differs from the entry above:
+
+- **The checkout holds `papers/`.** The reader checks that each paper the README's table names is a file, so
+  the sparse checkout is `lattices/` whole. `.github/pins/lattices.env` is not checked out: no poster reads it.
+- **`tools/check-pin.py` asks with git, not the GitHub API** (decision 1). It needs no token.
+
+Seen by hand, in a scratch workspace with the workflow's own steps and a sparse checkout as the workflow makes
+it: the build clean under Python 3.12.3 and 3.13.18; a poster with one character changed and committed fails
+the byte comparison; `ITEMS` of F2 changed by one fails the generator with ERROR. `check-pin.py` against a
+scratch copy of `lat.py`: at the pin, exit 0; 3 commits past a pin with the tree unchanged, exit 0; a folder
+changed by 6 of 38 commits, exit 1; a pin that names no commit, exit 1.
+
+Open: the two failures have not been seen on GitHub. That takes a throwaway branch and a pull request or a run
+by hand on it, and the session that built this was not asked for either. CI does not run the plugin's
+`check-expectations.py`, `determinism.py` or `check-links.py`: the plugin is not in this repository.
+
 ### Phase 3: releases and a site
 
-As grh-lean-diagrams' Phase 3: signed annotated `vMAJOR.MINOR.PATCH` tags on `main` pushed by the custodian,
-`release.yml`, `pins.json`, `SHA256SUMS`, `pages.yml`, `github-settings`. The first release is `v0.1.0`. A Pages
-site is public even while the repository is private; both steps are the custodian's.
+As grh-lean-diagrams' Phase 3: a release is an annotated, signed `vMAJOR.MINOR.PATCH` tag on `main`, pushed by
+the custodian, never moved, and a workflow builds from the tag, writes `pins.json` and `SHA256SUMS`, and
+publishes the SVGs as assets; a Pages workflow serves them. A published release is not edited: one found wrong
+gets a successor tag. The numbers mean:
+
+| Part | When it changes | What a reader of a cited poster has to do |
+|---|---|---|
+| MAJOR | The checks change: what a poster is verified against, or Phase 6 replaces arrows read from text with references Lean records | Re-read every poster: the arrows may mean something else |
+| MINOR | `LATTICES_COMMIT` moves, a poster is added or removed, or an `EXPECTED` or `PATH` changes | Re-read the posters the tag message names |
+| PATCH | Layout, wording or library changes; the pin and every `EXPECTED` and `PATH` unchanged | Nothing: the same cards and arrows, drawn again |
+
+Before 1.0, releases stay at `0.x`. The first release, `v0.1.0`, would be the six posters now on `main`.
+
+- **`release.yml`** runs on a pushed `v*` tag. It refuses a tag that is not the custodian's, not annotated, not
+  `vMAJOR.MINOR.PATCH` or not on `main`; runs `posters.yml` on the tag; writes `pins.json`
+  (`tools/release-pins.py`: the tag, `LATTICES_COMMIT` and the commit it resolves to, the folder, this
+  repository's commit, the Python, the run) and `SHA256SUMS`; creates the release with the SVGs, the two files
+  and notes (`tools/release-notes.py`); then calls `pages.yml`.
+- **`pages.yml`** publishes one release to GitHub Pages: the tag's SVGs at their paths in the tree, `pins.json`,
+  and an index (`tools/pages-index.py`: `diagrams/README.md` at the tag, rendered, above the list of posters).
+  It checks every file against the release's `SHA256SUMS` before it deploys, and reads `pins.json` back from
+  the live site afterwards, failing unless it names the tag.
+- **The site is public.** A Pages site is public even while the repository is private. Switching Pages on
+  publishes nothing; the first release deployed publishes its posters, its `pins.json` and the rendered
+  `diagrams/README.md`. Both steps are the custodian's to decide. `github-settings` has the calls, and makes
+  the Pages calls only when run with the argument `pages`.
+- **While Pages is off, a release's last job is expected to fail.** `release.yml` calls `pages.yml` after it
+  has created the release; with Pages off the deploy job should fail and the release stand, with its assets.
+  Running `pages.yml` by hand with the tag, once Pages is on, publishes it. Not seen: no release has been
+  made.
+
+**Written 2026.12.06, not run.** `release.yml`, `pages.yml`, `tools/release-pins.py`, `tools/release-notes.py`,
+`tools/pages-index.py` and `github-settings` are grh-lean-diagrams' files, with this repository's pin and
+names; `release-pins.py` and `release-notes.py` are rewritten for one pin and no derived file. Tried by hand, in
+a scratch clone with a scratch tag that was pushed nowhere: `release-pins.py` writes the pins and refuses a pin
+other than the one `lat.py` assigns; `SHA256SUMS` over the 6 SVGs and `pins.json` checks; `release-notes.py`
+writes the notes from the tag's message. Not tried: `pages-index.py`, which asks GitHub's Markdown API;
+`github-settings`, of which only the shell syntax was checked; either workflow. No tag exists.
 
 ### Phase 4: the other papers, and the proof from the inside
 
@@ -281,6 +339,8 @@ machine can run it, since grh-lean-diagrams' plan says that machine could not gi
    call), so the work was committed locally on `main`, to be pushed once the custodian has made the empty
    private repository. The session that built Phase 1b tried again the same day and was refused the same way:
    the call to create the repository, 403; the request to attach `scottcochran/lattices-diagrams`, not found.
+   *Settled later that day:* the custodian made the repository, private, and `main` was pushed to it. Whether
+   and when it becomes public is the custodian's.
 2. **The first set.** Settled: R1, R2 and R3 first, as Phase 1a.
 3. **The order of the paper posters.** R3 is paper 4 above because it is the smallest; ids in the papers' order
    (R3 paper 1 … R6 paper 4) would read better and build the hardest first.
