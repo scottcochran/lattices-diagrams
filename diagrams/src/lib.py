@@ -312,7 +312,7 @@ TEXT_BOXES = []   # (x0, y0, x1, y1, text) of every line drawn, for the overlap 
 # that draws it in full, the first in HOME_ORDER that anchors it. An anchor is a Lean declaration's full name
 # (QL.P04.Theorem_1_2), a file or folder of lattices/ by its path with dots (PaperDefs.P04, proof.QL.Papers), or a
 # name a poster gives a card of its own (paper-4).
-HOME_ORDER = ["R3", "R4", "R5", "R6", "R1", "R2"]
+HOME_ORDER = ["R3", "R4", "R5", "R6", "R7", "R1", "R2"]
 POSTERS, ANCHORS_OF, REGISTRY = {}, {}, {}
 # The links out, set by lat.load: EXTERNAL, every file and folder of lattices/ (by its path with dots) to its source
 # in anthropics/formal-math at LATTICES_COMMIT; PINNED, the prefixes an absolute href may have, that repository at

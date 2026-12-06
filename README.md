@@ -2,9 +2,10 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-nine generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+ten generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
 each of the four papers states, three of them declaration by declaration and the largest file by file, the
-folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
+machine the statements count steps of and the 63 theorems that hold it against textbook notions, the folder's
+own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
 and the longest chain of imports. More are planned ([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
@@ -51,6 +52,11 @@ Open them on their own and zoom in.
   propositions that state the paper's main results, file by file, each with its heading, its printed number in
   the index, the first paragraph of its docstring and the chain under it; and a table of how many declarations
   of which files each file's text names.
+- [The machine](diagrams/R7-machine-2026.12.06.svg): the 13 files of `CryptoDefs/` and `ConsistencyDefs/`, a
+  card each, with `Challenge/Machine.lean` below them and 20 arrows for the `import` lines among the 14. The 13
+  declare 186 names and no theorem. A table of their headings with the declarations under each, and a table of
+  the 63 theorems of `Challenge/Machine.lean`, heading by heading, each with its docstring, the declarations of
+  the 13 files its text names, and the line of the theorem of the same name in the proofs.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the

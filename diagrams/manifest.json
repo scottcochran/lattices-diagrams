@@ -157,8 +157,8 @@
    "QL.P03.withWidths"
   ],
   "links": 28,
-  "links_out": 0,
-  "links_ext": 128
+  "links_out": 9,
+  "links_ext": 119
  },
  "R5": {
   "file": "R5-paper2-2026.12.06.svg",
@@ -247,6 +247,31 @@
   "links": 0,
   "links_out": 2,
   "links_ext": 1
+ },
+ "R7": {
+  "file": "R7-machine-2026.12.06.svg",
+  "title": "The machine: the 13 files that define it and the textbook notions, and the 63 theorems that hold one against the other",
+  "cards": 18,
+  "arrows": 20,
+  "anchors": [
+   "Challenge.Machine",
+   "ConsistencyDefs.Circuits",
+   "ConsistencyDefs.Classes",
+   "ConsistencyDefs.Guests",
+   "ConsistencyDefs.Problems",
+   "ConsistencyDefs.Strings",
+   "ConsistencyDefs.Turing",
+   "CryptoDefs.Blocks",
+   "CryptoDefs.Complexity",
+   "CryptoDefs.Foundations",
+   "CryptoDefs.HostProgram",
+   "CryptoDefs.Notions",
+   "CryptoDefs.Probability",
+   "CryptoDefs.Problem"
+  ],
+  "links": 0,
+  "links_out": 2,
+  "links_ext": 0
  },
  "T1": {
   "file": "T1-trace-imports-2026.12.06.svg",

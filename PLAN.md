@@ -2,8 +2,8 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4, R5
-and R6 are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4, R5,
+R6 and R7 are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -295,7 +295,8 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
 - **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
   `…_detailed` forms are to be read beside the statements they detail.
 - **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
-  `Challenge/Machine.lean` that tie it to Turing machines and circuits.
+  `Challenge/Machine.lean` that tie it to Turing machines and circuits. Built as R7 (Phase 4d, below), with
+  the 6 files of `ConsistencyDefs/`, which hold the textbook notions the theorems are stated against.
 - **The folders of `proof/QL/`**, as grh-lean-diagrams' R8 to R11 draw sections: one poster with 36 cards and a
   table of imports first; a folder from the inside where one turns out to matter. `P01` has 590 files.
 - **The cited works.** The 20 folders of `proof/QL/Cited/`, the keys and their differences listed in
@@ -388,6 +389,44 @@ the dark theme.
 - **A table's column rules stop at a group row** (`Canvas.table`), whose label runs across the columns. R6 is
   the first poster with group rows; the tables of the others are byte for byte as they were.
 - No character of R6 was outside the fonts.
+
+**Phase 4d, done 2026.12.06.** R7, the machine, at the same pin: 3400 × 8,262 pixels, 18 cards and 20 arrows,
+with the nine earlier posters built again. The generator exits 0 with no WARNING, ERROR or NOTE. By hand at
+plugin version 0.5.0: `check-expectations.py`, 77 expectations under 40 of 40 names, all literals;
+`determinism.py`, 11 files byte-identical over 2 rounds; `check-links.py`, 2,776 links, 2,568 to the source at
+the pin, 129 within a poster, 79 to another poster. R7 was rendered with Chromium and looked at in the light and
+the dark theme.
+
+- **R7 is drawn as R6 is**: a card is a file, an arrow an `import` line, a row of a table a heading or a
+  theorem. Its module is `d_r7_machine.py`, with the records `PLACE`, `EXPECTED`, `COUNTS`, `KINDS`,
+  `SECTIONS`, `WHERE`, `NAMED`, `N_DOTTED` and `SAID`. `ConsistencyDefs/` was added to the plan's entry: the
+  63 theorems are stated on its notions as much as on the machine's.
+- **The names of the 63 theorems were read against `Challenge/Machine.lean` by eye**, theorem by theorem,
+  each with the names the reader gave for it. The reading found five kinds of misreading (`FINDINGS.md`, 37),
+  and the reader was changed: `named_in` passes over a name the text binds as a variable where it stands
+  alone, a field or argument name before `:=`, and a name after a dot; `resolve` no longer guesses a
+  namespace for `v.f` where `v` is bound without a type. The binders are found by `_binders` and `_locals` in
+  `src/lat.py`: groups in brackets after a declaration's name or a quantifier, `fun`, `let`, and `{x | …}`. A
+  first version took the ascription `(largestExponent c₀ n : ℝ)` for a binder and lost two arrows of R3 and
+  R5 that had been read by eye; `_binders` stops at the first group that is not a binder.
+- **What the change moved.** The names of 151 declarations of `PaperDefs/`, `PaperDetails/`, `Challenge/`,
+  `CryptoDefs/` and `ConsistencyDefs/`, each by losing names. The `EXPECTED` of R1, R3, R4 and R5 hold
+  unchanged. Two records were changed to what the reader now gives, each loss traced to its line: R5's
+  `OUTSIDE`, `PaperDefs/Common/Lattices` 31 to 30 (a misreading, `PaperDefs/P02.lean:485`); R6's `NAMED`, 8
+  names in five files, 5 of them misreadings and 3 right names the reader no longer gives
+  (`PaperDefs/P01/PartTwo.lean:188` and `:408`; `FINDINGS.md`, 38). R5 is 19 pixels shorter, 3400 × 11,855.
+- **What the reader does not read** is said on R7 and in `diagrams/TEXT.md`, section 5. 29 of the 63 theorems
+  write a name after a dot that follows no name (`N_DOTTED`). What those names would add to the counts was
+  not counted: `.empty` is `Crypto.Arity.empty` in 5 theorems, and `.size`, `.outProb`, `.prob`, `.compute`,
+  `.start`, `.classical`, `.Uses` and `.result` are declarations of the 13 files in 7. Reading them needs the
+  type of the expression before the dot, which the text does not give.
+- **`File.headings()` joins the lines of a heading.** A heading of `CryptoDefs/` is a sentence that runs over
+  two or three lines of the comment; the reader had cut 72 headings of the folder's files at the first line.
+  No byte of an earlier poster changed.
+- **Not drawn:** the 186 declarations one by one, and what a definition names; the files of `proof/Crypto/`
+  (the library on the machine) and of `proof/CryptoConsistency/` beyond the 5 that hold the theorems;
+  `proof/QL/Consistency/`. **Not checked:** that a notion of `ConsistencyDefs/` is the textbook's.
+- No character of R7 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

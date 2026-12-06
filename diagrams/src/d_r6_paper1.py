@@ -118,16 +118,16 @@ INDEXED = {"PaperDefs/P01/Cases": 0, "PaperDefs/P01/PartFive": 24, "PaperDefs/P0
 # How many declarations of each file the text of a file's declarations names, as lat.Proof.resolve reads a name:
 # namer -> named -> count. Not read by eye.
 NAMED = {
-    "PaperDefs/P01/Cases": {"CryptoDefs/Blocks": 3, "CryptoDefs/Foundations": 5, "CryptoDefs/Probability": 2,
+    "PaperDefs/P01/Cases": {"CryptoDefs/Blocks": 3, "CryptoDefs/Foundations": 4, "CryptoDefs/Probability": 2,
         "CryptoDefs/Problem": 4, "PaperDefs/P01/Cases": 58},
     "PaperDefs/P01/Hermitian": {"PaperDefs/Common/Encodings": 1, "PaperDefs/Common/Lattices": 2,
         "PaperDefs/P01/Hermitian": 25},
-    "PaperDefs/P01/Notions": {"CryptoDefs/Foundations": 8, "PaperDefs/Common/Encodings": 2,
+    "PaperDefs/P01/Notions": {"CryptoDefs/Foundations": 6, "PaperDefs/Common/Encodings": 2,
         "PaperDefs/Common/Lattices": 4, "PaperDefs/Common/Programs": 14, "PaperDefs/P01/Notions": 32},
-    "PaperDefs/P01/PartFive": {"CryptoDefs/Foundations": 2, "PaperDefs/Common/Circuits": 2,
+    "PaperDefs/P01/PartFive": {"CryptoDefs/Foundations": 1, "PaperDefs/Common/Circuits": 2,
         "PaperDefs/Common/Encodings": 2, "PaperDefs/Common/Lattices": 2, "PaperDefs/P01/Notions": 21,
         "PaperDefs/P01/PartFive": 43, "PaperDefs/P01/PartFour": 7},
-    "PaperDefs/P01/PartFour": {"CryptoDefs/Foundations": 3, "PaperDefs/Common/Circuits": 5,
+    "PaperDefs/P01/PartFour": {"CryptoDefs/Foundations": 2, "PaperDefs/Common/Circuits": 5,
         "PaperDefs/Common/Encodings": 3, "PaperDefs/Common/Lattices": 7, "PaperDefs/Common/Programs": 2,
         "PaperDefs/P01/Notions": 12, "PaperDefs/P01/PartFour": 14},
     "PaperDefs/P01/PartOne": {"PaperDefs/Common/Lattices": 1, "PaperDefs/P01/Notions": 15},
@@ -135,7 +135,7 @@ NAMED = {
         "PaperDefs/Common/Programs": 2, "PaperDefs/P01/Hermitian": 20, "PaperDefs/P01/Notions": 3,
         "PaperDefs/P01/PartThree": 13},
     "PaperDefs/P01/PartTwo": {"CryptoDefs/Foundations": 3, "CryptoDefs/Probability": 1,
-        "PaperDefs/Common/Encodings": 3, "PaperDefs/Common/Lattices": 21, "PaperDefs/Common/Programs": 10,
+        "PaperDefs/Common/Encodings": 3, "PaperDefs/Common/Lattices": 20, "PaperDefs/Common/Programs": 8,
         "PaperDefs/P01/Notions": 12, "PaperDefs/P01/PartTwo": 53},
 }
 # The bullets of docs/departures.md under "Paper 1".
@@ -457,7 +457,10 @@ def build():
              "is read as the text writes it, under the namespaces around a declaration and those it opens: a reading "
              "of the text, not Lean's resolution of the name, and **not read against the files by eye**, as the "
              "arrows of diagrams R3 to R5 were. A file can name a declaration of a file it does not import itself, "
-             "through a file that does. An empty cell is none. The names of Mathlib and of Lean are not read.")
+             "through a file that does. An empty cell is none. **A count can be short:** a name after a dot that "
+             "follows no name, as in `(f x).coefficients`, and a name on a variable bound without a type, as "
+             "`semistable.InNP` after `let semistable := …`, are not read. The names of Mathlib and of Lean are "
+             "not read.")
     groups = [("its own", lambda a, k: a == k), ("the other eight", lambda a, k: a != k and a in PLACE),
               ("`PaperDefs/Common/`", lambda a, k: a.startswith("PaperDefs/Common/")),
               ("`CryptoDefs/`", lambda a, k: a.startswith("CryptoDefs/"))]

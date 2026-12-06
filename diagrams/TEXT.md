@@ -27,6 +27,12 @@ licence. Nothing on a poster is quoted from a paper: the papers are not read.
 | The first paragraph of a file's head | T1, a card's line in italics | italics; abridged at 200 characters with " …" |
 
 Markdown emphasis is dropped and line breaks become spaces. Nothing else is changed.
+| The comment at the head of each of the two root files `CryptoDefs.lean` and `ConsistencyDefs.lean`, whole | R7, band 1, the card "The lakefile's comments" | a card with the pill "quoted", after the file's name and "the library's root file:" |
+| The title of `Challenge/Machine.lean` and the first paragraph of its head; the head of `Solution/Machine.lean`, whole | R7, band 1, the fourth card | a card with the pill "quoted"; the title in quotation marks; the bullet "The diagram's own" is the diagram's |
+| The title, where a file has one, and the opening paragraph of the comment at the head of each of the 14 files | R7, band 2, a card's line in italics | italics; whole |
+| Every heading of the 13 files of `CryptoDefs/` and `ConsistencyDefs/` | R7, band 3, the first column | as written, a heading under another after " · "; a cell in parentheses is the diagram's |
+| The 5 headings of level 2 of `Challenge/Machine.lean`, its headings of level 3, and the sentence the file writes after a heading | R7, band 4, a group's line and the third column | the heading as written; the sentence in quotation marks |
+| A docstring's first paragraphs, for each of the 63 theorems of `Challenge/Machine.lean` | R7, band 4, the fourth column | a table cell; abridged at 420 characters with " …" |
 
 ## 2. Quoted from the documents
 
@@ -42,6 +48,9 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The heading a Challenge theorem stands under | `Challenge/*.lean` | R1, the tables' headers; R3, R4 and R5, a statement's bullet, in quotation marks |
 | The printed numbers a declaration is listed under | `docs/INDEX.md` | R3, R4 and R5, a card's footer, after "Index"; R6, band 3, the column "Index" |
 | The three bullets on paper 4, the four on paper 3, the two on paper 2, the five on paper 1 | `docs/departures.md` | R3, R4 and R5, band 3, and R6, band 4, a card titled "… quoted" |
+| The row of "What is formalized" on the machine, and the rows of "How the files are laid out" on `CryptoDefs/`, `ConsistencyDefs/`, `proof/Crypto/` and `proof/CryptoConsistency/` | `README.md` | R7, band 1, the card "The README" |
+| The comment above the table of each of the libraries `CryptoDefs`, `ConsistencyDefs`, `Crypto` and `CryptoConsistency` | `lakefile.toml` | R7, band 1, the card "The lakefile's comments" |
+| The paragraph of "The machine", whole, and the bullet "Time." of "In all papers" | `docs/departures.md` | R7, band 1, the third card, the paragraph in italics |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -67,9 +76,12 @@ files'.
   statements), every arrow, the table of band 3 but for its docstring column, the table of names of band 4, and
   in the header of band 3 the order of the files, the counts by heading, the statements with no printed number
   and the folders of the proofs.
+- On R7: every bullet of a file's card (declarations by keyword, lines, headings, imports, names), every arrow,
+  the columns of band 3 but for its headings, the columns of band 4 but for its headings and docstrings (the
+  line and number of a theorem, the counts of names by file, the line of the proof), and the table of band 5.
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
   `src/lat.py`), on R3, R4 and R5 the heading of the file (`SECTIONS`), on R6 the file (`ACCENT` in its
-  module). The hues carry no meaning.
+  module), on R7 the library of the file (`LIB_ACCENT`) and, in band 4, the heading of level 2. The hues carry no meaning.
 - The file and line at the foot of a card, and the link to it.
 - On F1: every line under a bullet's text (the items, the compared propositions and other declarations, the
   counts of names; for a folder or file, its files, declarations and lines of code), and the foot of a card
@@ -120,6 +132,14 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R6 | band 3: the index lists 65 under a printed number; which 16 it does not; the folders of the proving theorems | `INDEXED`; the names and the folders are computed |
 | R6 | band 4: a file can name a declaration of a file it does not import itself | `NAMED` beside `EXPECTED` |
 | R6 | "Read: this diagram" | every clause is one of the checks above |
+| R7 | the subtitle: 7 files with 134 declarations and 6 with 52, none a theorem; 63 theorems, each with `sorry`, the theorems of the same names in 5 files | `PLACE`, `COUNTS`, `KINDS`, `WHERE`; a check that every declaration of `Challenge/Machine.lean` is a compared theorem |
+| R7 | band 2: `Machine.lean` imports six of the 13 and reaches the other seven through them; no file of `CryptoDefs/` imports one of `ConsistencyDefs/`; the root files import their folders, declare nothing and are imported by no file | `EXPECTED`; computed from it; a check that raises |
+| R7 | a card: "none of its declarations is written in the text of a theorem; it is used through the files that import it", on `Blocks.lean` and `Probability.lean` | `NAMED`, which has neither file; "used" is the `import` lines, not a reading of what a definition names |
+| R7 | band 3: the headings of `CryptoDefs/` are sentences that say what the machine has and what it leaves out | the diagram's reading of the headings it quotes beside the sentence; not checked |
+| R7 | band 4: the theorems under one heading of level 2 are proved in one file, a different file for each; every theorem names a declaration of the 13 files and none of another file of the folder | `WHERE`; a check that raises |
+| R7 | band 4: each name counted is a declaration the theorem writes; a count can be short; 29 of the 63 write a name after a dot that follows no name | read by eye on 2026.12.06, not checked by the build; `N_DOTTED` |
+| R7 | band 5: 55 of the 186 declarations are written in the text of a theorem; the others are reached, if at all, through the definitions that are | computed from the names under `NAMED`; the second clause is not followed or checked |
+| R7 | "Read: this diagram" | every clause is one of the checks above, or says what was read by eye |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -138,7 +158,18 @@ Interpretations, each computed or behind a check that fails the build when the d
   namespace `N` that ends in a capitalised name has an `f`. Lean's own resolution is not run. The pairs are
   recorded in `EXPECTED`, and R3's 52, R4's 76 and R5's 80 were read against the files by eye on 2026.12.06. A
   notation is not read: `uniformLaw` stands for a name of Mathlib and is no declaration.
-- **An arrow on R6** is an `import` line and is stated in the file. **The counts of names in R6's band 4** are
+- **A name is not read** where the text alone does not say what it means: a name that stands alone where the
+  text of the declaration, or a `variable` line in force, binds it as a variable (`(P : Prog Ω Ξ)`, `∀ x,`,
+  `fun r =>`, `{x | …}`); the name of a field or argument before `:=` (`{ time := T }`, `(k := 2)`); a name
+  after a dot that follows no name (`.empty`, `(C n).size`), which Lean resolves from a type; and `v.f` where
+  the text binds `v` without a type (`let L := …`, `fun r =>`). The reader therefore gives fewer names than
+  Lean would: `semistable.InNP` in `QL.P01.Corollary_24_9`, where `semistable` is bound by `let`, is not read
+  as `QL.Promise.InNP` (`../FINDINGS.md`, 37 and 38).
+- **An arrow on R6 or R7** is an `import` line and is stated in the file. **The counts of names in R7's bands
+  3 to 5** are inferred by the same reading, for the 63 theorems of `Challenge/Machine.lean`; they are recorded
+  in `NAMED` and were read against the file by eye on 2026.12.06, theorem by theorem. A name is not followed
+  into the definition it names.
+- **The counts of names in R6's band 4** are
   inferred, by the same reading of identifiers, for every declaration of the eight files; they are recorded in
   `NAMED` and were not read against the files by eye. A name is counted once for a file however many of its
   declarations write it, and only where the declaration it is read as is in a file the namer imports, directly
@@ -171,6 +202,8 @@ Interpretations, each computed or behind a check that fails the build when the d
   statements grouped by what they name and not in the file's order. On R5 the notions stand in six columns by
   subject, chosen so that the arrows into the statements are spread over the gutters; the subjects are the
   diagram's, not the file's headings.
+- **The placing of R7's cards** is the diagram's (`PLACE`): a file below every file it imports, the files of
+  `CryptoDefs/` to the left where a row has both.
 - **The placing of R6's cards** is the diagram's (`PLACE`): a file below every file it imports, the five parts
   in the paper's order. Which file a statement is "of" is the file that declares its proposition.
 - **A heading of a start file** (R3, R4, R5) is a line `## …` of a module comment, at its opening or further

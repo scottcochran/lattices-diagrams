@@ -157,7 +157,7 @@ INDEXED = {
     "smoothTerm": ["Definition 3.4"],
 }
 # The files of other libraries' folders whose declarations the file's text names, with the number of names.
-OUTSIDE = {"PaperDefs/Common/Circuits": 10, "PaperDefs/Common/Encodings": 5, "PaperDefs/Common/Lattices": 31,
+OUTSIDE = {"PaperDefs/Common/Circuits": 10, "PaperDefs/Common/Encodings": 5, "PaperDefs/Common/Lattices": 30,
            "PaperDefs/Common/Probability": 3, "PaperDefs/Common/Programs": 10}
 # Lines of the file that open an `instance` without a name: none.
 N_UNNAMED = 0

@@ -140,8 +140,8 @@ contributions.
     declarations were read as standing under "Further theorems". The reader now takes every heading line of a
     module comment. The headings of `PaperDefs/P03.lean` and `PaperDefs/P04.lean` came out as they were. R5:
     `SECTIONS`.
-25. **The text of `PaperDefs/P02.lean` names 59 declarations of 5 other files**, all in `PaperDefs/Common/`, 31
-    of them in `Lattices`. `docs/INDEX.md` lists 34 of the file's 56 declarations, under 27 printed numbers,
+25. **The text of `PaperDefs/P02.lean` names 58 declarations of 5 other files**, all in `PaperDefs/Common/`, 30
+    of them in `Lattices`. The record held 59 and 31 until Phase 4d: one was a misreading (37). `docs/INDEX.md` lists 34 of the file's 56 declarations, under 27 printed numbers,
     and none the file does not declare. R5: `OUTSIDE`, `INDEXED`.
 
 ## Paper 1, by part
@@ -155,7 +155,7 @@ contributions.
     The start file imports `Cases` and four of the five parts; `PartFive` imports `PartFour`, the parts one to
     four import `Notions`, and `PartThree` imports `Hermitian` as well. `Cases` imports none of the other
     eight; of the folder it imports three files of `CryptoDefs/`, and its head says "The file reads the
-    machine and Mathlib only". The names the reader finds in it agree: 58 of its own declarations and 14 of
+    machine and Mathlib only". The names the reader finds in it agree: 58 of its own declarations and 13 of
     four files of `CryptoDefs/`, none of `PaperDefs/Common/` or of the other eight. R6: `EXPECTED`, `OUTSIDE`,
     `NAMED`.
 28. **"Main" means two things for paper 1 as well.** Of the 81 propositions the README counts as main
@@ -183,10 +183,57 @@ contributions.
     arrows of a lane so that none does, and `Canvas.check` warns of two arrows on one line. This is a finding
     about the posters, not the folder. `src/cards.py`, `lane_order`; `src/lib.py`, `Canvas.check`.
 
+## The machine
+
+33. **The 13 files that define the machine and the textbook notions declare 186 names and no theorem.**
+    `CryptoDefs/` has 7 files with 134 declarations, 98 of them in `Foundations`; `ConsistencyDefs/` has 6 with
+    52. By keyword: 123 `def`, 28 `abbrev`, 22 `structure`, 13 `inductive`; no `theorem`, `lemma` or `axiom`.
+    The lakefile calls both libraries "Trusted", and the head of `Challenge/Machine.lean` says "The imported
+    files hold definitions only". Each library's root file imports its folder's files, declares nothing and is
+    imported by no file. R7: `PLACE`, `COUNTS`, `KINDS`, `SAID`.
+34. **Among the 13 files and `Challenge/Machine.lean` there are 20 `import` lines, and none of the 14 imports
+    another file of the folder.** No file of `CryptoDefs/` imports one of `ConsistencyDefs/`.
+    `Challenge/Machine.lean` imports six of the 13 (`Notions`, `Circuits`, `Classes`, `Guests`, `Strings`,
+    `Turing`) and reaches the other seven through them. R7: `EXPECTED`, and a check that raises.
+35. **The 63 theorems stand under 5 headings of level 2, and the theorems of one heading are proved in one
+    file.** 6, 15, 24, 5 and 13 theorems, in `Functions`, `Classes`, `Oracles`, `Circuits` and `Resources` of
+    `proof/CryptoConsistency/Theorems/`. Every declaration of `Challenge/Machine.lean` is one of the 63, each
+    ends `:= by sorry`, and `comparator-machine.json` names them in the file's order. `Solution/Machine.lean`
+    has one `import` line, for `proof/CryptoConsistency.lean`. R7: `SECTIONS`, `WHERE`; the rest raised.
+36. **The text of the 63 theorems names 55 of the 186 declarations.** 18 of the 98 of `Foundations`, 3 of 17
+    of `Problem`, 2 of 3 of `Notions`, 2 of 6 of `HostProgram`, 1 of 2 of `Complexity`; all 6 of `Turing`, 7 of
+    13 of `Classes`, 6 of 8 of `Strings`, 5 of 7 of `Problems`, 4 of 16 of `Circuits`, 1 of 2 of `Guests`; none
+    of the 4 of `Blocks` or the 4 of `Probability`. Every theorem names at least one, and none names a
+    declaration of another file of the folder. The other 131 are reached, if at all, through the definitions
+    that are named; no poster follows a name into a definition. The counts can be short (38). R7: `NAMED`.
+37. **Reading the names of the 63 theorems against the file found five kinds of misreading, and one of them
+    was in R5's record.** The reader took `x.length` for `Prog.length` and `r.cost` for `Prog.Atom.cost`, where
+    `x` and `r` are bound without a type; a bound `P` for `Machine.P`; the field name in `{ time := T, qubits
+    := … }` for `Crypto.qubits`; and `call` of `.call` for `Prog.call`. The reader now passes over a name
+    that the text binds as a variable, a field or argument name before `:=`, and a name after a dot, and does
+    not guess a namespace for `v.f` where `v` is bound without a type. Over `PaperDefs/`, `PaperDetails/`,
+    `Challenge/`, `CryptoDefs/` and `ConsistencyDefs/` the names of 151 declarations changed, each by losing
+    names. The arrows of R1, R3, R4 and R5 came out as they were. R5's count of names in
+    `PaperDefs/Common/Lattices` went from 31 to 30: `QL.Negacyclic.map` had been read from `noise.map` in
+    `Proposition_13_5` (`PaperDefs/P02.lean:485`), where `noise` is bound by `let` and `map` is Mathlib's. R6's
+    counts lost 8 names in five files. R7: `NAMED`; R5: `OUTSIDE`; R6: `NAMED`; `src/lat.py`, `named_in`,
+    `_locals`.
+38. **The reader now gives fewer names than the text has, and three of the 8 names R6 lost were right.**
+    `Corollary_24_9` writes `semistable.InNP` and `below.InCoNP` (`PaperDefs/P01/PartTwo.lean:408`), where
+    `semistable` is bound by `let` to a `Promise`, and `Solution.coefficient` writes `(Sum.elim p.1 p.2
+    i.1).coefficients` (line 188): `QL.Promise.InNP`, `QL.Promise.InCoNP` and `QL.Negacyclic.coefficients`
+    are no longer read. The other 5 were misreadings of the kinds of 37. In `Challenge/Machine.lean`, 29 of
+    the 63 theorems write a name after a dot that follows no name: `.onTrueAnswers` in 12 and `.onAllAnswers`
+    in 11, constructors, which the reader does not hold as declarations; `.empty` in 5, which is
+    `Crypto.Arity.empty` (`CryptoDefs/Foundations.lean:196`); `(C n).size`, `.outProb` and `.prob` on a
+    circuit, `.compute`, `.start`, and `.classical`, `.Uses`, `.result` on `(H.plug A)`. What these would add
+    to the counts of 36 was not counted. R7: `N_DOTTED`; R6: `NAMED`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
 item of the index is the paper's item of that number; whether any of this survives a build; what the 350
-declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; anything about the
+declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; what the 186 declarations of the machine's 13 files name; whether a theorem of
+`Challenge/Machine.lean` says what a textbook says; anything about the
 papers beyond R3 to R6, the counts of R1, the index and the list of differences; anything about
 `proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.

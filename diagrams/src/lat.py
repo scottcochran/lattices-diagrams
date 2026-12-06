@@ -294,14 +294,22 @@ class File:
     def headings(self):
         """(line, level, title) of every heading of a module comment: the one that opens it, `/-! ## … -/`,
         and any line `## …` further down the same comment. The line is counted from 1, the level is the number
-        of `#`, and the title is the rest of that line."""
-        out, inside = [], False
-        for i, ln in enumerate(self.raw):
+        of `#`, and the title is the rest of that line with the lines that continue it: those up to a blank
+        line, another heading or the end of the comment."""
+        out, inside, raw, i = [], False, self.raw, 0
+        while i < len(raw):
+            ln = raw[i]
             opens = ln.startswith("/-!")
-            m = re.match(r"(?:/-! )?(#+) (.*?)(?: -/)?$", ln) if opens or inside else None
-            if m:
-                out.append((i + 1, len(m.group(1)), " ".join(m.group(2).split())))
+            m = re.match(r"(?:/-! )?(#+) (.*)$", ln) if opens or inside else None
             inside = (opens or inside) and "-/" not in ln
+            if m:
+                text, first = m.group(2), i
+                while inside and raw[i + 1].strip() and not raw[i + 1].lstrip().startswith("#"):
+                    i += 1
+                    text += " " + raw[i]
+                    inside = "-/" not in raw[i]
+                out.append((first + 1, len(m.group(1)), " ".join(re.sub(r"\s*-/\s*$", "", text).split())))
+            i += 1
         return out
 
     def under(self, d):
@@ -482,6 +490,73 @@ def number(cell, what):
 
 
 # ------------------------------------------------------------------------------------------------ the folder
+_NAME = r"[^\W\d][\w'₀-₉]*"
+_QUANT = re.compile(r"[∀∃λ∑∏⋃⋂Σ]!?|\bfun\b|\blet\b")
+_SETOF = re.compile(r"\{\s*(" + _NAME + r")\s*(:[^|{}]*)?\|")
+_FIELD = re.compile(r"(?:[{,(]|\bwith)\s*(" + _NAME + r")\s*:=")
+_AFTER_DOT = re.compile(r"(?<![\w'₀-₉!?.])\.(" + _NAME + r")")
+_CLOSE = {"(": ")", "{": "}", "⦃": "⦄", "[": "]", "⟨": "⟩"}
+
+
+def _binders(text, start, bare):
+    """The variables of the chain of binders that begins at `start`: bracketed groups `(a b : T)`, `{a b}`,
+    `[inst : C]`, patterns `⟨a, b⟩` and, where `bare`, names that stand alone (`∀ x y,`). -> (typed, untyped).
+    The chain ends at the first thing that is none of these, so a type ascription further on, `(f x : ℝ)`, is
+    not taken for a binder."""
+    typed, untyped, i = set(), set(), start
+    while True:
+        while i < len(text) and text[i].isspace():
+            i += 1
+        if i >= len(text):
+            break
+        ch = text[i]
+        if ch in _CLOSE:
+            depth, j = 0, i
+            while j < len(text):
+                if text[j] in _CLOSE:
+                    depth += 1
+                elif text[j] in _CLOSE.values():
+                    depth -= 1
+                    if not depth:
+                        break
+                j += 1
+            inner = text[i + 1:j]
+            m = re.match(r"\s*((?:" + _NAME + r"\s+)*" + _NAME + r")\s*:(?!=)", inner)
+            if m:
+                typed |= set(m.group(1).split())
+            elif ch == "⟨" or (ch in "({⦃" and re.fullmatch(r"\s*(?:" + _NAME + r"\s*)+", inner)):
+                untyped |= set(re.findall(_NAME, inner))
+            elif ch != "[":
+                break
+            i = j + 1
+        else:
+            m = re.compile(_NAME).match(text, i) if bare else None
+            if not m:
+                break
+            untyped.add(m.group())
+            i = m.end()
+            m = re.compile(r"\s*:(?!=)").match(text, i)
+            if m:                                   # `∃ x : T,`: the name has a type after all
+                untyped.discard(text[:i].split()[-1])
+                typed.add(text[:i].split()[-1])
+                break
+    return typed, untyped
+
+
+@functools.lru_cache(maxsize=None)
+def _locals(variables, text):
+    """-> (typed, untyped): the variables that the `variable` lines in force and the text of a declaration, from
+    after its name, bind: in its signature, after a quantifier, `fun` or `let`, and in `{x | …}`."""
+    typed, untyped = _binders(variables, 0, False)
+    for start, bare in [(0, False)] + [(m.end(), True) for m in _QUANT.finditer(text)]:
+        t, u = _binders(text, start, bare)
+        typed |= t
+        untyped |= u
+    for m in _SETOF.finditer(text):
+        (typed if m.group(2) else untyped).add(m.group(1))
+    return frozenset(typed), frozenset(untyped - typed)
+
+
 class Proof:
     def __init__(self):
         if not (CHECKOUT / FOLDER / "lakefile.toml").is_file():
@@ -843,20 +918,39 @@ class Proof:
                 return list({id(d): d for d in out}.values())
             ds = [d for d in self.by_last.get(parts[1], []) if d.file in seen and "." in d.name
                   and d.name.split(".")[-2][:1].isupper()]
-            if parts[0][:1].islower() and len({d.name for d in ds}) == 1:
+            if parts[0][:1].islower() and len({d.name for d in ds}) == 1 \
+                    and parts[0] not in _locals(b.variables, self._after(b))[1]:
                 return ds
         return []
 
-    def named_in(self, b):
-        """The names of the declarations the text of b names after its own name, as resolve() reads them."""
+    def _after(self, b):
+        """The text of b from after its name."""
         text = self.text_of(b)
-        text = text[text.find(b.written) + len(b.written):]
+        return text[text.find(b.written) + len(b.written):]
+
+    def named_in(self, b):
+        """The names of the declarations the text of b names after its own name, as resolve() reads them. Three
+        kinds of identifier are not read, since the text alone does not say what they mean: one written after a
+        dot that follows no name (`.empty`, `(C n).size`), which Lean resolves from a type; one that the text or
+        a `variable` line in force binds as a variable (`(P : Prog Ω Ξ)`, `∀ x,`), where it stands alone; and
+        the name of a field or argument before `:=` (`{ B with qubits := n }`, `(k := 2)`)."""
+        text = self._after(b)
+        local = set().union(*_locals(b.variables, text))
+        fields = {m.start(1) for m in _FIELD.finditer(text)}
         out = set()
         for m in _IDENT.finditer(text):
-            for d in self.resolve(m.group(), b):
+            w = m.group()
+            if text[m.start() - 1:m.start()] == "." or m.start() in fields or ("." not in w and w in local):
+                continue
+            for d in self.resolve(w, b):
                 if d is not b:
                     out.add(d.name)
         return out
+
+    def after_dot(self, b):
+        """The identifiers the text of b writes after a dot that follows no name, in the text's order: `empty` of
+        `.empty`, `size` of `(C n).size`. named_in() does not read them."""
+        return [m.group(1) for m in _AFTER_DOT.finditer(self._after(b))]
 
     def names(self, a, b):
         """Whether the source text of declaration b names declaration a, as resolve() reads it."""

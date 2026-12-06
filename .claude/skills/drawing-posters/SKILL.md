@@ -33,7 +33,10 @@ skill is how each of those is done here, with this repository's library, and the
   - a paper, or any subject, in several files with too many declarations for a card each: `d_r6_paper1.py`. A
     card is a file, an arrow an `import` line, a row of a table a statement (`PLACE`, `EXPECTED`, `OUTSIDE`,
     `COUNTS`, `STATED`, `SECTIONS`, `INDEXED`, `NAMED`). Counts of names that were not read by eye are said to
-    be so on the poster.
+    be so on the poster;
+  - files of definitions with the theorems stated on them, heading by heading: `d_r7_machine.py` (`KINDS`,
+    `WHERE`, `N_DOTTED`, `SAID` beside R6's records). Its names were read by eye, and the poster says which
+    names the reader does not read (`p.after_dot`).
 
 ## The module
 
@@ -44,7 +47,7 @@ skill is how each of those is done here, with this repository's library, and the
   `under(decl)`, `imports`, `outside`, `decls`, `body(decl)`, `code_lines`), `papers`, `formalized`, `layout`,
   `configs`, `statements`, `compared(paper, tier)`, `index(paper)` (a list of items, each a dict with `item`,
   `note`, `files` and `found`), `departures()`, `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
-  `names`, `visible`, `depth`, `importers`. A table of a document a poster needs and the reader does
+  `after_dot`, `names`, `visible`, `depth`, `importers`. A table of a document a poster needs and the reader does
   not parse yet is parsed there, strictly: a changed header or a row of the wrong length raises.
 - **The papers are not read.** Link a paper with `p.doc_url(paper["pdf"])` and say that the poster does not read
   it. Never write that a Lean statement matches its paper.
@@ -68,7 +71,9 @@ skill is how each of those is done here, with this repository's library, and the
 | 6. The docs that count | The list under "The docs a poster touches", below. |
 
 An arrow read from text is also read against the file by eye, once, when it is recorded, and the poster and
-`PLAN.md` say that it was.
+`PLAN.md` say that it was. `named_in` gives fewer names than the text has: it passes over a bound variable, a
+field name before `:=`, a name after a dot that follows no name, and `v.f` where `v` is bound without a type
+(`diagrams/TEXT.md`, section 5). A poster that counts names says that a count can be short.
 
 ## Build and look
 
