@@ -1,0 +1,64 @@
+# Where the proof-posters skills (the plugin riemann-diagrams publishes, enabled here by .claude/settings.json) find
+# this repository's parts. The skills hold the method; this file holds the paths and names. The plugin's scripts read
+# it from the root of the git tree, or from --config FILE. Every path is relative to the root of this repository
+# unless it says otherwise.
+
+[project]
+name = "lattices-diagrams"
+custodian = "scottcochran"            # the only account whose release tags a release workflow would accept
+default_branch = "main"
+plan = "PLAN.md"                      # decisions, the phases, and a done note per phase
+poster_skill = "drawing-posters"      # this repository's own skill for adding or reworking a poster (.claude/skills/)
+docs = ["README.md", "diagrams/README.md", "diagrams/TEXT.md", "FINDINGS.md"]
+
+[build]
+# A run exits 1 with a NOTE line when a poster's anchors moved: run it again.
+regenerate = ["uv run python diagrams/gen-diagrams.py"]
+failure_markers = ["WARNING", "ERROR"]
+rerun_marker = "NOTE "                # a run that exits 1 with a line starting so is run once more
+# One table per round of moving-pins' determinism.py: the rounds must give the same bytes.
+vary_env = [{ PYTHONHASHSEED = "0" }, { PYTHONHASHSEED = "1" }]
+outputs = ["diagrams/*.svg"]
+manifests = ["diagrams/manifest.json"]
+# The manifest is a JSON object keyed by poster id. cutting-releases reports each poster whose values of these
+# fields differ between a tag and HEAD.
+manifest_counts = ["cards", "arrows"]
+modules = "diagrams/src/d_*.py"       # one per poster; each records what it expects the source to say
+# No CI yet (PLAN.md, Phase 2): the build is run by hand, and nothing fails a push with a stale poster.
+
+# Module-level names in the poster modules that record what the source says. A pin move may change their values
+# to what the source now says; it never removes a check or widens one.
+expected_names = ["EXPECTED", "PLACE", "EXAMPLE", "COUNTS", "CONFIGS", "AXIOMS", "WHERE", "N_SORRY", "N_AXIOM",
+                  "SAID", "IMPORTS", "OUTSIDE", "BEYOND", "FOLDERS", "UNOWNED", "N_UNIMPORTED", "N_CHAIN",
+                  "SECTIONS", "STATED", "INDEXED", "N_UNNAMED", "N_DEPARTURES"]
+# The expected_names whose change would make a release MINOR: the arrows. A change to the others is reported,
+# and is PATCH unless something else moved.
+minor_names = ["EXPECTED"]
+
+[pins]
+file = "diagrams/src/lat.py"
+
+[[pins.commit]]
+name = "LATTICES_COMMIT"
+what = "the commit of anthropics/formal-math every poster is read from: the Lean files of its folder lattices/ and the documents beside them"
+repo = "anthropics/formal-math"
+checkout_env = "FORMAL_MATH"          # the top of the checkout, the directory that holds lattices/
+checkout_default = "../formal-math"
+watch = "nothing yet (PLAN.md, Phase 2): the repository holds other projects, so the check to write asks whether a commit past the pin changes lattices/"
+
+[links]
+# For linking-posters' check-links.py. A code run that names a card links to it, on the same poster or, through the
+# manifest's registry, on another; every anchored group, the header included, carries a halo (class rd-target)
+# that the poster's style shows while the group is a link's target.
+require_targets = true
+frame_classes = ["rd-target"]
+unrendered = ["[[@"]          # this library's link marker (lat.linked): never left as text in an output
+# Every link out is to anthropics/formal-math at LATTICES_COMMIT, which check-links accepts as pinned. A link to
+# any other address fails.
+allow = []
+
+[release]
+# No release has been made (PLAN.md, Phase 3). The first would be v0.1.0.
+classification = "PLAN.md, Phase 3"
+tag = "vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
+tag_match = "v*"

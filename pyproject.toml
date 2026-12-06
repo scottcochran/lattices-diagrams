@@ -1,0 +1,6 @@
+[project]
+name = "lattices-diagrams"
+version = "0.1.0"
+description = "Generated SVG posters of the Lean formalization of four papers on lattices in anthropics/formal-math, read from that folder at a pinned commit"
+requires-python = ">=3.12"
+dependencies = []

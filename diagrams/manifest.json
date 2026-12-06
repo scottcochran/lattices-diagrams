@@ -1,0 +1,81 @@
+{
+ "R1": {
+  "file": "R1-compared-2026.12.06.svg",
+  "title": "What is compared: four papers, the theorems Comparator is given, and the chain from a statement to its proof",
+  "cards": 12,
+  "arrows": 5,
+  "anchors": [
+   "paper-1",
+   "paper-2",
+   "paper-3",
+   "paper-4"
+  ],
+  "links": 0,
+  "links_out": 7,
+  "links_ext": 10
+ },
+ "R2": {
+  "file": "R2-tree-2026.12.06.svg",
+  "title": "The tree: twelve Lean libraries, what the lakefile says of each, and which imports which",
+  "cards": 12,
+  "arrows": 0,
+  "anchors": [
+   "Challenge",
+   "ConsistencyDefs",
+   "CryptoDefs",
+   "PaperDefs",
+   "PaperDetails",
+   "Solution",
+   "proof.Crypto",
+   "proof.CryptoConsistency",
+   "proof.CryptoMeta",
+   "proof.QL",
+   "proof.QLMeta",
+   "proof.QLStatement"
+  ],
+  "links": 55,
+  "links_out": 0,
+  "links_ext": 36
+ },
+ "R3": {
+  "file": "R3-paper4-2026.12.06.svg",
+  "title": "Paper 4, statement by statement: the eight propositions of `PaperDefs/P04.lean` and the 22 notions they are written in",
+  "cards": 33,
+  "arrows": 52,
+  "anchors": [
+   "QL.P04.Abstract_polynomialModuli",
+   "QL.P04.Ciphertext",
+   "QL.P04.Corollary_1_4a",
+   "QL.P04.Corollary_1_4b",
+   "QL.P04.Corollary_8_3",
+   "QL.P04.Corollary_8_4",
+   "QL.P04.DecidesWith",
+   "QL.P04.EncryptionFromGapSVP",
+   "QL.P04.HardInDimension",
+   "QL.P04.Parameters",
+   "QL.P04.Parameters.Bounded",
+   "QL.P04.Parameters.Decides",
+   "QL.P04.Parameters.Distinguishes",
+   "QL.P04.Parameters.factor",
+   "QL.P04.Parameters.input",
+   "QL.P04.Parameters.α",
+   "QL.P04.PolynomialOnBases",
+   "QL.P04.PublicKey",
+   "QL.P04.SolvesGapSVP",
+   "QL.P04.Statement_secondReduction",
+   "QL.P04.Theorem_1_2",
+   "QL.P04.Theorem_1_3",
+   "QL.P04.cpaAdvantage",
+   "QL.P04.decryption",
+   "QL.P04.decryptionError",
+   "QL.P04.encryption",
+   "QL.P04.keyPair",
+   "QL.P04.largestExponent",
+   "QL.P04.noiseRate",
+   "QL.P04.sampleCount"
+  ],
+  "links": 11,
+  "links_out": 0,
+  "links_ext": 32
+ }
+}

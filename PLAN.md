@@ -1,0 +1,251 @@
+# Development plan
+
+Written 2026.12.06. Phase 1a is built: the reader and the posters R1, R2 and R3, at `LATTICES_COMMIT` =
+`6bb031d7ec`. Everything after it is a plan, not a record. The table "The source, as counted" was made before the
+reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
+table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
+
+This repository is patterned on [grh-lean-diagrams](https://github.com/scottcochran/grh-lean-diagrams), which
+draws a Lean proof from the proof's own repository. The method is the same; the source is not. The differences
+are under "Decisions" below.
+
+## Goal
+
+Diagrams that let a reader see the Lean formalization of four papers on lattice problems and lattice-based
+cryptography, in the folder `lattices/` of [anthropics/formal-math](https://github.com/anthropics/formal-math),
+as a structure: what each paper is said to prove, which Lean statement says it, how that statement is checked, and
+what the 4,328 Lean files behind it are. Every diagram is generated from that folder at a pinned commit, and its
+build fails when the files no longer say what the diagram draws.
+
+## The source, as counted
+
+| What | Count | Counted how |
+|---|---|---|
+| Lean files under `lattices/` | 4,328, of which 4,118 under `proof/` | `find`; the reader finds 4,328, with 894,634 lines, 650,600 of them lines of code, and 89,297 declarations by keyword (R2) |
+| Lines of the files under `proof/` | 870,854, comments and blank lines included | `wc` |
+| Lines under `PaperDefs/`, `PaperDetails/`, `CryptoDefs/`, `ConsistencyDefs/`, `Challenge/`, `Solution/` | 6,717, 13,892, 1,035, 367, 1,217, 84 | `wc` |
+| Files with a `/-! … -/` comment, and with a `# ` title in one | 4,326 and 3,618 of 4,328 | regular expression |
+| Files that open with `module` | 4,202 of 4,328 | regular expression |
+| Libraries in `lakefile.toml` | 12 | its `[[lean_lib]]` tables; the reader, R2 |
+| Theorem names Comparator compares | 385: 185 (`comparator-paper1.json`), 137 (`comparator-papers2to4.json`), 63 (`comparator-machine.json`) | the three JSON files; the reader, R1 `CONFIGS` |
+| The same in `README.md` | 385: 132 main statements, 190 further statements, 63 theorems on the machine | its two tables; the reader, R1 `COUNTS` |
+| Theorems in `Challenge/` | 185, 137 and 63 lines that begin with `theorem` | `grep`; the reader, name for name against the configurations |
+| Files that hold the word `sorry` | 3, all in `Challenge/` | `grep`; the reader counts 385 lines of code there and 0 elsewhere, R1 `N_SORRY` |
+| Items of `docs/INDEX.md` | 744 of 14 kinds: 408, 139, 126 and 71 for papers 1 to 4 | regular expression |
+| Differences listed in `docs/departures.md` | 20 bullets in 5 sections, and 2 paragraphs | `grep` |
+| Folders of `proof/QL/` | 36, with 3,187 files; the largest are `P01` (590 files), `Quantum` (340), `Lattice` (172) | `find`; the reader, R2 `FOLDERS`, with `proof/QL.lean` beside them: 3,188 files in the library |
+| Folders of `proof/QL/Cited/`, one for each cited work | 20, with 137 files | `ls` |
+| Lines of `proof/QL` that hold `-- PAPER` | 2,502; `proof/QLStatement/README.md` says 2,502 theorems | `grep` |
+| Commits of formal-math's `main`, and those that change `lattices/` | 41 and 1 (`44431b0`) | `git log` |
+
+The per-paper counts agree: paper 1 has 81 main and 104 further statements in the README, 185 names in its
+configuration; papers 2 to 4 have 24 + 35, 19 + 35 and 8 + 16, 137 names in theirs. Since Phase 1a the reader
+compares them name for name (R1). Not compared: a declaration against `docs/INDEX.md` beyond the 30 of
+`PaperDefs/P04.lean` (R3), any Lean against a paper.
+
+## Rules the design keeps
+
+As grh-lean-diagrams, word for word but for the names:
+
+1. **Every node is read from the files at build time.** A diagram's own words are marked as its own.
+2. **The arrows are checked.** Each diagram records what it expects, so a change in the source is a failing check,
+   never a silent redraw.
+3. **The source is pinned.** `diagrams/src/lat.py` records one commit of anthropics/formal-math,
+   `LATTICES_COMMIT`. Moving it is deliberate: bump, regenerate, fix what the checks report, never loosen them.
+4. **The output is deterministic**, and CI is to fail on the first byte that differs (Phase 2). Until then the
+   plugin's `determinism.py` is run by hand.
+5. **No Lean is built to draw a poster.** Declarations and the names between them are read from the source text,
+   never claimed proved or resolved as Lean resolves them. `import` lines are exact. A derived file read from a
+   build (Phase 6) is made by hand, outside the generator and CI, and a poster that reads it says so.
+6. **Standard library only** for the posters, on Python 3.12+.
+7. **The light page is a grey matched to the content's mean luminance** (`diagrams/PAGE.md`).
+
+And: never loosen a check; never touch a published release or tag; the custodian signs and pushes tags; Pages
+and the repository's visibility are the custodian's to decide; stage files by name.
+
+## Decisions
+
+Where this repository departs from grh-lean-diagrams. Decisions 2, 3, 4, 5, 7, 8 and 9 were taken when Phase 1a
+was built, as far as three posters take them; 1, 6 and 10 are as noted under each.
+
+1. **The source is one folder of a repository that holds six projects.** The pin is a commit of
+   anthropics/formal-math; the posters read `lattices/` and one file outside it,
+   `.github/pins/lattices.env` (the Comparator and nanoda commits CI uses for this project). So "the repository
+   moved" is the wrong question for the daily check: `main` has 41 commits and one of them changes `lattices/`.
+   `tools/check-pin.py` asks whether a commit past the pin changes a path the posters read. The first pin would
+   be the head of `main` when the repository is made; `lattices/` and the pins file are the same at
+   `6bb031d7ec` as at `44431b0`, the commit that added them. *As built:* the pin is `6bb031d7ec`, the head of
+   `main` on 2026.12.06; no poster reads the pins file yet, and `tools/check-pin.py` is not written (Phase 2).
+2. **The unit is a printed statement, not a file.** grh-lean's documents list files (`CONTENTS.md`) and the
+   posters draw files and folders. Here the documents list statements by their printed number: the README's
+   table of papers, `docs/INDEX.md`, the comparator lists, and the heads of `PaperDefs/P0n.lean`, which say in
+   prose what each paper proves. There is no `GUIDE.md`, `CONTENTS.md`, glossary or `REFERENCES.md`. The R
+   posters draw a paper statement by statement; files and folders are counted, and drawn by folder (Phase 4).
+3. **The papers are not read.** They are four PDFs in `lattices/papers/`, and the standard library reads no PDF.
+   What a paper prints is taken from the Lean files' comments and from `docs/`, which quote it. So a poster
+   checks the Lean files against the folder's own documents and never against a paper, and says so; a card
+   links to the PDF at the pin. Whether a statement says what the paper says stays the reader's to judge, as
+   the folder's README has it.
+4. **One chain is drawn on every statement card**: the proposition (`def Theorem_A : Prop` in `PaperDefs/` or
+   `PaperDetails/`), the theorem in `Challenge/` that states it with `sorry`, its name in a comparator
+   configuration, and the file under `proof/QL/Papers/` or `proof/QL/Named/` that `Solution/` imports for it.
+   The build fails where a link of the chain is missing or doubled. This is the check grh-lean-diagrams has no
+   counterpart for, and the one the first posters are for.
+5. **One set, quoting with attribution.** The folder is under the Apache License 2.0 and its `NOTICE` says the
+   papers are included under it. `NOTICE` here names Anthropic, PBC and the folder.
+6. **No second edition.** There is one text of the proof, so grh-lean-diagrams' F4 has no counterpart.
+7. **The plugin is used, not copied**, pinned to the tag `proof-posters-v0.5.0` of riemann-diagrams (plugin
+   version 0.5.0), as grh-lean-diagrams pins it. The drawing library (`lib.py`, `cards.py`, `metrics.py`, the
+   fonts, `tools/`) is copied from grh-lean-diagrams with its licence headers; `grh.py` is not, and `topic.py`
+   only where a folder is drawn file by file. *As built:* so; `topic.py` is not copied.
+8. **The reader is new.** `lat.py` keeps `grh.py`'s rules for a declaration and its signature, and learns what
+   these files have that grh-lean's do not: the `module` line, the import forms (`public import` 11,220 lines,
+   `import` 11,041, `public meta import` 126, `meta import` 7, `import all` 7), `@[expose] public section`,
+   names written from `_root_`, and theorems declared under their full name (`theorem QL.P02.theorem_A`). Not
+   yet known: how many declarations it misreads. grh-lean-diagrams' reader misread 15 of 23,243. *As built:*
+   it finds 89,297 declarations by keyword, and for the 385 compared names exactly one proposition and one
+   theorem each, which is the one test it has had. It resolves a name under the namespaces around a declaration
+   and those it opens, and field notation by the bound variable's type (`Proof.resolve`).
+9. **An anchor is a name of the source**: a statement's full Lean name (`QL.P02.Theorem_A`), a module name, a
+   folder's, or a cited work's key (`Reg09`).
+10. **The fonts are checked before the first poster.** The comments use characters (`«»`, `𝒪`, `𝒟`, `η`, `Õ`,
+    subscripts) that may be outside the embedded subset; a missing one is a WARNING, fixed in
+    `tools/build-fonts.py`. *As built:* R1, R2 and R3 drew no character outside the subset copied from
+    grh-lean-diagrams, so the fonts are that repository's, unchanged. Papers 1 to 3 have not been drawn.
+
+## Phases
+
+### Phase 1: the first posters
+
+The reader, the card and arrow code, the generator, the manifest and the links, with six posters read from files
+alone. R1, R2 and R3 are Phase 1a, built; F1, F2 and T1 are Phase 1b.
+
+- **R1, what is compared.** The four papers, each with its title, its main and further statement counts, and its
+  start file; the three comparator configurations with their counts and the three permitted axioms; and the
+  chain of decision 4 as a figure. Records the counts by paper and by configuration, and fails unless the
+  README's tables, the three JSON files, the theorems of `Challenge/` and the propositions of `PaperDefs/` and
+  `PaperDetails/` give the same 132, 190 and 63, name for name.
+- **R2, the tree.** The 12 libraries of `lakefile.toml` with what its comments call trusted and untrusted, the
+  files and lines of each, and a table of the `import` lines between them; below it the 36 folders of
+  `proof/QL/` with files and lines. Fails unless each library imports only what its README says it imports
+  (`CryptoDefs` Mathlib and Batteries alone, `PaperDefs` Mathlib and `CryptoDefs`, `Solution` the proofs and
+  nothing of its own).
+- **R3, paper 4 statement by statement.** Its 8 main statements as full cards: printed number, the doc comment,
+  the signature, the chain. The smallest paper, so the card is settled here. Arrows where one statement's text
+  names another proposition or a notion defined in the same file; `EXPECTED` records them.
+- **F1, where the Lean statements differ from the papers.** `docs/departures.md` bullet by bullet, 20 in 5
+  sections, each with the statements and files its code runs name, found in the source; the two items it says
+  are not formalized. Fails on a code run that names nothing.
+- **F2, the index by printed number.** The 744 items of `docs/INDEX.md` by paper and kind, and for each where it
+  is stated: `PaperDefs/`, `PaperDetails/`, `proof/QLStatement/`, or `proof/QL/` alone. Fails unless every file
+  the index names exists and every declaration it names is declared in that file. This is the largest check of
+  the first phase, and the reader's hardest test: the index abbreviates names (`QL.` and `P0n.` left out).
+- **T1, the longest chain of imports** up to `Solution`.
+
+**Done when** all six build clean at the pin, their recorded expectations are what the files give, the output is
+byte-identical over two runs with different hash seeds, every link lands, and each was looked at in both themes.
+
+**Phase 1a, done 2026.12.06.** R1, R2 and R3 at `LATTICES_COMMIT` = `6bb031d7ec`, 3400 pixels wide: 57 cards
+and 57 arrows in all (12 and 5, 12 and 0, 33 and 52). The generator exits 0 with no WARNING, ERROR or NOTE. The
+plugin's scripts, run by hand at plugin version 0.5.0: `check-expectations.py`, 24 expectations under 22 of 22
+names, all literals; `determinism.py`, 4 files byte-identical over 2 rounds (`PYTHONHASHSEED` 0 and 1);
+`check-links.py`, 287 links, 214 to the source at the pin, 66 within a poster, 7 to another poster. Each poster
+was rendered with Chromium and looked at in the light and the dark theme.
+
+How the three differ from their entries above:
+
+- **R1** follows one statement, `QL.P04.theorem_1_2`, through the chain as a figure of five cards, and counts
+  the chain for all 385 in two tables. The reader raises on a missing or doubled link, so the poster's records
+  are counts (`COUNTS`, `CONFIGS`, `WHERE`, `AXIOMS`, `N_SORRY`, `N_AXIOM`) and the example's five arrows.
+- **R2** does not fail on a library that imports more than its comment says: it records the difference,
+  `BEYOND`. `PaperDefs` and `PaperDetails` import modules of Batteries, which their comments do not name
+  (`FINDINGS.md`, 4). The plan's "what its README says it imports" was wrong on the source: the sentences are
+  comments of `lakefile.toml`.
+- **R3** draws all 30 declarations of `PaperDefs/P04.lean`, not the 8 statements alone: 22 notions and the 8
+  propositions, with 52 arrows, 29 between notions and 23 into statements. A statement card has the text and
+  the docstring whole; the printed number is in the docstring and in the footer's "Index", from
+  `docs/INDEX.md`. The full graph proved readable at this size, so the fallback of a table of notions was not
+  needed. Each of the 52 arrows was read against the file by eye. The statements are placed by the notions
+  they name, not in the file's order.
+
+Not done in Phase 1a, and not checked: F1, F2 and T1; any CI; the reader on papers 1 to 3 beyond the counts and
+chains of R1; `tools/measure-page.py`, which needs `rsvg-convert` (the page was measured with Chromium,
+`diagrams/PAGE.md`); the repository on GitHub, which did not exist when this was written.
+
+### Phase 2: the build in CI
+
+`posters.yml` checks out anthropics/formal-math at the pin, sparse (`lattices/` without `papers/`, and
+`.github/pins/lattices.env`), regenerates with Python 3.12 and fails on a WARNING, an ERROR or a byte that
+differs. `sources.yml` runs `tools/check-pin.py` daily (decision 1). The folder is 65 MB on disk, 59 MB without `papers/`.
+
+**Done when** a pull request with a stale poster and one with a failing expectation have each been seen to fail
+on a throwaway branch, and the pin check has run once by hand.
+
+### Phase 3: releases and a site
+
+As grh-lean-diagrams' Phase 3: signed annotated `vMAJOR.MINOR.PATCH` tags on `main` pushed by the custodian,
+`release.yml`, `pins.json`, `SHA256SUMS`, `pages.yml`, `github-settings`. The first release is `v0.1.0`. A Pages
+site is public even while the repository is private; both steps are the custodian's.
+
+### Phase 4: the other papers, and the proof from the inside
+
+- **R4 to R6**, papers 3, 2 and 1 statement by statement: 19, 24 and 81 main statements. Paper 1 is one card
+  for each of its five parts and for `Cases`, with the statements listed inside, unless 81 full cards prove
+  readable. R3 is 3400 × 5500 pixels for 30 declarations; 81 statements with their notions would be several
+  times that, so paper 1 is drawn by part.
+- **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
+  `…_detailed` forms are to be read beside the statements they detail.
+- **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
+  `Challenge/Machine.lean` that tie it to Turing machines and circuits.
+- **The folders of `proof/QL/`**, as grh-lean-diagrams' R8 to R11 draw sections: one poster with 36 cards and a
+  table of imports first; a folder from the inside where one turns out to matter. `P01` has 590 files.
+- **The cited works.** The 20 folders of `proof/QL/Cited/`, the keys and their differences listed in
+  `proof/QLStatement/README.md`, and which papers' statements import each. Then links to the works with
+  `proof-posters:linking-papers` and `diagrams/src/papers.toml`. The bibliographies are in the PDFs, so the
+  list of works is typed from them once and said to be.
+- **The statements on explicit programs.** `proof/QLStatement/README.md` has a table of lines by tier and
+  folder (22,322, 15,148 and 25,389 in all) and a list of the files of the main theorems; a poster draws it and
+  fails unless the counts are the reader's.
+
+### Phase 5: how the proof is written
+
+`tools/tactics.py` and `diagrams/src/lean-tactics.json`, with the plugin's `reading-tactics`, as
+grh-lean-diagrams' F5 and F6. No build. grh-lean's 805 files took 5 seconds to count; these are 4,328.
+
+### Phase 6: what Lean records, and Comparator
+
+A build of `lattices/` at the pin, made by hand: by the folder's README a little over an hour on 12 cores, with
+12 GB of memory and 21 GB of disk. From it `tools/lean-refs.py` writes `diagrams/src/lean-refs.json`: the axioms
+each of the 385 theorems reaches, the declarations they use and do not, the references between declarations to
+check R3 to R6's arrows against, and a longest chain of declarations (T2). Then Comparator, which the README
+calls the fuller check: three configurations of about 60, 40 and 5 minutes and up to 14 GB, on Linux. Its
+verdict would be recorded as grh-lean-diagrams records nanoda's. To find out first: whether the custodian's
+machine can run it, since grh-lean-diagrams' plan says that machine could not give Comparator its sandbox.
+
+## Risks
+
+- **The reading of names is not Lean's**, and these files hide Mathlib's names inside their own namespaces (the
+  READMEs list which). Until Phase 6 no arrow read from text is checked against a build.
+- **A statement card says little.** A proposition here can run to dozens of lines of quantifiers. A card shows
+  the doc comment and the head of the signature, and links to the file.
+- **Size.** 744 index rows, 81 statements of paper 1, 36 folders of 3,187 files. grh-lean-diagrams' largest
+  table has 803 rows.
+- **The upstream is not maintained**, by its README, and is shared: `main` moves for other projects. The pin
+  check must not cry at those.
+- **The posters check the folder against itself.** A statement that departs from its paper in a way
+  `docs/departures.md` does not list is invisible to every check here.
+- **The build cannot be repeated in CI**: Phase 6's file is read and checked against the source, as
+  grh-lean-diagrams does.
+
+## Open
+
+1. **The repository.** Name `lattices-diagrams`, the custodian's account, private until the custodian says
+   otherwise. On 2026.12.06 the session that built Phase 1a could not create it (GitHub answered 403 to the
+   call), so the work was committed locally on `main`, to be pushed once the custodian has made the empty
+   private repository.
+2. **The first set.** Settled: R1, R2 and R3 first, as Phase 1a.
+3. **The order of the paper posters.** R3 is paper 4 above because it is the smallest; ids in the papers' order
+   (R3 paper 1 … R6 paper 4) would read better and build the hardest first.
+4. **Whether upstream hears of what the posters find.** The folder's README says it accepts no contributions.
+   grh-lean-diagrams decided to send nothing and keep `FINDINGS.md`.
+5. **Where Phase 6 is built**, and whether Comparator can be run there.

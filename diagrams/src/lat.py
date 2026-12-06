@@ -1,0 +1,828 @@
+"""Reading the formalization at its pinned commit: the Lean files of the folder `lattices/` of
+anthropics/formal-math and the documents beside them.
+
+Everything a diagram says about the formalization is derived here from the files, strictly: a checkout at another
+commit than the one the diagrams were written against, a table of the README whose header changed, a Challenge
+file whose theorems are not the ones its comparator configuration names, or a compared theorem with no proof or
+two raises, so the generator prints ERROR instead of drawing something stale.
+
+No Lean is built. A declaration is found by its keyword at the start of a line, its full name by the `namespace`
+lines around it, its signature by the text up to the first `:=` outside brackets. That is a reading of the source
+text: it does not elaborate anything, and what it makes of `open`, `variable` or a notation is a guess that the
+posters mark as one. The imports are exact, because `import` lines are.
+
+The declaration reader, the Markdown helpers and the checks of a checkout are taken from grh-lean-diagrams'
+grh.py (Apache-2.0, same author); what is read with them is this repository's own.
+
+  load()                 the formalization (Proof), after the commit check; read once per run
+  Proof.libs             lakefile.toml: the Lean libraries, each with the comment above it
+  Proof.files            every Lean file: library, module, title, head, imports, declarations, lines
+  Proof.papers           README.md: the table of the four papers
+  Proof.formalized       README.md: the table "What is formalized"
+  Proof.configs          the comparator configurations, each with its Challenge and Solution file
+  Proof.statements       every theorem Comparator compares: its proposition, its place in a Challenge file, the
+                         configuration that names it, and the declaration of the same name that proves it
+  Proof.index(paper)     docs/INDEX.md: the items of one paper, each with the files and names it lists
+  Proof.visible(path)    the files a file imports, directly or through others
+  Proof.names(a, b)      whether the source text of declaration b names declaration a, as read here
+  rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
+"""
+import collections
+import functools
+import json
+import os
+import pathlib
+import re
+import subprocess
+import tomllib
+
+import lib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]          # lattices-diagrams
+CHECKOUT = pathlib.Path(os.environ.get("FORMAL_MATH") or ROOT.parent / "formal-math")
+
+# The state the diagrams were written against: the commit of anthropics/formal-math every file is read from. The
+# build fails if the checkout is at another commit; bump it after reading what changed. CI checks the repository
+# out at exactly this (.github/workflows/posters.yml). The repository holds other projects; the posters read the
+# folder FOLDER alone.
+LATTICES_COMMIT = "6bb031d7ec"
+REPO = "anthropics/formal-math"
+REPO_URL = "https://github.com/" + REPO
+FOLDER = "lattices"
+
+KINDS = ("theorem", "lemma", "def", "abbrev", "structure", "class", "instance", "inductive")
+# One colour for each paper, the same on every poster, and one for each library where libraries are drawn. The
+# hues carry no meaning beyond telling them apart.
+PAPER_ACCENT = {1: "blue", 2: "teal", 3: "violet", 4: "brown"}
+LIB_ACCENT = {"CryptoDefs": "teal", "ConsistencyDefs": "green", "PaperDefs": "blue", "PaperDetails": "violet",
+              "Challenge": "amber", "Solution": "brown", "CryptoMeta": "grey", "Crypto": "grey",
+              "CryptoConsistency": "grey", "QLStatement": "pink", "QLMeta": "grey", "QL": "red"}
+
+
+# ------------------------------------------------------------------------------------------------ git
+def git_rev(path, pin, what):
+    """The full commit of a checkout, checked against `pin`."""
+    out = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True)
+    if out.returncode:
+        raise ValueError(f"{path}: not a git checkout; set FORMAL_MATH to a checkout of {REPO}")
+    full = out.stdout.strip()
+    if not full.startswith(pin):
+        raise ValueError(f"{what} is at {full[:10]}, the diagrams were written against {pin}")
+    return full
+
+
+def git_at(path, pin, what):
+    """The commit of a checkout, ten characters, checked against `pin`; a dirty tree under FOLDER gets a trailing
+    +. A fixed length, not git's --short, so that two checkouts with different object counts print the same."""
+    full = git_rev(path, pin, what)
+    dirty = subprocess.run(["git", "-C", str(path), "status", "--porcelain", "--", FOLDER],
+                           capture_output=True, text=True).stdout
+    return full[:10] + ("+" if dirty.strip() else "")
+
+
+def linked(url, text):
+    """A link run, or the text alone when there is no target."""
+    return f"[[@{url}|{text}]]" if url else text
+
+
+# ------------------------------------------------------------------------------------------------ Lean, as text
+_T0 = re.compile(r"/-|--")
+_TN = re.compile(r"/-|-/")
+_MODS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial)\s+)*"
+_DECL = re.compile(r"^(?:@\[[^\]\n]*\]\s*)*" + _MODS + r"(theorem|lemma|def|abbrev|structure|class|instance|inductive)\b"
+                   r"[ \t]*(?:\([^)\n]*\)[ \t]*)?([^\s({\[:⦃]*)")
+_SCOPE = re.compile(r"^(?:noncomputable\s+|public\s+|private\s+|meta\s+|@\[expose\]\s+)*(namespace|section|mutual)\b"
+                    r"[ \t]*(\S*)")
+_END = re.compile(r"^end\b[ \t]*(\S*)")
+_OPEN = re.compile(r"^open\s+(?!scoped\b)(.*?)\s*(?:\bin\b.*)?$")
+_IMPORT = re.compile(r"^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)")
+_IDENT = re.compile(r"[^\W\d][\w.'!?₀-₉]*")
+
+
+def strip_comments(text):
+    """-> (code, blocks). code: the text with every comment replaced by spaces, line breaks kept, so that a
+    position in it is a position in the file. blocks: the (start, end) of every block comment, docstrings and
+    module docs among them. A `--` or `/-` inside a string literal is read as a comment."""
+    out, blocks, pos, n = [], [], 0, len(text)
+    while True:
+        m = _T0.search(text, pos)
+        if not m:
+            out.append(text[pos:])
+            break
+        out.append(text[pos:m.start()])
+        if m.group() == "--":
+            e = text.find("\n", m.start())
+            e = n if e < 0 else e
+            out.append(" " * (e - m.start()))
+            pos = e
+            continue
+        depth, p = 1, m.end()
+        while depth:
+            k = _TN.search(text, p)
+            if not k:
+                raise ValueError("a block comment is not closed")
+            depth += 1 if k.group() == "/-" else -1
+            p = k.end()
+        blocks.append((m.start(), p))
+        out.append(re.sub(r"[^\n]", " ", text[m.start():p]))
+        pos = p
+    return "".join(out), blocks
+
+
+def _signature(lines, i):
+    """The lines of the declaration that starts at code line i, up to the first `:=`, `where` or `|` outside
+    brackets: what it states, without its proof or body. -> (lines, the index of the line it ends on)."""
+    depth, out = 0, []
+    for j in range(i, min(i + 60, len(lines))):
+        ln = lines[j]
+        if j > i and (not ln.strip() or not ln.startswith((" ", "\t"))):
+            return out, j - 1
+        k, cut = 0, None
+        while k < len(ln):
+            ch = ln[k]
+            if ch in "([{⟨⦃":
+                depth += 1
+            elif ch in ")]}⟩⦄":
+                depth -= 1
+            elif depth <= 0:
+                if ln.startswith(":=", k) or (ch == "|" and not ln[:k].strip()):
+                    cut = k
+                    break
+                if ln.startswith("where", k) and (k == 0 or ln[k - 1] in " \t") and not ln[k + 5:].strip():
+                    cut = k
+                    break
+            k += 1
+        if cut is not None:
+            if ln[:cut].strip():
+                out.append(ln[:cut].rstrip())
+            return out, j
+        out.append(ln.rstrip())
+    return out, min(i + 59, len(lines) - 1)
+
+
+class Decl:
+    """One declaration, as the text gives it."""
+
+    def __init__(self, name, kind, file, line, written):
+        self.name, self.kind, self.file, self.line, self.written = name, kind, file, line, written
+        self.doc = None          # its docstring, Markdown
+        self.sig = []            # the lines of its signature
+        self.end = line          # the last line of its text: the last indented line after its first
+        self.scope = ()          # the namespaces around it, outermost first
+        self.opens = ()          # the namespaces opened where it stands, as written
+        self.opened = ()         # (namespace, name) for each `open N (name …)` where it stands
+        self.variables = ""      # the `variable` lines in force where it stands
+        self.last = name.rsplit(".", 1)[-1]
+
+    def __repr__(self):
+        return f"<{self.kind} {self.name} {self.file}:{self.line}>"
+
+
+class File:
+    """One Lean file of the folder. path: `proof/QL/Papers/P04`, relative to the folder and without `.lean`;
+    module: `QL.Papers.P04`, as an `import` line names it, or None for a file no library holds."""
+
+    def __init__(self, path, module, library, text):
+        self.path, self.module, self.library = path, module, library
+        self.text = text
+        self.n_lines = text.count("\n") + (0 if text.endswith("\n") or not text else 1)
+        code, blocks = strip_comments(text)
+        self.code = code.split("\n")
+        self.code_lines = sum(1 for ln in self.code if ln.strip())
+        self.raw = text.split("\n")
+        self.is_module = any(ln.strip() == "module" for ln in self.code[:12])
+        self.import_lines = [m.group(1) for ln in self.code for m in [_IMPORT.match(ln)] if m]
+        self.imports, self.outside = [], []          # filled by Proof, which knows the modules
+        # the module doc at the head of the file: its title, its text
+        self.title, self.head = None, ""
+        offs, pos = [], 0
+        for ln in self.raw:
+            offs.append(pos)
+            pos += len(ln) + 1
+        docs = {}                # the line a docstring ends on -> its text
+        first = True
+        for a, b in blocks:
+            blk = text[a:b]
+            if blk.startswith("/-!"):
+                if first:
+                    first = False
+                    body = blk[3:-2].strip("\n")
+                    m = re.match(r"\s*# (.+?)(?:\n\s*\n|\Z)", body, re.S)
+                    if m:
+                        self.title = " ".join(m.group(1).split())
+                        self.head = body[m.end():].strip("\n")
+                    else:
+                        self.head = body.strip()
+            elif blk.startswith("/--"):
+                docs[_bisect(offs, b - 1)] = blk[3:-2].strip()
+        # the declarations, with the namespaces around them and what is opened there
+        self.decls = []
+        stack = [("file", None, [], [], [])]         # (kind, namespace, opens, opened names, variable lines)
+        pending = None           # the docstring waiting for its declaration
+        for i, ln in enumerate(self.code):
+            if i in docs:
+                pending = docs[i]
+            if not ln or ln[0] in " \t":
+                continue
+            m = _SCOPE.match(ln)
+            if m:
+                stack.append((m.group(1), m.group(2) if m.group(1) == "namespace" else None, [], [], []))
+                continue
+            m = _END.match(ln)
+            if m:
+                if len(stack) > 1:
+                    stack.pop()
+                continue
+            m = _OPEN.match(ln)
+            if m and not ln.rstrip().endswith(" in"):
+                rest = m.group(1)
+                for ns, only in re.findall(r"([^\s()]+)\s*(?:\(([^)]*)\))?", rest):
+                    if ns in ("hiding", "renaming"):
+                        break
+                    if only:
+                        stack[-1][3].extend((ns, x) for x in only.split())
+                    else:
+                        stack[-1][2].append(ns)
+                continue
+            if ln.startswith("variable "):
+                j = i + 1
+                while j < len(self.code) and self.code[j][:1] in (" ", "\t") and self.code[j].strip():
+                    j += 1
+                stack[-1][4].append(" ".join(self.code[i:j]))
+            m = _DECL.match(ln)
+            if not m:
+                if not ln.startswith(("@[", "set_option ", "variable ", "include ", "omit ", "attribute ",
+                                      "seal ", "unseal ", "universe ", "local ", "scoped ")):
+                    pending = None
+                continue
+            kind, written = m.group(1), m.group(2)
+            written = re.sub(r"\.\{[^}]*\}$", "", written)
+            if not written:
+                pending = None
+                continue             # an instance without a name
+            scope = tuple(n for k, n, _, _, _ in stack if k == "namespace" and n)
+            if written.startswith("_root_."):
+                name = written[7:]
+            else:
+                name = ".".join(list(scope) + [written])
+            d = Decl(name, kind, path, i + 1, written)
+            d.doc, pending = pending, None
+            d.sig, _ = _signature(self.code, i)
+            d.scope = scope
+            d.opens = tuple(o for _, _, os_, _, _ in stack for o in os_)
+            d.opened = tuple(o for _, _, _, od, _ in stack for o in od)
+            d.variables = " ".join(v for _, _, _, _, vs in stack for v in vs)
+            j = i + 1                # its text runs while the lines are indented or blank
+            while j < len(self.code) and (not self.code[j].strip() or self.code[j][0] in " \t"):
+                j += 1
+            while j > i + 1 and not self.code[j - 1].strip():
+                j -= 1
+            d.end = j
+            self.decls.append(d)
+
+    def body(self, d):
+        """The lines of a declaration, comments and blank lines left out."""
+        return [ln.rstrip() for ln in self.code[d.line - 1:d.end] if ln.strip()]
+
+    def headings(self):
+        """(line, level, title) of every heading that opens a module comment, `/-! ## … -/`, the line counted
+        from 1 and the level the number of `#`. The title is the rest of that line."""
+        return [(i + 1, len(m.group(1)), " ".join(m.group(2).split())) for i, ln in enumerate(self.raw)
+                for m in [re.match(r"/-! (#+) (.*?)(?: -/)?$", ln)] if m]
+
+    def under(self, d):
+        """The headings a declaration stands under, outermost first: for each level, the last heading above it
+        that no heading of a lower level follows."""
+        out = {}
+        for line, level, title in self.headings():
+            if line > d.line:
+                break
+            out = {k: v for k, v in out.items() if k < level}
+            out[level] = title
+        return [out[k] for k in sorted(out)]
+
+    def paragraphs(self):
+        """The paragraphs of the head before its first section (`## …`)."""
+        return paragraphs(re.split(r"^## ", self.head, flags=re.M)[0])
+
+    def said(self, label):
+        """The text of the head from `**label.**` to the next paragraph that opens with a label in bold, without
+        the label; or None."""
+        m = re.search(r"^\*\*" + re.escape(label) + r"\.\*\*\s*(.*?)(?=^\*\*[^*\n]+\.\*\*|\Z)", self.head,
+                      re.M | re.S)
+        return m.group(1).strip() if m else None
+
+
+def _bisect(offs, p):
+    lo, hi = 0, len(offs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if offs[mid] <= p:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+# ------------------------------------------------------------------------------------------------ Markdown
+def split_row(line):
+    """The cells of a Markdown table row; a `|` inside a code span does not end a cell, nor does an escaped one
+    (`\\|`), which is read as `|`."""
+    cells, cur, code_ = [], [], False
+    for ch in line.strip().replace("\\|", "\x00"):
+        if ch == "`":
+            code_ = not code_
+        if ch == "\x00":
+            cur.append("|")
+        elif ch == "|" and not code_:
+            cells.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    cells.append("".join(cur).strip())
+    if cells[0] or cells[-1]:
+        raise ValueError(f"not a table row: {line[:80]!r}")
+    return cells[1:-1]
+
+
+def table_after(text, heading, cols, what):
+    """The rows of the first table after `heading` in `text`, each a list of `cols` cells, the header checked."""
+    at = text.find(heading)
+    if at < 0:
+        raise ValueError(f"{what}: no {heading!r}")
+    lines = text[at:].split("\n")
+    i = next((j for j, ln in enumerate(lines) if ln.startswith("|")), None)
+    if i is None:
+        raise ValueError(f"{what}: no table after {heading!r}")
+    head = split_row(lines[i])
+    if head != list(cols):
+        raise ValueError(f"{what}: the table after {heading!r} has the columns {head}, the diagrams expect {list(cols)}")
+    rows = []
+    for ln in lines[i + 2:]:
+        if not ln.startswith("|"):
+            break
+        r = split_row(ln)
+        if len(r) != len(cols):
+            raise ValueError(f"{what}: a row of {len(r)} cells in a table of {len(cols)}: {ln[:80]!r}")
+        rows.append(r)
+    return rows
+
+
+def section(md, title, what):
+    """The text of a Markdown document's section `## title`, without its heading."""
+    m = re.search(r"^## " + re.escape(title) + r"\s*\n(.*?)(?=^## |\Z)", md, re.M | re.S)
+    if not m:
+        raise ValueError(f"{what} has no section {title!r}")
+    return m.group(1).strip()
+
+
+def codes(cell):
+    """The code spans of a Markdown cell, in order."""
+    return re.findall(r"`([^`]+)`", cell)
+
+
+def md_link(cell):
+    """-> (text, target) of a cell that is one Markdown link."""
+    m = re.fullmatch(r"\[(.+)\]\(([^)]+)\)", cell.strip())
+    if not m:
+        raise ValueError(f"not a link: {cell[:80]!r}")
+    return m.group(1), m.group(2)
+
+
+def rich(md):
+    """Markdown of the documents, a file's head or a docstring (one paragraph) to rich text: code and bold are
+    kept, a link keeps its text, emphasis is dropped, line breaks become spaces."""
+    s = " ".join(md.split())
+    s = re.sub(r"\[([^\]]+)\]\((?:[^)]+)\)", r"\1", s)
+    s = re.sub(r"<(https?://[^>]+)>", r"\1", s)
+    s = re.sub(r"(?<![*\w`])\*(?!\*)([^*`]+?)\*(?![*\w])", r"\1", s)
+    return s
+
+
+def plain(md):
+    """rich(md) with the marks of code and bold taken out: the words alone, to compare two documents by."""
+    return re.sub(r"[`*]", "", rich(md))
+
+
+def paragraphs(md):
+    """Paragraphs of a Markdown body; a bulleted or numbered item is a paragraph of its own, a table, a code
+    block or a displayed formula (indented four spaces) is left out."""
+    out = []
+    md = re.sub(r"^```.*?^```\s*$", "", md, flags=re.M | re.S)
+    for block in re.split(r"\n\s*\n", md.strip("\n")):
+        if block.lstrip().startswith("|") or block.startswith("    "):
+            continue
+        for item in re.split(r"\n(?=\s*(?:\d+\.|[-*])\s)", block):
+            item = re.sub(r"^\s*(?:\d+\.|[-*])\s+", "", item.strip())
+            if item:
+                out.append(item)
+    return out
+
+
+def abridge(s, limit):
+    """Cut rich text at a sentence end under `limit` characters, never inside a code run."""
+    if len(s) <= limit:
+        return s
+    cut = max(s.rfind(". ", 0, limit), s.rfind("; ", 0, limit))
+    cut = cut + 1 if cut > limit // 3 else s.rfind(" ", 0, limit)
+    head = s[:cut]
+    if head.count("`") % 2:
+        head = head[:head.rfind("`")].rstrip()
+    if head.count("**") % 2:
+        head = head[:head.rfind("**")].rstrip()
+    return head.rstrip(" ,;:") + " …"
+
+
+def code(s, limit=34):
+    """A code run that the wrapper can break: a path or dotted name longer than `limit` is split at its separators
+    into runs of about `limit` characters, so a long Lean name or file path folds instead of overflowing its card."""
+    if len(s) <= limit:
+        return f"`{s}`"
+    parts = re.split(r"(?<=[/._])", s)
+    runs, cur = [], ""
+    for p in parts:
+        if cur and len(cur) + len(p) > limit:
+            runs.append(cur)
+            cur = p
+        else:
+            cur += p
+    if cur:
+        runs.append(cur)
+    return " ".join(f"`{r}`" for r in runs)
+
+
+def names(xs, limit=10):
+    """Names as code runs, each whole so that it can be a link, the first `limit` of them; the rest become a
+    count."""
+    xs = list(xs)
+    head = ", ".join(f"`{x}`" for x in xs[:limit])
+    return head + (f" … and {len(xs) - limit} more" if len(xs) > limit else "")
+
+
+def number(cell, what):
+    """A count as a document writes it (`1,000`, `132 statements`): its first number."""
+    m = re.search(r"\d[\d,]*", cell)
+    if not m:
+        raise ValueError(f"{what}: no number in {cell!r}")
+    return int(m.group().replace(",", ""))
+
+
+# ------------------------------------------------------------------------------------------------ the folder
+class Proof:
+    def __init__(self):
+        if not (CHECKOUT / FOLDER / "lakefile.toml").is_file():
+            raise ValueError(f"no {FOLDER}/ at {CHECKOUT}; set FORMAL_MATH to a checkout of {REPO}")
+        self.commit = git_at(CHECKOUT, LATTICES_COMMIT, "the formalization")
+        self.full = git_rev(CHECKOUT, LATTICES_COMMIT, "the formalization")
+        self.dir = CHECKOUT / FOLDER
+        self.blob = f"{REPO_URL}/blob/{self.full}/{FOLDER}"
+        self.tree = f"{REPO_URL}/tree/{self.full}/{FOLDER}"
+        self._depth, self._visible = {}, {}
+        self._read_lakefile()
+        self._read_files()
+        self._read_readme()
+        self._read_compared()
+        lib.PINNED[:] = [f"{REPO_URL}/blob/{self.full}/", f"{REPO_URL}/tree/{self.full}/"]
+        lib.EXTERNAL.clear()
+        lib.EXTERNAL.update({p.replace("/", "."): self.file_url(p) for p in self.files})
+        folders = {"/".join(q.split("/")[:n]) for q in self.files for n in range(1, q.count("/") + 1)}
+        lib.EXTERNAL.update({q.replace("/", "."): f"{self.tree}/{q}" for q in sorted(folders - set(self.files))})
+
+    # -- links out, at the pin
+    def file_url(self, path, line=None):
+        return f"{self.blob}/{path}.lean" + (f"#L{line}" if line else "")
+
+    def doc_url(self, name):
+        return f"{self.blob}/{name}"
+
+    def decl_url(self, d):
+        return self.file_url(d.file, d.line)
+
+    def doc(self, name):
+        return (self.dir / name).read_text(encoding="utf-8")
+
+    # -- lakefile.toml
+    def _read_lakefile(self):
+        """The libraries, in the file's order, each with the comment lines above its table: what the file says of
+        it. A library's files are those its globs name under its source directory."""
+        text = self.doc("lakefile.toml")
+        cfg = tomllib.loads(text)
+        said = re.findall(r"((?:^#[^\n]*\n)+)\[\[lean_lib\]\]\nname = \"(\w+)\"", text, re.M)
+        said = {name: " ".join(ln.lstrip("# ").strip() for ln in c.strip().split("\n")) for c, name in said}
+        self.libs = []
+        for t in cfg["lean_lib"]:
+            globs = t.get("globs")
+            if not globs or len(globs) != 1 or not re.fullmatch(re.escape(t["name"]) + r"\.[*+]", globs[0]):
+                raise ValueError(f"lakefile.toml: the library {t['name']} has the globs {globs}, not one `Name.*` "
+                                 "or `Name.+`")
+            if t["name"] not in said:
+                raise ValueError(f"lakefile.toml: no comment above the library {t['name']}")
+            note = said[t["name"]]
+            trust = note.split(":", 1)[0] if note.startswith(("Trusted:", "Untrusted:")) else None
+            self.libs.append({"name": t["name"], "src": t.get("srcDir", "."), "root": globs[0].endswith("*"),
+                              "said": note, "trust": trust, "precompiled": bool(t.get("precompileModules"))})
+        if cfg["defaultTargets"] != [x["name"] for x in self.libs]:
+            raise ValueError("lakefile.toml: defaultTargets is not the list of its libraries, in order")
+        req = cfg["require"]
+        if len(req) != 1 or req[0]["name"] != "mathlib" or not re.fullmatch(r"[0-9a-f]{40}", req[0]["rev"]):
+            raise ValueError("lakefile.toml: not one requirement, Mathlib at a full commit")
+        self.mathlib = req[0]["rev"]
+        m = re.fullmatch(r"leanprover/lean4:(v[\w.-]+)", self.doc("lean-toolchain").strip())
+        if not m:
+            raise ValueError("lean-toolchain: cannot parse it")
+        self.lean = m.group(1)
+
+    # -- the Lean files
+    def _read_files(self):
+        lean = sorted(f.relative_to(self.dir).with_suffix("").as_posix() for f in self.dir.rglob("*.lean")
+                      if ".lake" not in f.relative_to(self.dir).parts)
+        self.files, self.by_module = {}, {}
+        for p in lean:
+            module = library = None
+            for x in self.libs:
+                rel = p if x["src"] == "." else (p[len(x["src"]) + 1:] if p.startswith(x["src"] + "/") else None)
+                if rel is None:
+                    continue
+                if rel.startswith(x["name"] + "/") or (rel == x["name"] and x["root"]):
+                    module, library = rel.replace("/", "."), x["name"]
+            f = File(p, module, library, (self.dir / (p + ".lean")).read_text(encoding="utf-8"))
+            self.files[p] = f
+            if module:
+                if module in self.by_module:
+                    raise ValueError(f"two files are the module {module}")
+                self.by_module[module] = p
+        self.unowned = sorted(p for p, f in self.files.items() if f.library is None)
+        self.importers = collections.defaultdict(list)       # path -> the files that import it
+        for p, f in self.files.items():
+            for m in f.import_lines:
+                if m in self.by_module:
+                    f.imports.append(self.by_module[m])
+                    self.importers[self.by_module[m]].append(p)
+                else:
+                    f.outside.append(m)
+        self.by_name = collections.defaultdict(list)
+        self.by_last = collections.defaultdict(list)
+        for f in self.files.values():
+            for d in f.decls:
+                self.by_name[d.name].append(d)
+                self.by_last[d.last].append(d)
+
+    def in_lib(self, name):
+        """The files of a library, in path order."""
+        return [p for p, f in self.files.items() if f.library == name]
+
+    def code_lines(self, paths):
+        return sum(self.files[p].code_lines for p in paths)
+
+    def lines(self, paths):
+        return sum(self.files[p].n_lines for p in paths)
+
+    def count_code(self, pattern, paths=None):
+        """How many lines of code, comments left out, match `pattern` in the given files, or in all."""
+        rx = re.compile(pattern)
+        return sum(1 for p in (paths if paths is not None else self.files) for ln in self.files[p].code
+                   if rx.search(ln))
+
+    # -- README.md
+    def _read_readme(self):
+        text = self.doc("README.md")
+        self.readme = text
+        self.papers = []
+        for n, title, start, main, further in table_after(
+                text, "## The papers", ("Paper", "Title", "Start at", "Main statements", "Further statements"),
+                "README.md"):
+            t, pdf = md_link(title)
+            s, target = md_link(start)
+            path = target.removesuffix(".lean")
+            if not n.isdigit() or codes(s) != [path.rsplit("/", 1)[-1] + ".lean"] or path not in self.files:
+                raise ValueError(f"README.md: cannot read the row of paper {n}: {start!r}")
+            if not (self.dir / pdf).is_file():
+                raise ValueError(f"README.md: paper {n} is {pdf}, which the folder does not have")
+            f = self.files[path]
+            if f.title is None or plain(f.title) != f"Paper {n}: {plain(t)}":
+                raise ValueError(f"README.md titles paper {n} {t!r}, the head of {path} {f.title!r}")
+            self.papers.append({"n": int(n), "title": t, "pdf": pdf, "start": path, "main": int(main),
+                                "further": int(further)})
+        if [x["n"] for x in self.papers] != list(range(1, len(self.papers) + 1)):
+            raise ValueError("README.md: the papers are not numbered from 1")
+        self.formalized = [{"what": a, "where": b, "by": c} for a, b, c in table_after(
+            text, "## What is formalized", ("What", "Stated in", "Checked by"), "README.md")]
+        self.layout = table_after(text, "## How the files are laid out", ("Path", "What it holds"), "README.md")
+
+    def readme_section(self, title):
+        return section(self.readme, title, f"{FOLDER}/README.md")
+
+    def index(self, paper):
+        """docs/INDEX.md for one paper: a list of (item, {file: [names]}) in the document's order. An item is a
+        printed number, `Theorem 1.2`; a file is written as the document writes it, `PaperDefs/P04`, `S/…`, `Q/…`;
+        the names are those it lists for the file, without the `…` that stands for further declarations. An item
+        the document marks `not stated` has no files."""
+        out = []
+        for ln in section(self.doc("docs/INDEX.md"), f"Paper {paper}", f"{FOLDER}/docs/INDEX.md").split("\n"):
+            m = re.match(r"- \*\*(.+?)\.\*\* (.*)$", ln)
+            if not m:
+                if ln.strip():
+                    raise ValueError(f"docs/INDEX.md, Paper {paper}: a line that is no item: {ln[:80]!r}")
+                continue
+            files = {}
+            for e in m.group(2).split("; "):
+                path, _, names = e.partition(": ")
+                files[path.strip()] = [n for n in (x.strip() for x in names.split(", ")) if n and n != "…"]
+            out.append((m.group(1), {} if m.group(2).strip() == "not stated" else files))
+        return out
+
+    # -- what Comparator compares
+    def _read_compared(self):
+        """The comparator configurations, the Challenge file of each and the theorems of the same names that the
+        Solution file reaches. A configuration's names must be the theorems of its Challenge file, in order; a
+        theorem of a paper must be stated as `theorem N : _root_.P := by sorry` for a proposition P that
+        PaperDefs or PaperDetails defines as a `def … : Prop`, under a heading that says which of the two; and
+        each name must be declared exactly once outside Challenge, in a file the Solution file imports, directly
+        or through others."""
+        self.configs, self.statements = [], {}
+        for cfg_path in sorted(self.dir.glob("comparator-*.json")):
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if sorted(cfg) != ["challenge_module", "enable_nanoda", "permitted_axioms", "solution_module",
+                               "theorem_names"]:
+                raise ValueError(f"{cfg_path.name}: its keys are {sorted(cfg)}")
+            for k in ("challenge_module", "solution_module"):
+                if cfg[k] not in self.by_module:
+                    raise ValueError(f"{cfg_path.name}: no file is the module {cfg[k]}")
+            ch = self.files[self.by_module[cfg["challenge_module"]]]
+            sol = self.files[self.by_module[cfg["solution_module"]]]
+            if ch.library != "Challenge" or sol.library != "Solution" or \
+                    ch.path.split("/")[-1] != sol.path.split("/")[-1]:
+                raise ValueError(f"{cfg_path.name}: its modules are not a file of Challenge and the file of the "
+                                 "same name of Solution")
+            theorems = [d for d in ch.decls if d.kind == "theorem"]
+            if [d.name for d in theorems] != cfg["theorem_names"] or len(theorems) != len(ch.decls):
+                raise ValueError(f"{cfg_path.name} does not name the theorems of {ch.path}.lean, in its order, or "
+                                 "the file declares something that is not a theorem")
+            if sol.decls:
+                raise ValueError(f"{sol.path}.lean declares {sol.decls[:3]}; it should only import")
+            reach = self.visible(sol.path)
+            headings = self._headings(ch)
+            entry = {"file": cfg_path.name, "challenge": ch.path, "solution": sol.path,
+                     "axioms": cfg["permitted_axioms"], "nanoda": cfg["enable_nanoda"], "names": [],
+                     "solution_imports": list(sol.imports)}
+            for d in theorems:
+                body = " ".join(" ".join(ch.body(d)).split())
+                if not body.endswith(":= by sorry"):
+                    raise ValueError(f"{ch.path}.lean:{d.line}: {d.name} does not end with `:= by sorry`")
+                heading = max((h for h in headings if h[0] < d.line), default=(0, None))[1]
+                st = {"name": d.name, "challenge": d, "config": cfg_path.name, "heading": heading,
+                      "paper": None, "tier": "machine", "prop": None}
+                m = re.fullmatch(r"theorem (\S+) : _root_\.(\S+) := by sorry", body)
+                hm = re.fullmatch(r"Paper (\d), the (theorems|details) \(`(PaperDefs|PaperDetails)/`\)", heading or "")
+                if hm:
+                    if not m or m.group(1) != d.name:
+                        raise ValueError(f"{ch.path}.lean:{d.line}: {d.name} is not stated as "
+                                         "`theorem N : _root_.P := by sorry`")
+                    props = [x for x in self.by_name.get(m.group(2), []) if x.kind == "def"
+                             and self.files[x.file].library in ("PaperDefs", "PaperDetails")]
+                    if len(props) != 1:
+                        raise ValueError(f"{d.name} is stated as {m.group(2)}, which PaperDefs and PaperDetails "
+                                         f"define {len(props)} times")
+                    pd = props[0]
+                    if not re.fullmatch(r".*: Prop", " ".join(" ".join(pd.sig).split())):
+                        raise ValueError(f"{pd.file}.lean:{pd.line}: {pd.name} is not a `def … : Prop`")
+                    if self.files[pd.file].library != hm.group(3):
+                        raise ValueError(f"{ch.path}.lean puts {d.name} under “{heading}”, and {pd.name} is "
+                                         f"defined in {pd.file}.lean")
+                    st.update(paper=int(hm.group(1)), tier="main" if hm.group(3) == "PaperDefs" else "further",
+                              prop=pd)
+                elif m or (heading or "").startswith("Paper "):
+                    raise ValueError(f"{ch.path}.lean:{d.line}: {d.name} stands under the heading {heading!r}")
+                proofs = [x for x in self.by_name.get(d.name, []) if self.files[x.file].library != "Challenge"]
+                if len(proofs) != 1 or proofs[0].kind != "theorem":
+                    raise ValueError(f"{d.name}: {len(proofs)} declarations of that name outside Challenge, not "
+                                     f"one theorem: {proofs[:3]}")
+                st["proof"] = proofs[0]
+                if proofs[0].file not in reach:
+                    raise ValueError(f"{d.name} is proved in {proofs[0].file}.lean, which {sol.path}.lean does "
+                                     "not import, directly or through other files")
+                st["direct"] = proofs[0].file in sol.imports
+                if d.name in self.statements:
+                    raise ValueError(f"{d.name} is named by two comparator configurations")
+                self.statements[d.name] = st
+                entry["names"].append(d.name)
+            self.configs.append(entry)
+
+    @staticmethod
+    def _headings(f):
+        """(line, text) of every `/-! ## … -/` heading of a file, the line counted from 1."""
+        return [(i + 1, " ".join(m.group(1).split())) for i, ln in enumerate(f.raw)
+                for m in [re.match(r"/-! ##+ (.*?)(?: -/)?$", ln)] if m]
+
+    def compared(self, paper=None, tier=None):
+        """The compared statements of a paper and a tier (`main`, `further`, `machine`), in the Challenge files'
+        order."""
+        return [s for s in self.statements.values()
+                if (paper is None or s["paper"] == paper) and (tier is None or s["tier"] == tier)]
+
+    # -- names
+    def text_of(self, d):
+        """The source of a declaration, comments left out."""
+        return "\n".join(self.files[d.file].code[d.line - 1:d.end])
+
+    def resolve(self, written, b, field=True):
+        """The declarations an identifier in the text of declaration b may mean, among those b's file can see
+        (its own and the files it imports, directly or through others). As Lean looks a name up, in outline:
+        under each namespace around b, innermost first, and under b's own name; then under each namespace opened
+        where b stands, and by the names an `open N (name)` lists. A name written `v.f` that is none of these,
+        with `v` in lower case, is taken for field notation: where the text of b, or a `variable` line in force,
+        binds `v : T`, it is `T.f`, if that is declared; where it binds no `v`, it is `f` in the one namespace,
+        among those visible, that ends in a capitalised component and declares it. A reading of the text, not
+        Lean's resolution: it does not know a local variable from a declaration of the same name, nor the type
+        of a `v` bound without one."""
+        seen = self.visible(b.file) | {b.file}
+        w = written.rstrip(".")
+        prefixes = []
+        for start in (b.name.rsplit(".", 1)[0] if "." in b.name else "", ".".join(b.scope)):
+            parts = start.split(".") if start else []
+            for n in range(len(parts), -1, -1):
+                pre = ".".join(parts[:n])
+                if pre not in prefixes:
+                    prefixes.append(pre)
+
+        def found(full):
+            return [d for d in self.by_name.get(full, []) if d.file in seen]
+
+        for pre in prefixes:
+            ds = found(f"{pre}.{w}" if pre else w)
+            if ds:
+                return ds
+        out = []
+        for o in b.opens:
+            for pre in prefixes:
+                out += found(f"{pre}.{o}.{w}" if pre else f"{o}.{w}")
+        for ns, name in b.opened:
+            if w == name or w.startswith(name + "."):
+                for pre in prefixes:
+                    out += found(f"{pre}.{ns}.{w}" if pre else f"{ns}.{w}")
+        if out:
+            return list({id(d): d for d in out}.values())
+        parts = w.split(".")
+        if field and len(parts) == 2 and parts[0][:1].islower():
+            bound = re.findall(r"(?<![\w.'])" + re.escape(parts[0]) + r"(?:\s+[^\W\d][\w'₀-₉]*)*\s*:\s*([^\W\d][\w.']*)",
+                               b.variables + " " + self.text_of(b))
+            if bound:
+                out = []
+                for t in bound:
+                    for td in self.resolve(t, b, field=False):
+                        out += found(f"{td.name}.{parts[1]}")
+                return list({id(d): d for d in out}.values())
+            ds = [d for d in self.by_last.get(parts[1], []) if d.file in seen and "." in d.name
+                  and d.name.split(".")[-2][:1].isupper()]
+            if len({d.name for d in ds}) == 1:
+                return ds
+        return []
+
+    def named_in(self, b):
+        """The names of the declarations the text of b names after its own name, as resolve() reads them."""
+        text = self.text_of(b)
+        text = text[text.find(b.written) + len(b.written):]
+        out = set()
+        for m in _IDENT.finditer(text):
+            for d in self.resolve(m.group(), b):
+                if d is not b:
+                    out.add(d.name)
+        return out
+
+    def names(self, a, b):
+        """Whether the source text of declaration b names declaration a, as resolve() reads it."""
+        return a is not b and a.name in self.named_in(b)
+
+    # -- the import graph
+    def visible(self, path):
+        """The files a file imports, directly or through others."""
+        if path not in self._visible:
+            seen, todo = set(), list(self.files[path].imports)
+            while todo:
+                q = todo.pop()
+                if q not in seen:
+                    seen.add(q)
+                    todo.extend(self.files[q].imports)
+            self._visible[path] = frozenset(seen)
+        return self._visible[path]
+
+    def depth(self, path):
+        """The length of the longest chain of imports from a file down to one that imports no file of the folder."""
+        todo = [path]
+        while todo:
+            p = todo[-1]
+            if p in self._depth:
+                todo.pop()
+                continue
+            wait = [q for q in self.files[p].imports if q not in self._depth]
+            if wait:
+                todo.extend(wait)
+            else:
+                self._depth[p] = 1 + max((self._depth[q] for q in self.files[p].imports), default=-1)
+                todo.pop()
+        return self._depth[path]
+
+
+@functools.lru_cache(maxsize=None)
+def load():
+    return Proof()
