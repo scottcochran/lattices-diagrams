@@ -193,11 +193,9 @@ def build():
 
     # ---------------------------------------------------------------------------------- the index
     indexed = collections.defaultdict(list)
-    for item, files in p.index(PAPER):
-        for n in files.get(FILE, []):
-            if n not in decls:
-                raise ValueError(f"R3: docs/INDEX.md lists {n} under {item} for {FILE}, which does not declare it")
-            indexed[n].append(item)
+    for e in p.index(PAPER):                 # the reader raises on a name the file does not declare
+        for n in e["files"].get(FILE, []):
+            indexed[e["found"][(FILE, n)][0].name[len(NS):]].append(e["item"])
     if dict(sorted(indexed.items())) != INDEXED:
         raise ValueError(f"R3: docs/INDEX.md lists the declarations of {FILE} as {dict(sorted(indexed.items()))}; "
                          f"the diagram says {INDEXED}")

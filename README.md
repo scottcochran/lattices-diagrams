@@ -2,8 +2,10 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-three generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, and
-what one of the papers states, proposition by proposition. More are planned ([PLAN.md](PLAN.md)).
+six generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+one of the papers states, proposition by proposition, the folder's own list of where its statements differ from
+the papers, its index of the papers' 744 numbered items, and the longest chain of imports. More are planned
+([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
 not run. The posters are read from the folder at one pinned commit, `LATTICES_COMMIT` = `6bb031d7ec`: its Lean
@@ -37,6 +39,18 @@ Open them on their own and zoom in.
   `PaperDefs/P04.lean`, each with its text and its docstring whole: the 8 propositions that state the paper's
   main results, with the chain under each, and the 22 notions they are written in, with 52 arrows for the names
   one declaration's text has of another.
+- [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
+  in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
+  `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the
+  document says are not formalized.
+- [The index by printed number](diagrams/F2-index-2026.12.06.svg): the 744 items of `docs/INDEX.md`, counted by
+  kind, by paper and by the folder that states each, then listed, each with the first declaration the document
+  gives for it; and the document beside the 322 compared propositions of the papers, of which it lists 289.
+  Every one of the 993 files and 5,207 names the document writes is found in the Lean files.
+- [The longest chain of imports](diagrams/T1-trace-imports-2026.12.06.svg): 105 files, each with an `import`
+  line for the one before it, from `proof/Crypto/Util/ByRecursor.lean` through 11 folders of `proof/QL` to
+  `Solution/Papers2to4.lean` and `scripts/PrintAxioms.lean`; a card for each file with its title, its
+  declarations by keyword and its lines of code.
 
 [FINDINGS.md](FINDINGS.md) lists what the posters found, each line with the recorded value it rests on.
 
@@ -47,6 +61,9 @@ Open them on their own and zoom in.
 - That a Lean statement says what its paper prints. The papers are not read.
 - What a name means to Lean. An arrow between declarations is a reading of the source text
   ([diagrams/TEXT.md](diagrams/TEXT.md), section 5), not Lean's resolution of the name.
+- That `docs/departures.md` is complete. F1 draws the list the folder keeps; a difference the list does not
+  have is on no poster.
+- What a file takes from a file it imports. An `import` line says that it may use it.
 
 ## Building
 
@@ -62,10 +79,10 @@ uv run python diagrams/gen-diagrams.py
 
 Any WARNING or ERROR is a failure. An exit of 1 with a line that begins NOTE means a poster's anchors moved and
 the links of the others have to follow: run it again. A run reads 4,328 Lean files and took about 7 seconds
-for the three posters where they were first built.
+for the six posters where they were first built.
 
 There is no CI yet. Nothing but a run by hand says that the committed posters are the ones the generator
-writes; the last such run is recorded in [PLAN.md](PLAN.md), Phase 1a.
+writes; the last such run is recorded in [PLAN.md](PLAN.md), Phase 1b.
 
 ## Licence
 

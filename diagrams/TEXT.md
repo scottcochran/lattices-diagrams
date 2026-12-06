@@ -18,7 +18,9 @@ licence. Nothing on a poster is quoted from a paper: the papers are not read.
 | The paragraphs "What the paper proves" and "What is assumed" of a start file's head | R1, band 1, as bullets; R3, band 1, whole | bullets under the bold label, abridged with " …" on R1; a card with the pill "quoted" on R3 |
 | The paragraphs "Conventions" and "Where things are" of the head of `PaperDefs/P04.lean` | R3, band 1 | cards with the pill "quoted" |
 | The headings of `PaperDefs/P04.lean` | R3: the table of band 1, the legend, a statement's pill | as written |
-| The comment at the head of a Solution file | R1, band 2, in italics | italics |
+| The comment at the head of a Solution file | R1, band 2, in italics; T1, card 104 | italics |
+| A file's title, the `# ` line of its head comment, whole | T1, the title of a card | the card's title; a file with no title has its path there, in the code face |
+| The first paragraph of a file's head | T1, a card's line in italics | italics; abridged at 200 characters with " …" |
 
 Markdown emphasis is dropped and line breaks become spaces. Nothing else is changed.
 
@@ -36,6 +38,13 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The heading a Challenge theorem stands under | `Challenge/*.lean` | R1, the tables' headers; R3, a statement's bullet, in quotation marks |
 | The printed numbers a declaration is listed under | `docs/INDEX.md` | R3, a card's footer, after "Index" |
 | The three bullets on paper 4 | `docs/departures.md` | R3, band 3, a card titled "… quoted" |
+| Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
+| The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
+| A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
+| The document's opening paragraph | `docs/INDEX.md` | F2, band 1, in quotation marks after "quoted:" |
+| An item's label ("Lemma 3.2"), and the words after "not stated" | `docs/INDEX.md` | F2, band 2, the first cell of a row; F1, the bold word that opens a line under a bullet |
+| A declaration's name as the document lists it | `docs/INDEX.md` | F2, band 2, the second cell, in the code face, linked to the declaration's line |
+| The line on `scripts/PrintAxioms.lean` | `README.md`, the table "How the files are laid out" | T1, the subtitle and band 2, in quotation marks |
 
 ## 3. Computed
 
@@ -53,6 +62,15 @@ files'.
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
   `src/lat.py`), on R3 the heading of the file (`SECTIONS`). The hues carry no meaning.
 - The file and line at the foot of a card, and the link to it.
+- On F1: every line under a bullet's text (the items, the compared propositions and other declarations, the
+  counts of names; for a folder or file, its files, declarations and lines of code), and the foot of a card
+  (the section and the bullet's number in it).
+- On F2: every cell of the three tables of band 1 and of the table of band 3, the four marks of a row of band 2
+  and its colour (the first place that has a file for the item), and every number of the two cards headed
+  "Read".
+- On T1: the chain itself, a card's pill (its place on the chain) and foot (path, declarations by keyword, lines
+  of code, imports and importers), the colour (the folder, in the chain's order; `CYCLE`), the table of band 2
+  and every number of "Reading the chain".
 
 ## 4. Written for this repository
 
@@ -76,6 +94,13 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R3 | band 2: six declarations take `x : Parameters` from a `variable` line, so no arrow runs to them | computed from the `variable` lines in force |
 | R3 | "Read: the last three rows": the statements fall into three groups by the notions they name | `EXPECTED`; the wording is a reading of it, and says so |
 | R3 | "Read: this diagram" | every clause is one of the checks above; `N_UNNAMED` |
+| F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
+| F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
+| F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
+| F1 | "Read: this diagram" | `SECTIONS`, `CODE`, `REFERS`, `NOT_FORMALIZED` |
+| F2 | "Read: the counts": every file exists, every name is declared where the document says | raised by `Proof.index`; `N_NAMES`, `FILES` |
+| F2 | band 3: how many compared propositions the document lists, and what the unlisted are named | `LISTED`; the counts by name and namespace are computed |
+| T1 | the subtitle and "Reading the chain": no chain is longer, where it ties, where it ends, that it enters no folder twice | `PATH`; the rest computed, three clauses behind a check that raises |
 
 ## 5. Relations the source does not state
 
@@ -94,12 +119,28 @@ Interpretations, each computed or behind a check that fails the build when the d
   own pairing, by the configuration's modules, is not run.
 - **What a lakefile comment "says a library imports"** is read by a pattern: "It imports A and B." or "that
   import A alone". A comment in other words is read as saying nothing, and its library has no row in `BEYOND`.
+- **Which item a bullet of `docs/departures.md` is about** (F1) is inferred from its text: a number with a dot
+  in it, or a capital letter after "Theorem" or "Theorems", not after "Section", is looked up among the labels
+  of the paper's items in `docs/INDEX.md`, and must be the number of exactly one. The pairs are recorded in
+  `REFERS`. The document itself links no bullet to a declaration.
+- **What a code run of `docs/departures.md` names** (F1) is recorded by hand in `CODE`: a folder, a file, or for
+  `…_detailed` a pattern of names. The build checks that the folder has each.
+- **An item's place** (F2) is the first of `PaperDefs/`, `PaperDetails/`, `S/` and `Q/` under which the document
+  lists a file for it. The document gives the files; "first" and the colour are the diagram's.
+- **Where a name of the index is declared** (F2, F1, R3): the document writes names short. The reader looks in
+  the file the document gives, for a declaration whose full name is the written one under `QL.` or `QL.P0n.`
+  or as written, and failing that for a field of that name in a structure or class the file declares. 5,119 of
+  the 5,207 are found the first way and 88 the second (`N_NAMES`).
+- **The chain of T1** is one of several of its length: at 10 of its 104 steps two or more imports have equally
+  long chains below them, and the first by path is taken. The folder a file is counted under is the diagram's
+  (`group` in `src/d_t1_trace_imports.py`): the first folder under `proof/QL`, else the library's.
 - **The placing of R3's cards** is the diagram's (`PLACE`): a card below all it names, the statements grouped by
   what they name and not in the file's order.
 
 ## 6. What is not used
 
-The four papers. The bodies of proofs beyond the names in them, and the comments inside proofs. Of `docs/`,
-only the sections on paper 4, on R3. `proof/QLStatement/README.md`, `PaperDefs/README.md` and the other READMEs
+The four papers. The bodies of proofs beyond the names in them, and the comments inside proofs. Of
+`docs/INDEX.md`, the files and names are read; the dots it writes for the further declarations of a file are
+not followed, so which declarations they stand for is on no poster. `proof/QLStatement/README.md`, `PaperDefs/README.md` and the other READMEs
 inside the folder are read by no poster yet. `.github/` of the repository, with the Comparator and nanoda
 commits its CI uses, is not read. No file of another project of anthropics/formal-math is read.

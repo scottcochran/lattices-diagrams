@@ -22,7 +22,9 @@ grh.py (Apache-2.0, same author); what is read with them is this repository's ow
   Proof.configs          the comparator configurations, each with its Challenge and Solution file
   Proof.statements       every theorem Comparator compares: its proposition, its place in a Challenge file, the
                          configuration that names it, and the declaration of the same name that proves it
-  Proof.index(paper)     docs/INDEX.md: the items of one paper, each with the files and names it lists
+  Proof.index(paper)     docs/INDEX.md: the items of one paper, each with the files and names it lists and the
+                         declaration found for each name; raises on a file or a name the folder does not have
+  Proof.departures()     docs/departures.md: its sections, each with its bullets or its paragraphs
   Proof.visible(path)    the files a file imports, directly or through others
   Proof.names(a, b)      whether the source text of declaration b names declaration a, as read here
   rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
@@ -91,6 +93,9 @@ _TN = re.compile(r"/-|-/")
 _MODS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial)\s+)*"
 _DECL = re.compile(r"^(?:@\[[^\]\n]*\]\s*)*" + _MODS + r"(theorem|lemma|def|abbrev|structure|class|instance|inductive)\b"
                    r"[ \t]*(?:\([^)\n]*\)[ \t]*)?([^\s({\[:⦃]*)")
+# A line of attributes and modifiers alone: the keyword of its declaration opens the next line, indented.
+_LEAD = re.compile(r"(?:@\[[^\]\n]*\]\s*)*(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial)"
+                   r"(?:\s+(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial))*")
 _SCOPE = re.compile(r"^(?:noncomputable\s+|public\s+|private\s+|meta\s+|@\[expose\]\s+)*(namespace|section|mutual)\b"
                     r"[ \t]*(\S*)")
 _END = re.compile(r"^end\b[ \t]*(\S*)")
@@ -250,6 +255,8 @@ class File:
                     j += 1
                 stack[-1][4].append(" ".join(self.code[i:j]))
             m = _DECL.match(ln)
+            if not m and _LEAD.fullmatch(ln.rstrip()) and self.code[i + 1:i + 2] and self.code[i + 1][:1] in (" ", "\t"):
+                m = _DECL.match(ln.rstrip() + " " + self.code[i + 1].strip())
             if not m:
                 if not ln.startswith(("@[", "set_option ", "variable ", "include ", "omit ", "attribute ",
                                       "seal ", "unseal ", "universe ", "local ", "scoped ")):
@@ -478,6 +485,7 @@ class Proof:
         self.blob = f"{REPO_URL}/blob/{self.full}/{FOLDER}"
         self.tree = f"{REPO_URL}/tree/{self.full}/{FOLDER}"
         self._depth, self._visible = {}, {}
+        self._index = {}
         self._read_lakefile()
         self._read_files()
         self._read_readme()
@@ -613,23 +621,77 @@ class Proof:
         return section(self.readme, title, f"{FOLDER}/README.md")
 
     def index(self, paper):
-        """docs/INDEX.md for one paper: a list of (item, {file: [names]}) in the document's order. An item is a
-        printed number, `Theorem 1.2`; a file is written as the document writes it, `PaperDefs/P04`, `S/…`, `Q/…`;
-        the names are those it lists for the file, without the `…` that stands for further declarations. An item
-        the document marks `not stated` has no files."""
+        """docs/INDEX.md for one paper: a list of items in the document's order, each a dict. `item` is a printed
+        number, `Theorem 1.2`; `note` is what the document says where it gives no declaration, `not stated`, or
+        None; `files` is {file: [names]}, a file written as the document writes it (`PaperDefs/P04`, `S/…` for
+        proof/QLStatement, `Q/…` for proof/QL) and the names those it lists for the file, without the `…` that
+        stands for further declarations; `found` is {(file, name): (declaration, field)}: the declaration of the
+        file the name means, with `QL.` and `P0n.` supplied where the document leaves them out, and for a name
+        that is a field of a structure or class of the file, that declaration and the field. A file the folder
+        does not have, or a name its file does not declare, raises: the document says every one is there."""
+        if paper in self._index:
+            return self._index[paper]
+        what = f"{FOLDER}/docs/INDEX.md, Paper {paper}"
         out = []
-        for ln in section(self.doc("docs/INDEX.md"), f"Paper {paper}", f"{FOLDER}/docs/INDEX.md").split("\n"):
+        for ln in section(self.doc("docs/INDEX.md"), f"Paper {paper}", what).split("\n"):
             m = re.match(r"- \*\*(.+?)\.\*\* (.*)$", ln)
             if not m:
                 if ln.strip():
-                    raise ValueError(f"docs/INDEX.md, Paper {paper}: a line that is no item: {ln[:80]!r}")
+                    raise ValueError(f"{what}: a line that is no item: {ln[:80]!r}")
                 continue
-            files = {}
-            for e in m.group(2).split("; "):
-                path, _, names = e.partition(": ")
-                files[path.strip()] = [n for n in (x.strip() for x in names.split(", ")) if n and n != "…"]
-            out.append((m.group(1), {} if m.group(2).strip() == "not stated" else files))
+            e = {"item": m.group(1), "note": None, "files": {}, "found": {}}
+            for part in m.group(2).split("; "):
+                if part.startswith("not stated"):
+                    e["note"] = part.strip()
+                    continue
+                path, _, names = part.partition(": ")
+                path = path.strip()
+                real = self.index_path(path)
+                if real not in self.files:
+                    raise ValueError(f"{what}, {e['item']}: no file {real}.lean")
+                f = self.files[real]
+                own = {d.name: d for d in f.decls}
+                e["files"][path] = [n for n in (x.strip() for x in names.split(", ")) if n and n != "…"]
+                for n in e["files"][path]:
+                    d = next((own[c] for c in (n, "QL." + n, f"QL.P0{paper}." + n) if c in own), None)
+                    field = None
+                    if d is None and "." in n:
+                        pre, field = n.rsplit(".", 1)
+                        d = next((own[c] for c in (pre, "QL." + pre, f"QL.P0{paper}." + pre)
+                                  if c in own and own[c].kind in ("structure", "class") and re.search(
+                                      r"(?m)^\s*\(?\s*(?:[^\W\d][\w'₀-₉]*\s+)*" + re.escape(field)
+                                      + r"(?:\s+[^\W\d][\w'₀-₉]*)*\s*(?::|\(|\{|\[|$)", self.text_of(own[c]))), None)
+                    if d is None:
+                        raise ValueError(f"{what}, {e['item']}: {real}.lean declares no {n}")
+                    e["found"][(path, n)] = (d, field)
+            if not e["files"] and not e["note"]:
+                raise ValueError(f"{what}, {e['item']}: neither a file nor `not stated`")
+            out.append(e)
+        self._index[paper] = out
         return out
+
+    def departures(self):
+        """docs/departures.md: a list of (section title, bullets, paragraphs) in the document's order. A bullet
+        is a line that opens with `- `, without the mark; a paragraph is any other text of the section. A section
+        with both raises: the document has bullets or prose under a heading, not the two."""
+        md = self.doc("docs/departures.md")
+        out = []
+        for title in re.findall(r"^## (.+)$", md, re.M):
+            body = section(md, title.strip(), f"{FOLDER}/docs/departures.md")
+            bullets = [ln[2:].strip() for ln in body.split("\n") if ln.startswith("- ")]
+            rest = paragraphs("\n".join(ln for ln in body.split("\n") if not ln.startswith("- ")))
+            if bullets and rest:
+                raise ValueError(f"{FOLDER}/docs/departures.md, {title}: bullets and prose under one heading")
+            out.append((title.strip(), bullets, rest))
+        return out
+
+    @staticmethod
+    def index_path(path):
+        """A file as docs/INDEX.md writes it, as a path of the folder: `S/` is proof/QLStatement/, `Q/` proof/QL/."""
+        for short, long in (("S/", "proof/QLStatement/"), ("Q/", "proof/QL/")):
+            if path.startswith(short):
+                return long + path[len(short):]
+        return path
 
     # -- what Comparator compares
     def _read_compared(self):

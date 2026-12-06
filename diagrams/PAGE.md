@@ -15,7 +15,7 @@ page is averaged and converted back to an sRGB grey.
 
 ## The same measurement here
 
-Made on 2026.12.06 on the three posters of this set, each rendered at its own size, 3400 pixels wide:
+Made on 2026.12.06 on the first three posters of this set, each rendered at its own size, 3400 pixels wide:
 
 | | R1 | R2 | R3 |
 |---|---|---|---|
@@ -26,10 +26,25 @@ Made on 2026.12.06 on the three posters of this set, each rendered at its own si
 | As an sRGB grey | 232.2, 91.0% white, `#e8e8e8` | 235.3, 92.3% white, `#ebebeb` | 236.9, 92.9% white, `#ededed` |
 | Mean sRGB value of the content, for comparison | 226.3, 88.7% white | 230.8, 90.5% white | 233.2, 91.5% white |
 
+And on the three posters of Phase 1b, the same day and the same way:
+
+| | F1 | F2 | T1 |
+|---|---|---|---|
+| Pixels | 3400 × 2668 | 3400 × 5462 | 3400 × 5485 |
+| Page background | 51.7% of the pixels | 31.0% | 40.8% |
+| Content | 48.3% | 69.0% | 59.2% |
+| Mean relative luminance of the content | 0.8073 | 0.8103 | 0.8223 |
+| As an sRGB grey | 232.0, 91.0% white, `#e8e8e8` | 232.4, 91.1% white, `#e8e8e8` | 233.9, 91.7% white, `#eaeaea` |
+| Mean sRGB value of the content, for comparison | 228.5, 89.6% white | 231.1, 90.6% white | 231.5, 90.8% white |
+
+F1 and T1 are tinted cards, F2 a table whose every row is tinted; the three are four to six levels darker than
+`#eeeeee`, as R1 is.
+
 R2 and R3 are within three levels of `#eeeeee`. R1 is six levels darker: its band of the four papers is tinted
 cards with little white in them. That is more than the step or two riemann-diagrams' document expects between
 posters, and the page stays `#eeeeee` all the same: one number for the three sets of posters, which share a
-library and a palette. The dark theme is as the library had it (`#12151b` behind panels of `#1a1e26`).
+library and a palette. With four of the six posters here at `#e8` to `#ea`, a page a few levels darker would
+match this set better; that is a change to weigh across the three repositories, and it was not made. The dark theme is as the library had it (`#12151b` behind panels of `#1a1e26`).
 
 These renders were made with Chromium, which reads the embedded fonts, and not with `tools/measure-page.py`,
 which needs `rsvg-convert`: the machine the posters were first built on did not have it. The arithmetic is the

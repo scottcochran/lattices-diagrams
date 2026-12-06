@@ -20,6 +20,10 @@ skill is how each of those is done here, with this repository's library, and the
 - Find the closest existing poster and start from its module:
   - a chain of cards on one example, and tables that count it for all: `d_r1_compared.py`;
   - a card for each unit of a list, with a table of counts between them: `d_r2_tree.py`;
+  - a document of the folder quoted piece by piece, each piece with what the files have for it:
+    `d_f1_departures.py`;
+  - a long list as tables in columns, with tables that count it: `d_f2_index.py` (`COLUMNS`);
+  - a chain of files in rows, an arrow from each to the next: `d_t1_trace_imports.py` (`PATH`);
   - the declarations of one file with arrows, placed by hand: `d_r3_paper4.py` (`PLACE`, `EXPECTED`). Papers
     1 to 3 are to be drawn from it.
 
@@ -30,8 +34,9 @@ skill is how each of those is done here, with this repository's library, and the
 - Read everything through `lat.load()`, which returns the folder at the pin, read once per run (about 7
   seconds): `libs`, `files` (each with `library`, `module`, `title`, `head`, `said(label)`, `headings()`,
   `under(decl)`, `imports`, `outside`, `decls`, `body(decl)`, `code_lines`), `papers`, `formalized`, `layout`,
-  `configs`, `statements`, `compared(paper, tier)`, `index(paper)`, `doc(name)`, `readme_section(title)`;
-  `resolve`, `named_in`, `names`, `visible`, `depth`. A table of a document a poster needs and the reader does
+  `configs`, `statements`, `compared(paper, tier)`, `index(paper)` (a list of items, each a dict with `item`,
+  `note`, `files` and `found`), `departures()`, `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
+  `names`, `visible`, `depth`, `importers`. A table of a document a poster needs and the reader does
   not parse yet is parsed there, strictly: a changed header or a row of the wrong length raises.
 - **The papers are not read.** Link a paper with `p.doc_url(paper["pdf"])` and say that the poster does not read
   it. Never write that a Lean statement matches its paper.

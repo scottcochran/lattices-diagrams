@@ -1,7 +1,7 @@
 # Development plan
 
-Written 2026.12.06. Phase 1a is built: the reader and the posters R1, R2 and R3, at `LATTICES_COMMIT` =
-`6bb031d7ec`. Everything after it is a plan, not a record. The table "The source, as counted" was made before the
+Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
+`LATTICES_COMMIT` = `6bb031d7ec`. Everything after it is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -21,7 +21,7 @@ build fails when the files no longer say what the diagram draws.
 
 | What | Count | Counted how |
 |---|---|---|
-| Lean files under `lattices/` | 4,328, of which 4,118 under `proof/` | `find`; the reader finds 4,328, with 894,634 lines, 650,600 of them lines of code, and 89,297 declarations by keyword (R2) |
+| Lean files under `lattices/` | 4,328, of which 4,118 under `proof/` | `find`; the reader finds 4,328, with 894,634 lines, 650,600 of them lines of code, and 89,300 declarations by keyword (R2; 89,297 before Phase 1b, `FINDINGS.md`, 12) |
 | Lines of the files under `proof/` | 870,854, comments and blank lines included | `wc` |
 | Lines under `PaperDefs/`, `PaperDetails/`, `CryptoDefs/`, `ConsistencyDefs/`, `Challenge/`, `Solution/` | 6,717, 13,892, 1,035, 367, 1,217, 84 | `wc` |
 | Files with a `/-! … -/` comment, and with a `# ` title in one | 4,326 and 3,618 of 4,328 | regular expression |
@@ -31,8 +31,8 @@ build fails when the files no longer say what the diagram draws.
 | The same in `README.md` | 385: 132 main statements, 190 further statements, 63 theorems on the machine | its two tables; the reader, R1 `COUNTS` |
 | Theorems in `Challenge/` | 185, 137 and 63 lines that begin with `theorem` | `grep`; the reader, name for name against the configurations |
 | Files that hold the word `sorry` | 3, all in `Challenge/` | `grep`; the reader counts 385 lines of code there and 0 elsewhere, R1 `N_SORRY` |
-| Items of `docs/INDEX.md` | 744 of 14 kinds: 408, 139, 126 and 71 for papers 1 to 4 | regular expression |
-| Differences listed in `docs/departures.md` | 20 bullets in 5 sections, and 2 paragraphs | `grep` |
+| Items of `docs/INDEX.md` | 744 of 14 kinds: 408, 139, 126 and 71 for papers 1 to 4 | regular expression; the reader, F2 `ITEMS`, `KINDS` |
+| Differences listed in `docs/departures.md` | 20 bullets in 5 sections, and 2 paragraphs | `grep`; the reader, F1 `SECTIONS` |
 | Folders of `proof/QL/` | 36, with 3,187 files; the largest are `P01` (590 files), `Quantum` (340), `Lattice` (172) | `find`; the reader, R2 `FOLDERS`, with `proof/QL.lean` beside them: 3,188 files in the library |
 | Folders of `proof/QL/Cited/`, one for each cited work | 20, with 137 files | `ls` |
 | Lines of `proof/QL` that hold `-- PAPER` | 2,502; `proof/QLStatement/README.md` says 2,502 theorems | `grep` |
@@ -40,8 +40,8 @@ build fails when the files no longer say what the diagram draws.
 
 The per-paper counts agree: paper 1 has 81 main and 104 further statements in the README, 185 names in its
 configuration; papers 2 to 4 have 24 + 35, 19 + 35 and 8 + 16, 137 names in theirs. Since Phase 1a the reader
-compares them name for name (R1). Not compared: a declaration against `docs/INDEX.md` beyond the 30 of
-`PaperDefs/P04.lean` (R3), any Lean against a paper.
+compares them name for name (R1), and since Phase 1b every file and name of `docs/INDEX.md` against the Lean
+files (F2). Not compared: any Lean against a paper.
 
 ## Rules the design keeps
 
@@ -118,7 +118,7 @@ was built, as far as three posters take them; 1, 6 and 10 are as noted under eac
 ### Phase 1: the first posters
 
 The reader, the card and arrow code, the generator, the manifest and the links, with six posters read from files
-alone. R1, R2 and R3 are Phase 1a, built; F1, F2 and T1 are Phase 1b.
+alone. R1, R2 and R3 are Phase 1a; F1, F2 and T1 are Phase 1b. Both are built.
 
 - **R1, what is compared.** The four papers, each with its title, its main and further statement counts, and its
   start file; the three comparator configurations with their counts and the three permitted axioms; and the
@@ -171,6 +171,41 @@ How the three differ from their entries above:
 Not done in Phase 1a, and not checked: F1, F2 and T1; any CI; the reader on papers 1 to 3 beyond the counts and
 chains of R1; `tools/measure-page.py`, which needs `rsvg-convert` (the page was measured with Chromium,
 `diagrams/PAGE.md`); the repository on GitHub, which did not exist when this was written.
+
+**Phase 1b, done 2026.12.06.** F1, F2 and T1 at the same pin, 3400 pixels wide, with R1, R2 and R3 built again:
+185 cards and 161 arrows in the six (F1 23 and 0, F2 0 and 0, T1 105 and 104). The generator exits 0 with no
+WARNING, ERROR or NOTE. The plugin's scripts, run by hand at plugin version 0.5.0: `check-expectations.py`, 39
+expectations under 36 of 36 names, all literals; `determinism.py`, 7 files byte-identical over 2 rounds
+(`PYTHONHASHSEED` 0 and 1); `check-links.py`, 1,392 links, 1,262 to the source at the pin, 66 within a poster,
+64 to another poster. Each of the three was rendered with Chromium and looked at in the light and the dark
+theme, in parts: no one of them was read whole at full size.
+
+How the three differ from their entries above:
+
+- **F1** does not find "the statements its code runs name": the document's 9 code runs name folders, one file
+  and the pattern `…_detailed`, not statements. A bullet is tied to declarations through the printed numbers
+  it writes instead: each must be the number of exactly one item of the paper's index (`REFERS`, 21 numbers in
+  11 bullets), and the card lists what the index gives for the item. 9 bullets write no number. The index marks
+  five items "not stated", not two; the card says which (`FINDINGS.md`, 14).
+- **F2** lists all 744 items, each with the first declaration the document gives, not a count alone. The check
+  the plan called the reader's hardest test holds for all 993 files and 5,207 names, after the reader was
+  changed: it had missed 3 declarations whose keyword stands on the line after the modifiers (`FINDINGS.md`,
+  12), and it now takes a name the file does not declare by keyword for a field of a structure or class of the
+  file (88 names). Band 3, the index beside the compared propositions, was not in the plan.
+- **T1** runs "up to `Solution`" and one file past it: the longest chain ends at `scripts/PrintAxioms.lean`,
+  which is in no library and imports `Solution`. 105 cards in rows of six. 78 of the files have a title and
+  no paragraph under it, so most cards are a title and counts.
+
+The reader, `diagrams/src/lat.py`, has since Phase 1b: `Proof.index(paper)`, each item with its files, names
+and the declarations found; `Proof.departures()`, the sections of `docs/departures.md`; `File.headings()` and
+`File.under(decl)`; and the declaration on the line after its modifiers. R2's count of declarations moved from
+89,297 to 89,300 with it, and R2 and the manifest were regenerated; R1 and R3 came out byte for byte as before.
+
+Not done in Phase 1, and not checked: any CI; whether an item of the index is the paper's item of that number;
+which declarations the dots of the index stand for; `proof/QLStatement/README.md`; `tools/measure-page.py`,
+which needs `rsvg-convert` (F1, F2 and T1 were measured with Chromium as R1 to R3 were, `diagrams/PAGE.md`,
+and come out four to six levels darker than the page); the repository on GitHub,
+which still did not exist.
 
 ### Phase 2: the build in CI
 
@@ -242,7 +277,8 @@ machine can run it, since grh-lean-diagrams' plan says that machine could not gi
 1. **The repository.** Name `lattices-diagrams`, the custodian's account, private until the custodian says
    otherwise. On 2026.12.06 the session that built Phase 1a could not create it (GitHub answered 403 to the
    call), so the work was committed locally on `main`, to be pushed once the custodian has made the empty
-   private repository.
+   private repository. The session that built Phase 1b tried again the same day and was refused the same way:
+   the call to create the repository, 403; the request to attach `scottcochran/lattices-diagrams`, not found.
 2. **The first set.** Settled: R1, R2 and R3 first, as Phase 1a.
 3. **The order of the paper posters.** R3 is paper 4 above because it is the smallest; ids in the papers' order
    (R3 paper 1 … R6 paper 4) would read better and build the hardest first.
