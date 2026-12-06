@@ -76,6 +76,11 @@ literal of the poster's module; `proof-posters.toml` lists their names.
 | The chain enters no folder twice; its last file is in no library and imports files of `Solution` alone; the file before it is the one file of `Solution` on it | computed, raised | T1 |
 | No two texts overlap, none leaves the canvas, every character is in the embedded fonts, every link lands on a card or on the source at the pin | WARNING | `src/lib.py`, `Canvas.check` |
 
+CI runs the generator at the pin on every push to `main` and every pull request and fails unless the committed
+posters and manifest are, byte for byte, what it writes. Daily, `tools/check-pin.py` compares git's hash of the
+tree `lattices/` at `LATTICES_COMMIT` with the same at the head of anthropics/formal-math's default branch, and
+fails when they differ, when the branch no longer holds the pin, or when it could not ask.
+
 Beside the build, three scripts of the `proof-posters` plugin are run by hand from the root of the repository:
 `check-expectations.py` (every recorded name is a literal), `determinism.py` (two runs under different hash
 seeds give the same bytes) and `check-links.py` (every link is to a card or to the source at the pin).
@@ -100,7 +105,9 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
   of the 20 write none: the 6 on all papers, which have a line for each folder or file their code runs name,
   and 3 on one paper, which have nothing under them. The declarations under the other 11 are the index's for
   the number, not a reading of which of them the difference touches.
-- CI. There is none yet; the posters in the tree are the generator's output as of the last run by hand.
+- The plugin's three scripts are not run in CI, which regenerates the posters and compares bytes
+  (`.github/workflows/posters.yml`). That every recorded name is a literal, that two hash seeds give the same
+  bytes, and that every link lands were last checked by hand; `../PLAN.md` says when.
 
 ## Files
 
@@ -112,4 +119,6 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 | `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
 | `src/lib.py`, `src/cards.py`, `src/metrics.py`, `src/fonts/` | the drawing library, from riemann-diagrams by way of grh-lean-diagrams |
 | `TEXT.md` | whose words are on a poster |
+| `../tools/check-pin.py` | whether the folder the posters read has changed past the pin; run daily by `sources.yml` |
+| `../.github/workflows/posters.yml`, `sources.yml` | the two checks CI runs |
 | `PAGE.md` | the grey of the light page |

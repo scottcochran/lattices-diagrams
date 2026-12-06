@@ -16,8 +16,7 @@ From `PLAN.md`, "Rules the design keeps". Read them there in full before changin
    silent redraw.
 3. The source is pinned (`LATTICES_COMMIT` in `diagrams/src/lat.py`). Moving it is deliberate: bump, regenerate,
    fix what the checks report.
-4. The output is deterministic. There is no CI yet (`PLAN.md`, Phase 2): run the plugin's `determinism.py` by
-   hand before a commit that changes a poster.
+4. The output is deterministic, and CI fails on the first byte that differs.
 5. No Lean is built. Declarations and the names between them are read from the source text, never claimed proved
    or resolved as Lean resolves them. Imports are exact. Comparator is not run.
 6. Standard library only for the posters, on Python 3.12+.
@@ -39,7 +38,10 @@ And:
   failure. An exit of 1 with a NOTE means anchors moved: run it again.
 - The source is a checkout of anthropics/formal-math at the pin, at `../formal-math` or wherever `FORMAL_MATH`
   points (the top of the checkout, the directory that holds `lattices/`). The reader takes about 7 seconds to
-  read the 4,328 Lean files.
+  read the 4,328 Lean files. CI's sparse checkout needs `lattices/` whole, its `papers/` included: the reader
+  checks that each paper's PDF is a file.
+- CI does not run the plugin's three scripts (`check-expectations.py`, `determinism.py`, `check-links.py`): the
+  plugin is not in this repository. Run them by hand before a commit that changes a poster.
 - A character outside the embedded fonts is a WARNING. Add it to `WANT` in `tools/build-fonts.py` and rebuild
   the fonts and `diagrams/src/metrics.py`; the script's head says how.
 
@@ -59,7 +61,7 @@ The general method is the `proof-posters` plugin that riemann-diagrams publishes
 
 | Skill | When |
 |---|---|
-| `proof-posters:moving-pins` | anthropics/formal-math has a commit past the pin that changes `lattices/`; `LATTICES_COMMIT` fails |
+| `proof-posters:moving-pins` | anthropics/formal-math has a commit past the pin that changes `lattices/` (the daily `sources` workflow fails, or `tools/check-pin.py` says so); `LATTICES_COMMIT` fails |
 | `proof-posters:recording-expectations` | the method for any poster: read, record, compare both ways, four kinds of sentence, deterministic |
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
 | `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking |

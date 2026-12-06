@@ -81,8 +81,11 @@ Any WARNING or ERROR is a failure. An exit of 1 with a line that begins NOTE mea
 the links of the others have to follow: run it again. A run reads 4,328 Lean files and took about 7 seconds
 for the six posters where they were first built.
 
-There is no CI yet. Nothing but a run by hand says that the committed posters are the ones the generator
-writes; the last such run is recorded in [PLAN.md](PLAN.md), Phase 1b.
+CI regenerates the posters from the pinned source on every push to `main` and every pull request, and fails on
+a WARNING, an ERROR or a byte that differs from the committed posters
+([posters.yml](.github/workflows/posters.yml)). A second workflow asks daily whether `lattices/` has changed in
+anthropics/formal-math past the pin ([sources.yml](.github/workflows/sources.yml), `tools/check-pin.py`); that
+repository holds other projects, and a commit that changes none of the folder's files does not fail it.
 
 ## Licence
 

@@ -70,8 +70,9 @@ uv run python diagrams/gen-diagrams.py          # then all, so every poster's li
 ```
 
 Then the plugin's three scripts, from the root of the repository: `check-expectations.py`
-(recording-expectations), `determinism.py` (moving-pins) and `check-links.py` (linking-posters). There is no CI:
-these runs are the only check that the committed posters are the generator's.
+(recording-expectations), `determinism.py` (moving-pins) and `check-links.py` (linking-posters). CI
+regenerates the posters and compares bytes; it does not run these three, so these runs are the only check of
+what they check.
 
 Any WARNING or ERROR is a failure: a word too wide for its cell, two texts overlapping, a character outside the
 font subsets (add it to `WANT` in `tools/build-fonts.py` and rebuild the fonts), or an anchor that is not an XML

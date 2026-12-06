@@ -52,8 +52,8 @@ As grh-lean-diagrams, word for word but for the names:
    never a silent redraw.
 3. **The source is pinned.** `diagrams/src/lat.py` records one commit of anthropics/formal-math,
    `LATTICES_COMMIT`. Moving it is deliberate: bump, regenerate, fix what the checks report, never loosen them.
-4. **The output is deterministic**, and CI is to fail on the first byte that differs (Phase 2). Until then the
-   plugin's `determinism.py` is run by hand.
+4. **The output is deterministic**, and CI fails on the first byte that differs (Phase 2). The plugin's
+   `determinism.py`, which varies the hash seed, is run by hand.
 5. **No Lean is built to draw a poster.** Declarations and the names between them are read from the source text,
    never claimed proved or resolved as Lean resolves them. `import` lines are exact. A derived file read from a
    build (Phase 6) is made by hand, outside the generator and CI, and a poster that reads it says so.
@@ -75,7 +75,9 @@ was built, as far as three posters take them; 1, 6 and 10 are as noted under eac
    `tools/check-pin.py` asks whether a commit past the pin changes a path the posters read. The first pin would
    be the head of `main` when the repository is made; `lattices/` and the pins file are the same at
    `6bb031d7ec` as at `44431b0`, the commit that added them. *As built:* the pin is `6bb031d7ec`, the head of
-   `main` on 2026.12.06; no poster reads the pins file yet, and `tools/check-pin.py` is not written (Phase 2).
+   `main` on 2026.12.06; no poster reads the pins file yet. `tools/check-pin.py` (Phase 2) asks with git, not with the GitHub API: it
+   compares the hash of the tree `lattices/` at the pin and at the head of the default branch, which is the
+   question exactly, where a list of changed files from the API stops at 300.
 2. **The unit is a printed statement, not a file.** grh-lean's documents list files (`CONTENTS.md`) and the
    posters draw files and folders. Here the documents list statements by their printed number: the README's
    table of papers, `docs/INDEX.md`, the comparator lists, and the heads of `PaperDefs/P0n.lean`, which say in

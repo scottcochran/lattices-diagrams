@@ -1,0 +1,82 @@
+# Regenerate every poster from the pinned source and fail if the committed SVGs differ.
+#
+# The pin is read from diagrams/src/lat.py: the commit of anthropics/formal-math every file is read from
+# (LATTICES_COMMIT). The generator itself checks that the checkout is at the pin, that the folder's documents and
+# files say what each poster expects, and that every arrow it draws is one the files make; any WARNING or ERROR
+# line makes it exit 1. The byte comparison then says whether the committed posters are the ones this source
+# produces.
+#
+# No Lean is built here and Comparator is not run. The plugin's three scripts (check-expectations.py,
+# determinism.py, check-links.py) are not run here either: the plugin is not in this repository.
+name: posters
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:          # a release workflow would run this check on the tag before it publishes
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out lattices-diagrams
+        uses: actions/checkout@v5
+        with:
+          path: lattices-diagrams
+
+      - name: Read the pin
+        id: pin
+        shell: bash
+        run: |
+          cd lattices-diagrams
+          value=$(python3 -c "import re; print(re.search(r'^LATTICES_COMMIT = \"([0-9a-f]+)\"', open('diagrams/src/lat.py').read(), re.M).group(1))")
+          echo "LATTICES_COMMIT=$value" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Resolve the pin to a full commit
+        id: full
+        shell: bash
+        run: |
+          full=$(gh api "repos/anthropics/formal-math/commits/${{ steps.pin.outputs.LATTICES_COMMIT }}" -q .sha)
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # The folder lattices/ whole, its four PDF files included: the reader checks that each paper the README's
+      # table names is a file, and reads none of them. The other projects of the repository are left out.
+      - name: Check out the formalization at its pin, only the folder the generator reads
+        uses: actions/checkout@v5
+        with:
+          repository: anthropics/formal-math
+          ref: ${{ steps.full.outputs.full }}
+          path: formal-math
+          filter: blob:none
+          sparse-checkout: |
+            lattices
+
+      - name: Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate the posters
+        shell: bash
+        run: |
+          cd lattices-diagrams
+          python3 diagrams/gen-diagrams.py
+
+      - name: The committed posters are the regenerated ones
+        shell: bash
+        run: |
+          cd lattices-diagrams
+          git status --porcelain -- diagrams
+          if [ -n "$(git status --porcelain -- diagrams)" ]; then
+            echo "::error::a poster differs from its source, or is not committed; regenerate and commit"
+            git diff --stat -- diagrams
+            git diff -- diagrams | grep -E '^[-+][^-+]' | cut -c1-300 | head -40
+            exit 1
+          fi

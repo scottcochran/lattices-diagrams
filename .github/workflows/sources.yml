@@ -1,0 +1,53 @@
+# Ask, every day, whether the folder the posters read has changed past the pin, and fail if it has.
+#
+# posters.yml checks the formalization out at LATTICES_COMMIT, so it passes whatever anthropics/formal-math does
+# afterwards: a new commit there changes no poster and fails no check. This workflow is what notices one.
+# anthropics/formal-math holds several projects and its default branch moves for the others, so
+# tools/check-pin.py does not ask whether the branch has moved: it reads LATTICES_COMMIT, REPO and FOLDER from
+# diagrams/src/lat.py, fetches the branch's commits and trees with git, and compares the tree of lattices/ at the
+# pin with the tree at the branch's head. It fails when the two differ, when the branch no longer holds the pin,
+# or when the pin names no commit of it. A run that could not reach GitHub also fails, and says "NOT CHECKED".
+#
+# The job only reports. A failed scheduled run is what notifies the repository (GitHub mails whoever last changed
+# this schedule), and the run's summary lists the commits. A failure means the posters may be behind the
+# formalization, not that anything here is broken; it repeats daily until LATTICES_COMMIT is moved. To take a
+# move in: the proof-posters:moving-pins skill (bump the pin, regenerate, record what the source now says).
+#
+# GitHub turns a schedule off after 60 days without activity in the repository; run it by hand (Actions,
+# sources, Run workflow) to check at any time, or to turn it back on.
+name: sources
+
+on:
+  schedule:
+    - cron: "41 15 * * *"       # 15:41 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out lattices-diagrams
+        uses: actions/checkout@v5
+
+      - name: Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compare the pin with the formalization's repository
+        shell: bash
+        run: |
+          set -o pipefail
+          status=0
+          python3 tools/check-pin.py | tee report.txt || status=$?
+          {
+            echo "### The pin and the folder the posters read"
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
