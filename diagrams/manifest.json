@@ -60,6 +60,26 @@
   "links_out": 0,
   "links_ext": 0
  },
+ "F5": {
+  "file": "F5-tactics-2026.12.06.svg",
+  "title": "How the proof is written: the tactic steps of the Lean source, by family and by word",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 1,
+  "links_ext": 0
+ },
+ "F6": {
+  "file": "F6-tactic-areas-2026.12.06.svg",
+  "title": "Where the tactics are: the steps of the Lean source by library and folder, and how long its proofs run",
+  "cards": 0,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 67,
+  "links_ext": 10
+ },
  "R1": {
   "file": "R1-compared-2026.12.06.svg",
   "title": "What is compared: four papers, the theorems Comparator is given, and the chain from a statement to its proof",

@@ -4,7 +4,8 @@
     python3 tools/release-notes.py TAG pins.json diagrams/manifest.json > notes.md
 
 The notes carry what a reader needs to check a citation of a poster (PLAN.md, Phase 3): the tag message, which
-opens with the kind of move; the pin, with a link to the folder at the commit it resolves to; one row per poster
+opens with the kind of move; the pin, with a link to the folder at the commit it resolves to, and the derived
+file with what it was counted with; one row per poster
 with its card and arrow counts, so that what moved between releases can be read without opening the SVGs; and the
 workflow run that regenerated and checked the posters at the tag. Standard library only.
 """
@@ -27,10 +28,15 @@ def main(tag, pins_path, manifest_path):
     src = pins["source"]
     out.append(f"| The formalization, {src['repository']}, folder `{src['folder']}/` (`LATTICES_COMMIT`) | "
                f"`{src['pin']}` | [{src['commit'][:10]}]({src['url']}) |")
+    for name, d in pins["derived"].items():
+        c = d["counted"]
+        out.append(f"| `{d['file']}` (`{name}`) | `{d['sha256'][:12]}` | counted at {c['commit'][:10]} by rule "
+                   f"{c['rule']} of {c['plugin']}, sorted by `{c['families']}` |")
     out.append(f"| lattices-diagrams | `{tag}` | [{pins['generator']['commit'][:10]}]({pins['generator']['url']}) |")
     out.append("")
-    out.append(f"Regenerated with Python {pins['python']}; the generator uses the standard library only. The posters "
-               "read no derived file.")
+    out.append(f"Regenerated with Python {pins['python']}; the generator uses the standard library only. F5 and F6 "
+               "read the derived file above, which the generator checks against the source and does not count "
+               "again.")
     out.append("")
     m = json.load(open(manifest_path, encoding="utf-8"))
     out.append("## The posters")

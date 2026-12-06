@@ -2,7 +2,8 @@
 
 Generated SVG posters of the Lean formalization of four papers on lattice problems and lattice-based cryptography,
 read from the folder `lattices/` of anthropics/formal-math at a pinned commit: its Lean files and the documents
-beside them. The build fails when the files no longer say what a poster draws. `README.md` says what each poster
+beside them. F5 and F6 read one derived file, `diagrams/src/lean-tactics.json`, counted from the Lean files and
+pinned by its hash. The build fails when the files no longer say what a poster draws. `README.md` says what each poster
 shows, `diagrams/README.md` what is checked, `PLAN.md` what is planned, decided and done, `FINDINGS.md` what the
 posters found, each line traced to a recorded value: read it again when the pin moves or a record changes. The
 repository is patterned on `../grh-lean-diagrams`; `PLAN.md`, "Decisions", says where it departs from it.
@@ -11,7 +12,9 @@ repository is patterned on `../grh-lean-diagrams`; `PLAN.md`, "Decisions", says 
 
 From `PLAN.md`, "Rules the design keeps". Read them there in full before changing a poster.
 
-1. Every node is read from the files at build time. A poster's own words are marked as its own.
+1. Every node is read from the files at build time, or from a derived file the build checks against them
+   (`lean-tactics.json`: its hash, its commit, and the hash of the files it was read from). A poster's own
+   words are marked as its own.
 2. The arrows are checked. Each poster records what it expects, so a source change is a failing check, never a
    silent redraw.
 3. The source is pinned (`LATTICES_COMMIT` in `diagrams/src/lat.py`). Moving it is deliberate: bump, regenerate,
@@ -43,6 +46,11 @@ And:
   checks that each paper's PDF is a file.
 - CI does not run the plugin's three scripts (`check-expectations.py`, `determinism.py`, `check-links.py`): the
   plugin is not in this repository. Run them by hand before a commit that changes a poster.
+- `diagrams/src/lean-tactics.json` is written by `tools/tactics.py`, never by hand. It needs the plugin's
+  `reading-tactics` skill (`--skill`), which CI does not have, so CI reads the file and checks it against the
+  source. To recount, change `tools/meta-tactics.json` first; the tool's head says how. The family `own` of
+  `tools/tactic-families.toml` is the tactic words the folder's files declare: the tool stops unless the list
+  is what it finds.
 - A character outside the embedded fonts is a WARNING. Add it to `WANT` in `tools/build-fonts.py` and rebuild
   the fonts and `diagrams/src/metrics.py`; the script's head says how.
 
@@ -65,5 +73,6 @@ The general method is the `proof-posters` plugin that riemann-diagrams publishes
 | `proof-posters:moving-pins` | anthropics/formal-math has a commit past the pin that changes `lattices/` (the daily `sources` workflow fails, or `tools/check-pin.py` says so); `LATTICES_COMMIT` fails |
 | `proof-posters:recording-expectations` | the method for any poster: read, record, compare both ways, four kinds of sentence, deterministic |
 | `proof-posters:linking-posters` | posters are linked, a link lands on nothing, or a target should be framed when a link opens it |
+| `proof-posters:reading-tactics` | the tactics file is to be recounted (`LEAN_TACTICS_SHA256` fails, the pin moved, the plugin's rule or the families file changed), or a new fact about how the proofs are written is wanted |
 | `proof-posters:cutting-releases` | a release is due (`PLAN.md`, Phase 3), or a published one needs checking |
 | `drawing-posters` | a poster is added, or its layout or wording changes |

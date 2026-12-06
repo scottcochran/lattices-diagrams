@@ -45,7 +45,13 @@ skill is how each of those is done here, with this repository's library, and the
     the document checked row by row: `d_f3_programs.py` (`LINES`, `FORMS`, `NOT_FOUND`, `PROGRAMS`). Where the
     document does not say how it counted, the rule is the poster's and the poster says so;
   - the works the papers cite, by the keys the comments write and the folders named with them:
-    `d_f4_cited.py` (`KEYS`, with `File.citations`). It links no work: the bibliographies are in the PDFs.
+    `d_f4_cited.py` (`KEYS`, with `File.citations`). It links no work: the bibliographies are in the PDFs;
+  - counts of tactic steps, as bars and tables: `d_f5_tactics.py` (by family and word; `TOTALS`, `TOP`, `OWN`,
+    `FINDINGS`, `EYE`) and `d_f6_tactic_areas.py` (by library and folder; `HISTOGRAM`, `LONGEST`, `NAMED`).
+    Both read `lat.read_tactics()`, the checked reading of `src/lean-tactics.json`, and draw with
+    `src/tactics.py`. They draw no card `node` makes, so the manifest counts none. A new fact about the
+    steps is added to `tools/tactics.py` and the file written again (`proof-posters:reading-tactics`), not
+    counted in a poster's module.
 
 ## The module
 
@@ -57,7 +63,7 @@ skill is how each of those is done here, with this repository's library, and the
   `configs`, `statements`, `compared(paper, tier)`, `index(paper)` (a list of items, each a dict with `item`,
   `note`, `files` and `found`), `departures()`, `programs_readme()` (`proof/QLStatement/README.md`),
   `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
-  `after_dot`, `names`, `visible`, `depth`, `importers`. A table of a document a poster needs and the reader does
+  `after_dot`, `names`, `visible`, `depth`, `importers`; and `lat.read_tactics()` for the derived file. A table of a document a poster needs and the reader does
   not parse yet is parsed there, strictly: a changed header or a row of the wrong length raises.
 - **The papers are not read.** Link a paper with `p.doc_url(paper["pdf"])` and say that the poster does not read
   it. Never write that a Lean statement matches its paper.

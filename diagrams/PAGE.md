@@ -56,10 +56,26 @@ was 0.8507 and `#ededed` at 3400 × 11874, and the grey is 237.5 both times. R6 
 of its height and is five levels darker, as F2 is. R7, two tinted tables under 14 cards, is three levels darker, and R8, tinted tables for nine tenths of its
 height, four. R9, 36 cards and a tinted table, is five. F3, four tinted tables under five cards, is six, and F4, 22 cards over three tinted tables, five.
 
+And on the two posters of Phase 5, the same day and the same way:
+
+| | F5 | F6 |
+|---|---|---|
+| Pixels | 3400 × 4768 | 3400 × 4570 |
+| Page background | 39.8% of the pixels | 42.5% |
+| Content | 60.2% | 57.5% |
+| Mean relative luminance of the content | 0.8410 | 0.7232 |
+| As an sRGB grey | 236.3, 92.7% white, `#ececec` | 221.0, 86.7% white, `#dddddd` |
+| Mean sRGB value of the content, for comparison | 230.5, 90.4% white | 211.8, 83.1% white |
+
+F5 is cards and tables with white interiors, two levels darker than `#eeeeee`. F6 is seventeen levels darker,
+the darkest of the set: its content is bars in the families' colours, 34 of them cut by family across their
+whole width, and three tinted tables. grh-lean-diagrams' `PAGE.md` has no measure of its poster of the same kind
+to set beside it.
+
 R2 and R3 are within three levels of `#eeeeee`. R1 is six levels darker: its band of the four papers is tinted
 cards with little white in them. That is more than the step or two riemann-diagrams' document expects between
 posters, and the page stays `#eeeeee` all the same: one number for the three sets of posters, which share a
-library and a palette. With nine of the fourteen posters here at `#e8` to `#ea` and a tenth at `#eb`, a page a few levels darker would
+library and a palette. With nine of the sixteen posters here at `#e8` to `#ea`, a tenth at `#eb` and one at `#dd`, a page a few levels darker would
 match this set better; that is a change to weigh across the three repositories, and it was not made. The dark theme is as the library had it (`#12151b` behind panels of `#1a1e26`).
 
 These renders were made with Chromium, which reads the embedded fonts, and not with `tools/measure-page.py`,

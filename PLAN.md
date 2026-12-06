@@ -3,7 +3,9 @@
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
 workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9,
-F3 and F4 are built; the links from F4 to the cited works are not, and wait for the custodian (Phase 4h). Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+F3 and F4 are built; the links from F4 to the cited works are not, and wait for the custodian (Phase 4h). Phase 5
+is built: F5 and F6, from a count of tactic steps made with the plugin's `reading-tactics`. Phase 6 is a plan, not
+a record: it needs a build. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -49,7 +51,9 @@ files (F2). Not compared: any Lean against a paper.
 
 As grh-lean-diagrams, word for word but for the names:
 
-1. **Every node is read from the files at build time.** A diagram's own words are marked as its own.
+1. **Every node is read from the files at build time**, or from a derived file the build checks against them
+   (`lean-tactics.json`: its hash, its commit, and the hash of the files it was read from). A diagram's own
+   words are marked as its own.
 2. **The arrows are checked.** Each diagram records what it expects, so a change in the source is a failing check,
    never a silent redraw.
 3. **The source is pinned.** `diagrams/src/lat.py` records one commit of anthropics/formal-math,
@@ -57,7 +61,8 @@ As grh-lean-diagrams, word for word but for the names:
 4. **The output is deterministic**, and CI fails on the first byte that differs (Phase 2). The plugin's
    `determinism.py`, which varies the hash seed, is run by hand.
 5. **No Lean is built to draw a poster.** Declarations and the names between them are read from the source text,
-   never claimed proved or resolved as Lean resolves them. `import` lines are exact. A derived file read from a
+   never claimed proved or resolved as Lean resolves them. `import` lines are exact. The tactic steps of F5 and
+   F6 are counted from the text as well, by a tool outside the generator and CI. A derived file read from a
    build (Phase 6) is made by hand, outside the generator and CI, and a poster that reads it says so.
 6. **Standard library only** for the posters, on Python 3.12+.
 7. **The light page is a grey matched to the content's mean luminance** (`diagrams/PAGE.md`).
@@ -540,6 +545,69 @@ was rendered with Chromium and looked at in the light and the dark theme.
 
 `tools/tactics.py` and `diagrams/src/lean-tactics.json`, with the plugin's `reading-tactics`, as
 grh-lean-diagrams' F5 and F6. No build. grh-lean's 805 files took 5 seconds to count; these are 4,328.
+
+**Phase 5, done 2026.12.06.** F5, the tactic steps by family and by word, and F6, the same by library and
+folder, at the same pin: 3400 × 4,768 and 3400 × 4,570 pixels, no cards as the manifest counts them and no
+arrows, with the fourteen earlier posters built again; their bytes did not change. The generator exits 0 with no
+WARNING, ERROR or NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 127 expectations under 55 of
+55 names, all literals; `determinism.py`, 17 files byte-identical over 2 rounds; `check-links.py`, 16 outputs,
+all links resolved. `FINDINGS.md`, 60 to 66.
+
+- **The count.** `tools/tactics.py --skill <reading-tactics>` reads the 4,328 files in 23 seconds where it
+  was first run and writes `diagrams/src/lean-tactics.json`, 168 kB of summaries: totals, families, the words
+  no family holds, attributes, the folder's own tactics, libraries, folders, the spread, the findings, the 24
+  longest declarations and the 385 compared theorems. Two runs under different hash seeds gave the same
+  bytes. `tools/meta-tactics.json` records the commit, rule 2, the script's hash
+  (`d7fa6786fa35…`, the same as grh-lean-diagrams records for plugin version 0.5.0) and the families file's
+  hash; the tool stops unless all four hold and no `.lean` file of the checkout differs from the commit.
+  `LEAN_TACTICS_SHA256` in `lat.py` pins the file, and `proof-posters.toml` has it as `[[pins.derived]]`.
+- **What the build checks without the plugin** (`lat.read_tactics`): the file's hash and commit; the hash of
+  the 4,328 files it was counted from, computed again from the checkout; the files of each library; that each
+  of the 73 tactic words stands in quotation marks in a `syntax`, `macro` or `elab` at the file and line
+  given; that the 385 named theorems are the configurations', each at the file and line of the reader's
+  declaration that proves it. It does not count again: CI has no plugin.
+- **The families** are the plugin's twelve, with 37 words added that these files write (`replace` 676 steps,
+  `grw` 1,619, `field` 378, `by_contra!` 185 the most used), and one family added, `own`. With the plugin's
+  file alone, 17,580 steps under 1,135 words were in no family; 12,082 of them were under 57 words the
+  folder's files declare as tactics. So `own` is read, not typed: the tool finds every `syntax`, `macro` or
+  `elab` of category `tactic`, takes its first quoted word, and stops unless the 73 words it finds are the
+  family's. After both, 2,137 steps under 1,041 words are in no family.
+- **`unclassified` was read** as a list, every word with 3 steps or more and the 881 with fewer by name:
+  the tactics found went into a family; what was left are structure fields (`map_smul'`, `right_inv`),
+  hypotheses (`h`, `e`), names with a capital that open a continued line (`Poly`, `Move`), and words not
+  told apart from these (`set_option`, `open`, `mod_cast`, `reduce`). The remaining words were not looked up
+  one by one in the files.
+- **Counted by eye**, each whole, against the tool's list of step words: `QL.Pointer.steps_markC`
+  (`proof/QL/Host/Heap/Collect.lean:189`), 188 by eye and 189 by the rule, the one more being the name
+  `steps_flag` that opens line 259, a continued line of a term; `QL.P03.theorem_B_asymptotic` (41),
+  `QL.LS.atoms.poly` (14), `QL.P04.abstract_polynomialModuli` (8), `QL.P04.corollary_1_4a` (7),
+  `QL.P04.corollary_8_3` (5) and `QL.P04.theorem_1_2` (none: a term), where the two agree. `EYE` records the
+  tool's figure for all but `atoms.poly`, which the file does not hold.
+- **Read by eye, every step** of four words that are also names: `fits` (17 steps, 10 the tactic, 6 a
+  structure field and 1 a hypothesis), `entry` (5, 2 the tactic), `powers` (43, 42 the tactic, 1 a field) and
+  `push` (15, 13 `push Not`, 1 a field, 1 a function applied). Giving words to families made the rule
+  count 13 more steps than with the plugin's file: 9 where a line opens with a word that now has a family and
+  `:` or `:=` follows, which the rule had passed over as a field (8 under words of `own`, 1 under `letI`), and 4
+  after `with_reducible` and `with_reducible_and_instances`, combinators now, whose next word is read as a
+  step (`exact` twice, `rfl`, `assumption`).
+- **Trust and left-in**, every step: 385 `sorry`, in the three Challenge files, one in each theorem; none
+  elsewhere, and no other word of the two families is written. Not checked against axioms: there is no build
+  (Phase 6).
+- **Where a tactic comes from** is stated for the 73 words only, each found in the folder's files at the
+  pin. Whether another word is Lean's or Mathlib's was not read from `lean-toolchain` or a Mathlib checkout.
+- **Not done:** the join of steps to the 744 items of `docs/INDEX.md`; the steps by paper beyond the folders
+  `P01` to `P04`; what the folder's tactics do (their files under `proof/QL/Tactic/`, `proof/QL/Poly/Tactic/`
+  and elsewhere are not drawn); a count of the rule's errors beyond the eight declarations and four words
+  above.
+- **For a release:** `tools/release-pins.py` now records the derived file in `pins.json`, with what it was
+  counted with, and stops unless the file hashes to its pin and was counted at the pin's commit;
+  `tools/release-notes.py` writes a row for it. As grh-lean-diagrams' do. The first was run by hand with a
+  made-up tag and wrote the entry; the second reads a tag's message and was not run. No tag was made.
+- **New record names** in `proof-posters.toml`: `TOTALS`, `TOP`, `OWN`, `FINDINGS`, `EYE`, `HISTOGRAM`,
+  `LONGEST`. `diagrams/src/tactics.py` is grh-lean-diagrams', with the colours given to the nine families
+  that hold the most steps here.
+- No character of F5 or F6 was outside the fonts. F6 measures `#dd` against the page's `#ee`
+  (`diagrams/PAGE.md`).
 
 ### Phase 6: what Lean records, and Comparator
 

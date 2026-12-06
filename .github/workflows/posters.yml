@@ -6,6 +6,10 @@
 # line makes it exit 1. The byte comparison then says whether the committed posters are the ones this source
 # produces.
 #
+# F5 and F6 read diagrams/src/lean-tactics.json, a count of tactic steps written by tools/tactics.py with the
+# proof-posters plugin, which is not here: the generator checks the file's hash, its commit and the hash of the
+# Lean files it was counted from against this checkout, and does not count again.
+#
 # No Lean is built here and Comparator is not run. The plugin's three scripts (check-expectations.py,
 # determinism.py, check-links.py) are not run here either: the plugin is not in this repository.
 name: posters

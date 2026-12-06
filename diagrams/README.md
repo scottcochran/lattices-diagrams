@@ -1,12 +1,13 @@
 # Diagrams of the Lean formalization of four papers on lattices
 
-Fourteen generated SVG posters of the folder `lattices/` of
+Sixteen generated SVG posters of the folder `lattices/` of
 [anthropics/formal-math](https://github.com/anthropics/formal-math). They have clickable links, adapt to light
 and dark, and are meant to be opened on their own and zoomed.
 
 No Lean is built to draw a poster and Comparator is not run. The posters are read from the folder at one pinned
-commit: its 4,328 Lean files, as text, and the documents beside them. The four papers, PDF files, are linked and
-not read.
+commit: its 4,328 Lean files, as text, and the documents beside them. F5 and F6 read one derived file,
+`src/lean-tactics.json`, counted from the text of those files and pinned by its hash. The four papers, PDF
+files, are linked and not read.
 
 ## The posters
 
@@ -25,6 +26,8 @@ not read.
   lines made again
 - [F4](F4-cited-2026.12.06.svg) for the works the papers cite: what the folder states and proves of them,
   and the keys its comments cite them by
+- [F5](F5-tactics-2026.12.06.svg) for how the proofs are written: the tactic steps by family and by word,
+  and the tactics the folder declares itself; [F6](F6-tactic-areas-2026.12.06.svg) for where the steps are
 - [F1](F1-departures-2026.12.06.svg) for where the folder says its statements differ from the papers
 - [F2](F2-index-2026.12.06.svg) to find a printed number in the Lean files
 - [T1](T1-trace-imports-2026.12.06.svg) for one path through the files, bottom to top
@@ -44,6 +47,8 @@ not read.
 | F2 | [The index by printed number](F2-index-2026.12.06.svg) | `docs/INDEX.md`: three tables that count its 744 items by kind and paper, by the first of `PaperDefs/`, `PaperDetails/`, `S/` and `Q/` that has a file for the item, and the files and names it writes under each; then all 744 items in six columns, each row with the item, the first declaration the document gives for it, linked to its line, and four marks for the places it has a file in; then the document beside the 322 compared propositions of the papers, with a table of the 33 it does not list. |
 | F3 | [The statements on explicit programs](F3-programs-2026.12.06.svg) | `proof/QLStatement/`: 564 files with 8,077 declarations. Above, five cards of quotations from the folder's README: its opening paragraph, with the lines of the folder's README and of the lakefile on it; the three items of "Three tiers"; the paragraph on the two parts of a statement and the paragraph above the table of "Lines". The README's table of lines, a row for each of its rows: each number it gives beside the count made again from the files (lines after the licence header, in how many files), by a rule the header states; a table of where that rule and the README's words part (files of `Lemmas/` or `Side/` in the main line, files outside them with the lemmas, texts no main file reaches, files under a folder `Text/` that are not counted texts); the README's column of named programs beside the files of `proof/QL/Named/`; and four other counts of its paragraph, with the libraries the folder imports. A table of the 44 files the README lists as the files of the main theorems: lines, declarations by keyword, definitions `: Prop`, `import` lines by library, the files each reaches, and the first paragraph of its head. A table of the 39 rows of "The forms of the clause", whole: the names, the files the README gives, the files the reader takes for them, how many of the names are declared there (121 of 122), and what the README says of the form. No arrows. |
 | F4 | [The cited works](F4-cited-2026.12.06.svg) | Above, two cards of quotations, the section "Keys of cited works" of `proof/QLStatement/README.md` and the bullet "Cited subroutines" of `docs/departures.md`, and a card on how the diagram reads a citation. The 20 folders of `proof/QL/Cited/`, a card each, five to a row, by name: files, lines of code, declarations and theorems; in quotation marks, the titles of its first three files; the `import` lines that name its files from outside it, by the folder of the importing file; the files of `proof/QLStatement/Cited/` it imports; how often the comments write its key and where. A card has a paper's colour where exactly one of `proof/QL/P01/` to `P04/` imports the folder directly. A table of the 35 files of `proof/QLStatement/Cited/`: lines, declarations, the `import` lines that name each by place, and the first paragraph of its head. Two tables of the 68 keys the comments of the Lean files write in square brackets, the most written first: times in brackets, files, times outside brackets, where by folder or library, the files and folders named with the key, and the README's note (a different key of the papers, or cited in proofs only). No arrows. |
+| F5 | [How the proof is written](F5-tactics-2026.12.06.svg) | The tactic steps of the 4,328 Lean files, counted from their text: 351,458 steps in 48,569 of 90,551 declarations, by the word that opens each. Two cards on how a step is counted, what is not counted, and what was counted by eye. A bar for each of 13 families, 12 of them the grouping of the `proof-posters` plugin with 37 words added here and one, `own`, the tactics the folder's own files declare. A card for each of the 12 with every word of it the files use and its steps. The 30 words used most, as bars. The 73 words of `own` in three tables, each with the keyword that declares it, the file and line of its first declaration, its steps and how often it is declared, and a card on what was read by eye of four words that are also names. The 385 `sorry` by Challenge file, with what the comparator configurations permit. The 45 words with the most steps that no family holds, and the 24 attributes written most. No cards as the manifest counts them, no arrows. |
+| F6 | [Where the tactics are](F6-tactic-areas-2026.12.06.svg) | The same count by place. A table of the 12 libraries of the lakefile, and of the one file in none: files, declarations, declarations with a tactic block, steps, and the share of the steps in each of nine families; a bar cut by family for each of the 5 libraries with a thousandth of the steps or more. The 28 of 87 folders one level down with the most steps, as bars and as mixes. The declarations with a tactic block by their steps, in nine ranges. The 24 declarations with the most steps, each linked to its line. The 385 theorems Comparator is given, by paper and tier: how many have a proof with no step, the steps of all, and the one with the most; and the 20 with the most steps, each with the proposition it states. No cards as the manifest counts them, no arrows. |
 | T1 | [The longest chain of imports](T1-trace-imports-2026.12.06.svg) | 105 files in rows of six, each card a file: its place on the chain, its title, the opening of the first paragraph of its head where it has one, its declarations by keyword, its lines of code, and how many other files of the folder it imports and is imported by. 104 arrows: B has the line `import A`. A table of the 14 folders the chain passes through, and a card on how the chain was chosen and what it does not show. |
 
 ## What the build checks
@@ -132,6 +137,17 @@ literal of the poster's module; `proof-posters.toml` lists their names.
 | The section "Keys of cited works" is two sentences of the form the reader expects; its differences and its works cited in proofs only, counted; the comments write each of those keys; the works cited in proofs only are written in `proof/QL/` alone | `COUNTS`; the rest raised, the first by the reader | F4; `src/lat.py`, `Proof.programs_readme` |
 | No Lean file writes a key the README gives as the papers'; the other documents of the folder that write one | raised; `ELSEWHERE` | F4 |
 | A sentence of the README's section and one of the bullet "Cited subroutines" | `SAID` | F4 |
+| `src/lean-tactics.json` hashes to `LEAN_TACTICS_SHA256`; its commit is the pin's; the hash it records of the files it was counted from is the hash of the 4,328 files read now; its libraries have the reader's files; each tactic word it says the folder declares stands in quotation marks in a `syntax`, `macro` or `elab` at the file and line it gives; the theorems it names are the 385 of the configurations, each at the file and line of the reader's declaration that proves it | raised by the reader | `src/lat.py`, `read_tactics` |
+| The totals of the count: files, declarations, declarations with a tactic block, steps, steps in a family and in none, the token `sorry` | `TOTALS` | F5 |
+| The steps of each of the 13 families, the largest first | `COUNTS` | F5 |
+| The twelve words with the most steps, in order | `TOP` | F5 |
+| The tactic words the folder's files declare: words, declarations, by keyword, the words that open a step and their steps; they are the words of the family `own` | `OWN`; the rest raised | F5 |
+| Every step of the families trust and left-in, by file and word; each is the `sorry` of a theorem of a Challenge file, as many as the configuration names, and the code of no other file holds the word | `FINDINGS`; the rest raised | F5 |
+| The count's figure for the declaration and the five theorems counted by eye, and for the four words read by eye | `EYE` | F5 |
+| The steps in each library; the libraries are the lakefile's; libraries and folders add up to the totals | `COUNTS`; the rest raised | F6 |
+| The declarations with a tactic block by their steps, in nine ranges; they add up | `HISTOGRAM` | F6 |
+| The three declarations with the most steps | `LONGEST` | F6 |
+| The compared theorems by paper and tier: theorems, proofs with no step, steps, and the one with the most | `NAMED` | F6 |
 | The sections of `docs/departures.md`, with the bullets and paragraphs of each | `SECTIONS` | F1 |
 | The code runs of the document, and the folder or file each names; the folder has it | `CODE` | F1 |
 | Each printed number a bullet writes is the number of exactly one item of the paper's index, and these are the items | `REFERS` | F1 |
@@ -199,6 +215,18 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
   work can be cited more often than F4 says. The counts in brackets of 5 of the 68 keys, and the 12 of `AR05`
   outside brackets, were read against the files by eye (`../PLAN.md`, Phase 4h); the others are the
   reader's.
+- The count of tactic steps on F5 and F6. `src/lean-tactics.json` is written by `tools/tactics.py` with
+  `count-tactics.py` of the `proof-posters` plugin (version 0.5.0, rule 2), which is not in this repository
+  and not in CI: the build checks the file against the source in the ways the table above lists, and does not
+  count again. The rule reads text and is wrong in the ways its docstring lists. Read by eye on 2026.12.06:
+  the declaration with the most steps, `QL.Pointer.steps_markC`, where the rule counts 189 and the eye 188;
+  six others where they agree (`../PLAN.md`, Phase 5); and every step of four words that are also names
+  (`fits`, `entry`, `powers`, `push`), of which 67 of 80 are the tactic. The other 48,562 declarations with a
+  tactic block were not. The 2,137 steps under words no family holds were read as a list of words, from the
+  most used down, and not one by one in the files. Whether a word the plugin's families hold is Lean's or
+  Mathlib's was not read. The tactics the folder declares are found by three keywords and a quoted word; one
+  declared another way is not found, and what a tactic expands to or runs is not read. A count of `sorry` in
+  the text is not a statement about axioms.
 - The index against the papers. F2 checks that a name the index lists is declared in the file it gives, not
   that the declaration is the paper's item, and not that the item is in the paper.
 - What a bullet of `docs/departures.md` is about. F1 finds the items whose printed numbers a bullet writes; 9
@@ -215,8 +243,11 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
 |---|---|
 | `gen-diagrams.py` | the generator: finds `src/d_*.py`, writes the posters and `manifest.json` |
 | `manifest.json` | each poster's file, title, counts and anchors: the registry of the links between posters |
-| `src/lat.py` | the reader of the folder: libraries, files, declarations, the README's tables, the compared theorems and their chains, `docs/INDEX.md`, `docs/departures.md` and `proof/QLStatement/README.md`, names, imports, the comments of a file and the keys of cited works in them |
-| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_r4_paper3.py`, `src/d_r5_paper2.py`, `src/d_r6_paper1.py`, `src/d_r7_machine.py`, `src/d_r8_details.py`, `src/d_r9_folders.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_f3_programs.py`, `src/d_f4_cited.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
+| `src/lat.py` | the reader of the folder: libraries, files, declarations, the README's tables, the compared theorems and their chains, `docs/INDEX.md`, `docs/departures.md` and `proof/QLStatement/README.md`, names, imports, the comments of a file and the keys of cited works in them; and `read_tactics`, the checked reading of `src/lean-tactics.json` |
+| `src/d_r1_compared.py`, `src/d_r2_tree.py`, `src/d_r3_paper4.py`, `src/d_r4_paper3.py`, `src/d_r5_paper2.py`, `src/d_r6_paper1.py`, `src/d_r7_machine.py`, `src/d_r8_details.py`, `src/d_r9_folders.py`, `src/d_f1_departures.py`, `src/d_f2_index.py`, `src/d_f3_programs.py`, `src/d_f4_cited.py`, `src/d_f5_tactics.py`, `src/d_f6_tactic_areas.py`, `src/d_t1_trace_imports.py` | the posters, each with its recorded expectations |
+| `src/lean-tactics.json` | the tactic steps of the folder's Lean files, counted from their text: a derived file, written by `../tools/tactics.py` and never by hand, pinned by `LEAN_TACTICS_SHA256` in `src/lat.py` |
+| `src/tactics.py` | what F5 and F6 share: the families' colours and the bars. Not a poster |
+| `../tools/tactics.py`, `../tools/tactic-families.toml`, `../tools/meta-tactics.json` | the tool that writes `src/lean-tactics.json` with the plugin's `count-tactics.py`; the families it sorts by, the plugin's with 37 words and the family `own` added; and the commit, rule, script hash and families hash it must find before it counts |
 | `src/paper.py` | the drawing and the checks R3, R4 and R5 share: a paper's start file, statement by statement. Not a poster; a poster's module hands it its records |
 | `src/lib.py`, `src/cards.py`, `src/metrics.py`, `src/fonts/` | the drawing library, from riemann-diagrams by way of grh-lean-diagrams |
 | `TEXT.md` | whose words are on a poster |

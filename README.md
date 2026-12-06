@@ -2,16 +2,18 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-fourteen generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+sixteen generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
 each of the four papers states, three of them declaration by declaration and the largest file by file, the
 machine the statements count steps of and the 63 theorems that hold it against textbook notions, the 190
-further statements of the papers, the 36 folders of the proofs, the statements on explicit programs with their README's count of lines made again, the cited works, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
+further statements of the papers, the 36 folders of the proofs, the statements on explicit programs with their README's count of lines made again, the cited works, the tactic steps of the Lean source by family and by word and where in the folder they are, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
 and the longest chain of imports. More are planned ([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
 not run. The posters are read from the folder at one pinned commit, `LATTICES_COMMIT` = `6bb031d7ec`: its Lean
 files, as text, and the documents beside them, `README.md`, `lakefile.toml`, the three `comparator-*.json`,
-`docs/INDEX.md` and `docs/departures.md`. A declaration is found by its keyword and an import by its `import`
+`docs/INDEX.md` and `docs/departures.md`. Two posters, F5 and F6, read one derived file,
+`diagrams/src/lean-tactics.json`, counted from the text of the same Lean files by `tools/tactics.py` and pinned
+by its hash. A declaration is found by its keyword and an import by its `import`
 line; the build fails when the files no longer say what a poster draws
 ([diagrams/README.md](diagrams/README.md)).
 
@@ -78,6 +80,15 @@ Open them on their own and zoom in.
   comments of the Lean files write in square brackets, 839 times, each with where it is written and what the
   README of `proof/QLStatement/` says of it. The bibliographies are in the papers, which are not read: no key
   is set beside a work but in the folder's own words, and the works are not linked.
+- [How the proof is written](diagrams/F5-tactics-2026.12.06.svg): the 351,458 tactic steps of the 4,328 Lean
+  files, counted from the text by the word that opens each, in 13 families: the steps of each family, each
+  family's words, the 30 words used most, the 73 tactics the folder's own files declare (12,090 steps), the
+  385 `sorry`, all in `Challenge/`, and the 45 words with the most steps that no family holds. Nothing was
+  elaborated: a count is of words as written.
+- [Where the tactics are](diagrams/F6-tactic-areas-2026.12.06.svg): the same steps by library and by folder
+  (94.1% in the library `QL`, 25.7% in `proof/QL/P01`), each with its mix of families; how many steps a
+  declaration's tactic block runs to; the 24 declarations with the most; and the 385 theorems Comparator is
+  given, of which 192 have a proof with no step.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the
@@ -103,6 +114,8 @@ Open them on their own and zoom in.
 - That `docs/departures.md` is complete. F1 draws the list the folder keeps; a difference the list does not
   have is on no poster.
 - What a file takes from a file it imports. An `import` line says that it may use it.
+- What a tactic did, or how hard a step is. F5 and F6 count the words that open tactic steps in the text, by
+  a lexical rule that is wrong in the ways its own description lists; a tactic run inside another is not seen.
 
 ## Building
 
@@ -119,6 +132,11 @@ uv run python diagrams/gen-diagrams.py
 Any WARNING or ERROR is a failure. An exit of 1 with a line that begins NOTE means a poster's anchors moved and
 the links of the others have to follow: run it again. A run reads 4,328 Lean files and took about 7 seconds
 for the first six posters where they were first built.
+
+F5 and F6 read `diagrams/src/lean-tactics.json`. `tools/tactics.py` writes it from the same checkout with
+`count-tactics.py` of the `proof-posters` plugin, which is not in this repository; the build reads the file and
+checks its hash, its commit, the hash of the files it was counted from and what it says of them, and does not
+count again. The script's head says how to run it.
 
 CI regenerates the posters from the pinned source on every push to `main` and every pull request, and fails on
 a WARNING, an ERROR or a byte that differs from the committed posters

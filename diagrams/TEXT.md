@@ -107,6 +107,9 @@ files'.
   and the first two bullets of "Read: this diagram".
 - On R9: every bullet of a card but the titles in quotation marks, the pill "level n", and the whole table of
   band 3.
+- On F5 and F6: every count of steps, declarations and files, every share, every bar, and the lists of words,
+  libraries, folders, declarations and theorems. They are read from `src/lean-tactics.json`, which is counted
+  from the source; the proposition a theorem of F6's last table states is the reader's.
 - On F4: every bullet of a folder's card but the titles; the table of band 3 but for its last column; the
   tables of band 4 but for the README's note; the counts of the header of each band.
 - On F3: every column headed "counted" and the whole table of where the rule and the README part, in band 2;
@@ -130,6 +133,10 @@ files'.
 
 Framing: titles, subtitles, band headings and the paragraph under each, legends, the "Sources" and "State drawn"
 lines, and the caveats that no Lean was built, that Comparator was not run, and that the papers are not read.
+
+On F5, the first sentence of a family's card, after "The grouping says", is the sentence of
+`tools/tactic-families.toml` for the family: the `proof-posters` plugin's for 12 of the 13 families, this
+repository's for `own`. It is neither the folder's words nor a fact about Lean.
 
 Interpretations, each computed or behind a check that fails the build when the data stops supporting it:
 
@@ -198,6 +205,11 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F4 | band 4: 14 keys are also written outside brackets, 383 times, `LS19` 204 times against 3; `BHMT02` and `LS17` stand in no bracket; `P01` to `P04` are not counted | `UNBRACKETED`; a check that raises |
 | F4 | band 4: 19 keys have a folder; the three most written without one; 16 keys written once; each of the 13 is written, and no Lean file writes a papers' key; `docs/departures.md` writes `RSD24` where the Lean files write `RS24`; the 4 are written in `proof/QL/` alone, and so are 26 other keys | computed; `ELSEWHERE`; three checks that raise |
 | F4 | band 4: "by its first sentence they would be keys of the papers' bibliographies, which the diagram cannot check" | the diagram's reading of the README's first sentence; not checked |
+| F5 | "The source in numbers": the declaration with the most steps has 189 by the rule and 188 by eye; five theorems where the two agree | `EYE`; the 188 and the agreement are the eye's, recorded when the diagram was written |
+| F5 | band 5, "Read with care": 73 words in 77 declarations, 57 of which open a step; of the steps of `fits`, `entry`, `powers` and `push`, 10, 2, 42 and 13 are the tactic | `OWN`; `EYE` for the four totals, the eye for the four parts |
+| F5 | "What was found": every `sorry` is the proof of a theorem of a Challenge file; no search was left in | `FINDINGS`, `TOTALS`; checks that the three files have as many theorems and that the code of no other file holds the word |
+| F6 | the subtitle and "The folder in numbers": where the steps are | `COUNTS`; every number is computed |
+| F6 | "Read with care": a compared theorem is short as text; 192 of the 385 have no step | `NAMED`; computed from it |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -271,6 +283,16 @@ Interpretations, each computed or behind a check that fails the build when the d
   `Quantum/`" are not this order, and the diagram sorts no folder into the README's groups. The colours are
   the diagram's: a paper's folder in the paper's colour, the two with compared theorems, the others the README
   names, the rest.
+- **A tactic step** on F5 and F6 is a word where the counting rule says a step starts. The source marks no
+  steps; the rule is `count-tactics.py`'s, by indentation and a few tokens, and it is wrong in the ways its
+  docstring lists.
+- **A family** is a grouping of tactic words that neither Lean nor the folder makes. Each family's sentence is
+  the `proof-posters` plugin's, shown as the grouping's own words; the words added here are in
+  `tools/tactic-families.toml`, and F5 names them. The family `own` is this repository's and of another kind:
+  its words are those a file of the folder declares as a tactic, as `tools/tactics.py` reads the declarations,
+  and its sentence is this repository's.
+- **A folder on F6** is the first folder under a library's own, and a library is the reader's: the library of
+  the lakefile whose folder a file is in. A file's steps are where its text is.
 - **A citation on F4** is the diagram's reading: a key in square brackets in a comment of a Lean file
   (`File.citations` in `src/lat.py`). A word of the shape of a key outside brackets (`File.mentions`) is
   counted in a column of its own and is not called a citation: `Reg09` is a namespace of the folder as well as
@@ -297,7 +319,8 @@ Interpretations, each computed or behind a check that fails the build when the d
 
 ## 6. What is not used
 
-The four papers. The bodies of proofs beyond the names in them, and the comments inside proofs. Of
+The four papers. The bodies of proofs beyond the names in them and, for F5 and F6, the words that open their
+tactic steps; the comments inside proofs. Of
 `docs/INDEX.md`, the files and names are read; the dots it writes for the further declarations of a file are
 not followed, so which declarations they stand for is on no poster. Of `proof/QLStatement/README.md`, F3 and F4 read the sections named in section 2; its section "What time and
 memory mean", three paragraphs before its first section and three of "Three tiers" are on no poster. `PaperDefs/README.md` and the other READMEs inside the folder are read by no poster yet. `.github/` of the repository, with the Comparator and nanoda

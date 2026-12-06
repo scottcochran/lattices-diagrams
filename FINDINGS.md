@@ -374,6 +374,52 @@ contributions.
     README's first sentence those are keys of the papers' bibliographies that the statements do not write;
     F4 cannot tell, since the bibliographies are in the PDFs. F4: `COUNTS`, `KEYS`.
 
+## How the proofs are written
+
+Counted from the text of the 4,328 Lean files by rule 2 of `count-tactics.py` (the `proof-posters` plugin,
+version 0.5.0): a step is the word that opens it. Nothing was elaborated, and the rule misreads in the ways its
+docstring lists.
+
+60. **351,458 tactic steps, in 48,569 of the rule's 90,551 declarations.** 53.6% of the declarations have a
+    tactic block, with 7 steps each on average, rounded down. 349,321 steps (99.3%) are under a word some
+    family holds; 2,137 are under 1,041 words none does, fields and names among them. The family of the
+    proof's skeleton holds 52.8% (`have` 62,256 steps, `exact` 35,299, `obtain` 25,262), simp 12.9%, rewriting
+    11.7%, order 9.1% (`omega` 13,113). The rule counts 1,251 more declarations than the reader of the other
+    posters (89,300): it also counts `example`, `opaque` and `axiom`, and was not set beside the reader name
+    by name. F5: `TOTALS`, `COUNTS`, `TOP`.
+61. **The folder declares 73 tactics of its own, and they open 12,090 steps.** 77 declarations with `syntax`,
+    `macro` or `elab` whose category is `tactic`, the first of each word in 5 libraries: 56 in `QL`, 12 in
+    `Crypto`, 3 in `CryptoConsistency`, 1 each in `CryptoMeta` and `QLMeta`. 57 of the 73 open a step
+    somewhere; they are 3.4% of the steps and stand in 14.4% of the declarations with a tactic block. `poly`
+    (5,801 steps, the eleventh most used word of the folder) and `logs` (3,068) hold 73.3% of them. 16 open
+    no step where the rule looks, which does not say they are unused. F5: `OWN`, `TOP`.
+62. **Every `sorry` is the proof of a Challenge theorem, and no search was left in.** The rule finds 385 steps
+    of the family trust, all `sorry`: 63, 185 and 137 in the three Challenge files, one in each theorem, as
+    many as the configurations name; the token occurs 385 times in the folder and in the code of no other
+    file, as R1 found by lines (3). `admit` and `native_decide` are never written, nor are `exact?`, `apply?`,
+    `rw?`, `simp?`, `simp_all?`, `aesop?`, `hint` or `show_term`. This is a count of words; what axioms a
+    proof rests on is known only from a build. F5: `FINDINGS`, `TOTALS`.
+63. **Where the rule and the eye were set beside each other, they differ by one step in 189, and by 13 in 80
+    for words that are also names.** The declaration with the most steps, `QL.Pointer.steps_markC`, has 189 by
+    the rule and 188 by eye: the rule takes the name `steps_flag`, which opens a continued line of a term, for
+    a step. Six others agree (41, 14, 8, 7, 5 and none). A word that is a tactic and also a name is counted
+    wherever a step is due: of the 17 steps of `fits`, 10 are the tactic; of the 5 of `entry`, 2; of the 43 of
+    `powers`, 42; of the 15 of `push`, 13 are `push Not`. The other words were not read so. F5: `EYE`.
+64. **94.1% of the steps are in the library of the proofs, and a quarter in one folder.** `QL` has 331,045
+    steps in 3,188 files; `proof/QL/P01`, 590 files, has 90,661 (25.7%), `proof/QL/Quantum` 47,085 (13.3%).
+    `Crypto` has 14,259 (4.0%), `CryptoConsistency` 4,417, `QLStatement` 1,058 in 565 files. Four of
+    the five libraries the lakefile marks Trusted, `CryptoDefs`, `ConsistencyDefs`, `PaperDefs` and
+    `PaperDetails`, hold 178 steps in 49 of their 2,483 declarations: they are definitions with few proofs in
+    them. F6: `COUNTS`.
+65. **Half of the declarations with a tactic block have fewer than 8 steps; 50 have 64 or more.** 8,816 have
+    one step. The three with the most, 189, 165 and 125 steps, are in one file,
+    `proof/QL/Host/Heap/Collect.lean`. A long tactic block is a long text; the count says nothing of how hard
+    a proof is. F6: `HISTOGRAM`, `LONGEST`.
+66. **Half of the 385 compared theorems have a proof with no step.** 192 are written as terms, 48 of the
+    machine's 63 among them; the 385 proofs hold 2,096 steps, 0.5% of the folder's. The one with the most is
+    `QL.P01.corollary_36_5`, 68 steps. Each of the 385 is, by the rule's naming, a declaration at the file and
+    line where the reader finds the theorem that proves it. What a proof names was not followed. F6: `NAMED`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
@@ -386,4 +432,7 @@ papers beyond R3 to R6, the counts of R1, the index and the list of differences;
 `proof/QL/` proves which statement of `proof/QLStatement/`; the 520 files of that folder outside the README's
 list of 44, one by one; what a form of the clause says in Lean; the README's section on time and memory;
 what work a key of F4 stands for, whether it is a key of a paper's bibliography, and where the work is to be
-found; what a folder of `proof/QL/Cited/` proves of its work, file by file.
+found; what a folder of `proof/QL/Cited/` proves of its work, file by file; what any of the folder's 73 tactics
+does, and which of them run others; what a tactic step did; which of the 1,041 words no family holds are
+tactics; which attributes are the folder's own; the tactic steps a compared theorem's proof reaches through the
+names it writes.

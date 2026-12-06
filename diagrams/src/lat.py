@@ -28,9 +28,12 @@ grh.py (Apache-2.0, same author); what is read with them is this repository's ow
   Proof.visible(path)    the files a file imports, directly or through others
   Proof.names(a, b)      whether the source text of declaration b names declaration a, as read here
   rich(md)               Markdown of the documents and docstrings to the drawing library's rich text
+  read_tactics()         lean-tactics.json, the tactic steps of the folder's Lean files counted from their text by
+                         tools/tactics.py, checked against LEAN_TACTICS_SHA256, the pin and the files read here
 """
 import collections
 import functools
+import hashlib
 import json
 import os
 import pathlib
@@ -48,6 +51,11 @@ CHECKOUT = pathlib.Path(os.environ.get("FORMAL_MATH") or ROOT.parent / "formal-m
 # out at exactly this (.github/workflows/posters.yml). The repository holds other projects; the posters read the
 # folder FOLDER alone.
 LATTICES_COMMIT = "6bb031d7ec"
+
+# diagrams/src/lean-tactics.json, which F5 and F6 read: the tactic steps of the folder's Lean files, counted from
+# their text by tools/tactics.py with the proof-posters plugin's count-tactics.py. The build fails if the file no
+# longer hashes to this, so that a recount is read before the posters are redrawn from it.
+LEAN_TACTICS_SHA256 = "91d3e24946a3b5e9fc64e9c43984b2674d3fc20b2583bfe047ab8ae8175a9096"
 REPO = "anthropics/formal-math"
 REPO_URL = "https://github.com/" + REPO
 FOLDER = "lattices"
@@ -1106,3 +1114,56 @@ class Proof:
 @functools.lru_cache(maxsize=None)
 def load():
     return Proof()
+
+
+_TACTIC_DECL = re.compile(r"\s*(?:@\[[^\]]*\]\s*)?(?:(?:local|scoped|private)\s+)*(syntax|macro|elab)\b")
+
+
+@functools.lru_cache(maxsize=None)
+def read_tactics():
+    """lean-tactics.json, checked. Its hash is LEAN_TACTICS_SHA256. Its commit is the pin's. The hash it records of
+    the files it was counted from is the hash of the `.lean` files the checkout holds now, computed here the same
+    way, so the counts are of the bytes the other posters read. Its libraries, with the files of each, are the
+    reader's. Each tactic word it says the folder declares stands in quotation marks in a `syntax`, `macro` or
+    `elab` that opens at the file and line it gives. And the theorems it names are the theorems Comparator is
+    given, in the reader's order, each at the file and line of the reader's declaration that proves it.
+    tools/tactics.py writes the file and says what it holds. What the build cannot check without the plugin is the
+    count itself."""
+    p = load()
+    raw = (pathlib.Path(__file__).parent / "lean-tactics.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != LEAN_TACTICS_SHA256:
+        raise ValueError(f"src/lean-tactics.json hashes to {digest[:12]}…, not {LEAN_TACTICS_SHA256[:12]}…: read "
+                         "what changed, bring F5 and F6 up to date, and update LEAN_TACTICS_SHA256")
+    t = json.loads(raw)
+    if t["commit"] != p.full:
+        raise ValueError(f"src/lean-tactics.json was counted at {t['commit'][:10]}, the posters are drawn from "
+                         f"{p.commit}: change tools/meta-tactics.json and run tools/tactics.py")
+    h = hashlib.sha256()
+    for path in sorted(p.files):
+        one = hashlib.sha256((p.dir / (path + ".lean")).read_bytes()).hexdigest()
+        h.update(f"{one}  {FOLDER}/{path}.lean\n".encode())
+    if h.hexdigest() != t["files_sha256"] or len(p.files) != t["totals"]["files"]:
+        raise ValueError(f"src/lean-tactics.json was counted from other `.lean` files than {FOLDER}/ holds now "
+                         f"({t['totals']['files']} files then, {len(p.files)} now): run tools/tactics.py")
+    here = collections.Counter(f.library or "(no library)" for f in p.files.values())
+    there = {k: a["files"] for k, a in t["areas"].items()}
+    if there != dict(here):
+        raise ValueError("src/lean-tactics.json and the reader give the libraries different files: "
+                         f"{sorted(set(there.items()) ^ set(here.items()))[:6]}")
+    for o in t["own"]:
+        f = p.files.get(o["file"][:-len(".lean")])
+        head = "\n".join(f.raw[o["line"] - 1:o["line"] + 5]) if f else ""
+        m = _TACTIC_DECL.match(head)
+        if not m or m.group(1) != o["how"] or not re.search(r'"\s*' + re.escape(o["word"]) + r'\s*"', head):
+            raise ValueError(f"src/lean-tactics.json says {o['file']}:{o['line']} declares the tactic "
+                             f"`{o['word']}` with `{o['how']}`; the reader does not find it there")
+    if [x["name"] for x in t["named"]] != list(p.statements):
+        raise ValueError("src/lean-tactics.json names other theorems than the comparator configurations do now: "
+                         "run tools/tactics.py")
+    for x in t["named"]:
+        d = p.statements[x["name"]]["proof"]
+        if x.get("absent") or (x["file"], x["line"]) != (d.file + ".lean", d.line):
+            raise ValueError(f"src/lean-tactics.json has {x['name']} at {x['file']}:{x.get('line')}, the reader "
+                             f"at {d.file}.lean:{d.line}")
+    return t

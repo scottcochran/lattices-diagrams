@@ -34,7 +34,7 @@ expected_names = ["EXPECTED", "PLACE", "EXAMPLE", "COUNTS", "CONFIGS", "AXIOMS",
                   "TIERS", "NOT_STATED", "N_NAMES", "FILES", "LISTED", "COLUMNS", "REFERS", "CODE", "N_DETAILED",
                   "NOT_FORMALIZED", "PATH", "AMONG", "ELSEWHERE", "NAMED", "N_DOTTED",
                   "UNPAIRED", "CYCLE", "LINES", "FORMS", "NOT_FOUND", "PROGRAMS",
-                  "KEYS", "UNBRACKETED"]
+                  "KEYS", "UNBRACKETED", "TOTALS", "TOP", "OWN", "FINDINGS", "EYE", "HISTOGRAM", "LONGEST"]
 # The expected_names whose change makes a release MINOR (PLAN.md, Phase 3): the arrows and the chain. A change
 # to the others is reported, and is PATCH unless something else moved.
 minor_names = ["EXPECTED", "PATH"]
@@ -49,6 +49,14 @@ repo = "anthropics/formal-math"
 checkout_env = "FORMAL_MATH"          # the top of the checkout, the directory that holds lattices/
 checkout_default = "../formal-math"
 watch = ".github/workflows/sources.yml, daily: tools/check-pin.py fails when the tree lattices/ at the head of the repository's default branch is not the tree at the pin; a commit for another project of the repository does not fail it"
+
+# A derived file, which F5 and F6 read: the tactic steps of the folder's Lean files, counted by tools/tactics.py with
+# the plugin's count-tactics.py. The meta file records the commit, the rule's number, the script's hash and the
+# families file's hash it was counted with.
+[[pins.derived]]
+name = "LEAN_TACTICS_SHA256"
+file = "diagrams/src/lean-tactics.json"
+meta = "tools/meta-tactics.json"
 
 [links]
 # For linking-posters' check-links.py. A code run that names a card links to it, on the same poster or, through the
