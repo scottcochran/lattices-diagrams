@@ -2,7 +2,7 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R8
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9
 are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
@@ -300,7 +300,8 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
   `Challenge/Machine.lean` that tie it to Turing machines and circuits. Built as R7 (Phase 4d, below), with
   the 6 files of `ConsistencyDefs/`, which hold the textbook notions the theorems are stated against.
 - **The folders of `proof/QL/`**, as grh-lean-diagrams' R8 to R11 draw sections: one poster with 36 cards and a
-  table of imports first; a folder from the inside where one turns out to matter. `P01` has 590 files.
+  table of imports first; a folder from the inside where one turns out to matter. `P01` has 590 files. The first is built as R9
+  (Phase 4f, below); no folder is drawn from the inside.
 - **The cited works.** The 20 folders of `proof/QL/Cited/`, the keys and their differences listed in
   `proof/QLStatement/README.md`, and which papers' statements import each. Then links to the works with
   `proof-posters:linking-papers` and `diagrams/src/papers.toml`. The bibliographies are in the PDFs, so the
@@ -451,6 +452,29 @@ looked at in the light and the dark theme.
   a statement nor a theorem; the `import` lines among the 170 files; which further statement is a step toward
   which main theorem, which the heads of the start files say in words for paper 1 and no file says in names.
 - No character of R8 was outside the fonts.
+
+**Phase 4f, done 2026.12.06.** R9, the proofs by folder, at the same pin: 3400 × 4,818 pixels, 38 cards and no
+arrows, with the eleven earlier posters built again. The generator exits 0 with no WARNING, ERROR or NOTE. By
+hand at plugin version 0.5.0: `check-expectations.py`, 95 expectations under 42 of 42 names, all literals;
+`determinism.py`, 13 files byte-identical over 2 rounds; `check-links.py`, 3,666 links, 3,336 to the source at
+the pin, 129 within a poster, 201 to another poster. R9 was rendered with Chromium and looked at in the light and
+the dark theme.
+
+- **No arrows.** 388 pairs of folders have `import` lines. The relation is drawn as one table with a row and a
+  column for each folder, in the order of the cards, so that every number but those of the one cycle is left of
+  the diagonal. `IMPORTS` records all 423 numbers, the 35 of the diagonal included, and `OUTSIDE` the lines out of
+  `proof/QL/`; both were written by a script from the reader and are compared whole.
+- **A level is the diagram's**, computed from `IMPORTS` and compared with `PLACE`. `CYCLE` records the two
+  folders that import each other (`FINDINGS.md`, 45).
+- **A card quotes titles**: of the three files of the folder that the most files of other folders import. 3,167
+  of the 3,187 files have a title; no document describes a folder.
+- **`HOME_ORDER` has R9 before R1 and R2**, so a code run `proof/QL/Papers/` on another poster links to R9's
+  card. The bytes of F1, R1, R2 and T1 changed in their links alone.
+- **Read against the files otherwise than by the reader:** three numbers, with `grep` over the `import` lines
+  (24 lines of `Comb/` for `Tactic/`, 25 of `Minimal/` for `P01/`, 1 the other way). The rest of `IMPORTS` is the
+  reader's reading of `import` lines, which is exact.
+- **Not drawn:** a folder from the inside; the 3,187 files; the folders inside a folder (`P01/` has 60).
+- No character of R9 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

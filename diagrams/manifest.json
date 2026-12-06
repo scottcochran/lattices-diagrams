@@ -6,8 +6,8 @@
   "arrows": 0,
   "anchors": [],
   "links": 0,
-  "links_out": 47,
-  "links_ext": 1
+  "links_out": 48,
+  "links_ext": 0
  },
  "F2": {
   "file": "F2-index-2026.12.06.svg",
@@ -31,8 +31,8 @@
    "paper-4"
   ],
   "links": 0,
-  "links_out": 7,
-  "links_ext": 10
+  "links_out": 15,
+  "links_ext": 2
  },
  "R2": {
   "file": "R2-tree-2026.12.06.svg",
@@ -54,8 +54,8 @@
    "proof.QLStatement"
   ],
   "links": 55,
-  "links_out": 0,
-  "links_ext": 36
+  "links_out": 36,
+  "links_ext": 0
  },
  "R3": {
   "file": "R3-paper4-2026.12.06.svg",
@@ -283,6 +283,53 @@
   "links_out": 40,
   "links_ext": 4
  },
+ "R9": {
+  "file": "R9-folders-2026.12.06.svg",
+  "title": "The proofs by folder: the 36 folders of `proof/QL/`, in the order of their imports, and the `import` lines from folder to folder",
+  "cards": 38,
+  "arrows": 0,
+  "anchors": [
+   "proof.QL.Algebra",
+   "proof.QL.Algo",
+   "proof.QL.Analysis",
+   "proof.QL.Circuit",
+   "proof.QL.Cited",
+   "proof.QL.Close",
+   "proof.QL.Comb",
+   "proof.QL.Complexity",
+   "proof.QL.Consistency",
+   "proof.QL.Crypto",
+   "proof.QL.Data",
+   "proof.QL.Extract",
+   "proof.QL.Gauss",
+   "proof.QL.Given",
+   "proof.QL.Host",
+   "proof.QL.Ket",
+   "proof.QL.Lattice",
+   "proof.QL.LinAlg",
+   "proof.QL.Machine",
+   "proof.QL.Minimal",
+   "proof.QL.Named",
+   "proof.QL.Num",
+   "proof.QL.NumberField",
+   "proof.QL.P01",
+   "proof.QL.P02",
+   "proof.QL.P03",
+   "proof.QL.P04",
+   "proof.QL.Papers",
+   "proof.QL.Poly",
+   "proof.QL.Prob",
+   "proof.QL.Quantum",
+   "proof.QL.Run",
+   "proof.QL.Tactic",
+   "proof.QL.Text",
+   "proof.QL.Tree",
+   "proof.QL.Witness"
+  ],
+  "links": 0,
+  "links_out": 2,
+  "links_ext": 0
+ },
  "T1": {
   "file": "T1-trace-imports-2026.12.06.svg",
   "title": "The longest chain of imports, file by file: 105 files from `proof/Crypto/Util/ByRecursor` to `scripts/PrintAxioms.lean`",
@@ -396,7 +443,7 @@
    "scripts.PrintAxioms"
   ],
   "links": 0,
-  "links_out": 10,
-  "links_ext": 39
+  "links_out": 45,
+  "links_ext": 4
  }
 }

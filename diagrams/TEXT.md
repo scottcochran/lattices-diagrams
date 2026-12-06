@@ -36,6 +36,8 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The comment at the head of each of the four start files `PaperDetails/P01.lean` to `P04.lean`: the title where it has one, and every paragraph | R8, band 1, four cards | cards with the pill "quoted": the title and first paragraph in italics, the other paragraphs and items as bullets |
 | Every heading of level 2 that a further statement stands under, in the 11 files that hold them | R8, band 2, the fifth column of the right table; band 3, the third column | as written; "(no heading)" is the diagram's |
 | A docstring's first paragraph, for each of the 190 further statements | R8, band 3, the fifth column | a table cell; abridged at 400 characters with " …" |
+| The title of a file of `proof/QL/`: for each folder, of the three files that the most files of other folders import | R9, band 2, a card's last bullet | in quotation marks, after the file's name and the number of files |
+| The comment of the root file `proof/QL.lean`, whole but for the licence | R9, band 1, the second card | a card with the pill "quoted" |
 
 ## 2. Quoted from the documents
 
@@ -57,6 +59,8 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The row of "What is formalized" on `PaperDetails/`, and its row of "How the files are laid out" | `README.md` | R8, band 1, the first card |
 | The comment above the table of the library `PaperDetails` | `lakefile.toml` | R8, band 1, the first card, after "The lakefile"; its first word, in quotation marks, in the header of band 2 |
 | The printed numbers a further statement is listed under | `docs/INDEX.md` | R8, band 3, the column "Index"; band 4, the last column |
+| The row of "How the files are laid out" on `proof/QL/`, and the row of "What is formalized" that names it | `README.md` | R9, band 1, the first card |
+| The comment above the table of the library `QL` | `lakefile.toml` | R9, band 1, the second card; the subtitle, in quotation marks |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -87,6 +91,8 @@ files'.
   line and number of a theorem, the counts of names by file, the line of the proof), and the table of band 5.
 - On R8: both tables of band 2, the table of band 3 but for its headings and docstrings, the table of band 4,
   and the first two bullets of "Read: this diagram".
+- On R9: every bullet of a card but the titles in quotation marks, the pill "level n", and the whole table of
+  band 3.
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
   `src/lat.py`), on R3, R4 and R5 the heading of the file (`SECTIONS`), on R6 the file (`ACCENT` in its
   module), on R7 the library of the file (`LIB_ACCENT`) and, in band 4, the heading of level 2. The hues carry no meaning.
@@ -155,6 +161,11 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R8 | band 4: 53 of the 54 have a statement `X`; the other is listed in the index with `Proposition_23_1a`; no detailed form names its statement | `UNPAIRED`; computed from the index; a check that raises, on the reader's names |
 | R8 | "Read: this diagram": how many detailed forms have more lines than their statement, fewer, as many; which are one line that names one declaration; how many pairs the index lists under one item; the names summed | computed from the pairs; `NAMED` |
 | R8 | band 4: "each is written out again, or in one line through another definition" | the diagram's reading of the two columns of lines and the six one-line forms; not checked beyond them |
+| R9 | the subtitle: 3,187 files in 36 folders with 72,509 declarations, 60,394 of them theorems; the compared theorems in two folders; 388 pairs of folders and 8,697 lines | `FOLDERS`, `WHERE`, `IMPORTS`; a theorem is the keyword `theorem` or `lemma` in the text |
+| R9 | band 1: the README names 9 of the 36 folders and writes "one folder for each paper", taken for `P01/` to `P04/`; no document describes the other 23 | computed from the code runs of `SAID`; a check that the four folders exist; the last clause is of the documents the reader reads, the README, the lakefile and `docs/` |
+| R9 | band 2: a folder's level, and that `Minimal/` and `P01/` share one | `PLACE`, `CYCLE` |
+| R9 | band 3: every number off the diagonal is to its left but for the two folders of the cycle, with 25 lines one way and 1 the other | a check that raises; `IMPORTS` |
+| R9 | "Read: this diagram": the lowest and the highest folders, the folders most imported and importing most, the largest; the levels of the folders the README names; the lines for `proof/QLStatement/` and Mathlib | computed from `PLACE`, `IMPORTS`, `FOLDERS`, `OUTSIDE` |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -222,6 +233,12 @@ Interpretations, each computed or behind a check that fails the build when the d
   statements grouped by what they name and not in the file's order. On R5 the notions stand in six columns by
   subject, chosen so that the arrows into the statements are spread over the gutters; the subjects are the
   diagram's, not the file's headings.
+- **The order of R9's cards and of its table** is the diagram's: by level (`PLACE`), then by name. A level is
+  computed from the `import` lines and says only that a file of one folder has such a line for a file of
+  another, directly or through other folders; the README's ranges "`Tactic/` to `Lattice/`" and "`Tree/` to
+  `Quantum/`" are not this order, and the diagram sorts no folder into the README's groups. The colours are
+  the diagram's: a paper's folder in the paper's colour, the two with compared theorems, the others the README
+  names, the rest.
 - **The placing of R7's cards** is the diagram's (`PLACE`): a file below every file it imports, the files of
   `CryptoDefs/` to the left where a row has both.
 - **The placing of R6's cards** is the diagram's (`PLACE`): a file below every file it imports, the five parts

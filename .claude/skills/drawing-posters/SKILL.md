@@ -38,7 +38,9 @@ skill is how each of those is done here, with this repository's library, and the
     `WHERE`, `N_DOTTED`, `SAID` beside R6's records). Its names were read by eye, and the poster says which
     names the reader does not read (`p.after_dot`);
   - statements in tables alone, file by file, and pairs of statements set beside each other by name:
-    `d_r8_details.py` (`FOLDERS`, `FILES`, `UNPAIRED`). It has no arrows and five cards, all quoted.
+    `d_r8_details.py` (`FOLDERS`, `FILES`, `UNPAIRED`). It has no arrows and five cards, all quoted;
+  - units with too many relations for arrows, as a card each in the order of the relation and one table with
+    a row and a column for each: `d_r9_folders.py` (`PLACE` as levels, `IMPORTS`, `CYCLE`).
 
 ## The module
 

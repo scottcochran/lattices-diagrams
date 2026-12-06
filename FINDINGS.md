@@ -269,12 +269,39 @@ contributions.
     files by eye, and a count can be short (38). That a detailed form implies its statement is not checked by
     these posters. R8: `NAMED`, and two checks that raise.
 
+## The proofs, by folder
+
+44. **`proof/QL/` has 3,187 files in 36 folders, with 72,509 declarations, 60,394 of them `theorem` or
+    `lemma`.** `P01/` has 590 files and 18,285 declarations, `Quantum/` 340 and 9,725, `Lattice/` 172,
+    `P02/` 164, `P03/` 140, `Cited/` 137; `Complexity/` has 1 file and `Witness/` 4. No file is outside a
+    folder, and the root file `proof/QL.lean` has no `import` line. The theorems of the same names as the 322
+    compared statements are in `Papers/` (301) and `Named/` (21). R9: `FOLDERS`, `WHERE`.
+45. **The folders are in an order by their imports, but for two.** 388 pairs of folders have `import` lines,
+    8,697 lines in all, beside 6,657 among files of one folder. Put by level, a folder above every folder its
+    files import, there are 21 levels, from `Tactic/` (0), which imports no other folder, to `Named/` (20),
+    which imports 33 of the other 35. `Consistency/` and `Named/` are imported by none; `Comb/` and `Num/`
+    by 27 each. `Minimal/` and `P01/` import each other: 25 lines of `Minimal/` for files of `P01/`, and one
+    of `P01/`, in `P01/Lemmas/Masses.lean`, for `Minimal/Compression`. The files themselves are in no cycle,
+    as Lean requires. R9: `IMPORTS`, `PLACE`, `CYCLE`; the three counts of this line were also made with
+    `grep` over the `import` lines.
+46. **The README names 9 of the 36 folders, and its two ranges are not ranges of the import order.** It
+    writes "mathematics (`Tactic/` to `Lattice/`), computation (`Tree/` to `Quantum/`)". By level `Tactic/` is
+    at 0 and `Lattice/` at 9, `Tree/` at 3 and `Quantum/` at 15: the two ranges overlap in levels 3 to 9, and
+    no document of the folder lists the folders of either. `Algo/` is at 14, `Crypto/` at 13, `Cited/` at 16,
+    the papers' folders at 17 and 18, `Papers/` at 19. R9 sorts no folder into the README's groups. R9:
+    `SAID`, `PLACE`.
+47. **The proofs import the statements on explicit programs in 1,368 lines and Mathlib in 1,141.** `P01/` has
+    382 of the lines for `proof/QLStatement/`, `Consistency/` 171, `Papers/` 154, `Quantum/` 105. `Machine/`
+    (108), `Quantum/` (95) and `Host/` (66) have most of the lines for `proof/Crypto/`, the library on the
+    machine. `Papers/` has 86 lines for `PaperDetails/` and 27 for `PaperDefs/`. R9: `OUTSIDE`.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
 item of the index is the paper's item of that number; whether any of this survives a build; what the 350
 declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; what the 186 declarations of the machine's 13 files name; whether a theorem of
 `Challenge/Machine.lean` says what a textbook says; what a detailed form adds to its statement, text beside
-text; what the 1,248 declarations of `PaperDetails/` that are neither a statement nor a theorem define; anything about the
+text; what the 1,248 declarations of `PaperDetails/` that are neither a statement nor a theorem define; what a
+folder of `proof/QL/` is for, beyond the titles of its files, and any folder from the inside; anything about the
 papers beyond R3 to R6, the counts of R1, the index and the list of differences; anything about
 `proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.
