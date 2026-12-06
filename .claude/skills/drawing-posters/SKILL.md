@@ -36,7 +36,9 @@ skill is how each of those is done here, with this repository's library, and the
     be so on the poster;
   - files of definitions with the theorems stated on them, heading by heading: `d_r7_machine.py` (`KINDS`,
     `WHERE`, `N_DOTTED`, `SAID` beside R6's records). Its names were read by eye, and the poster says which
-    names the reader does not read (`p.after_dot`).
+    names the reader does not read (`p.after_dot`);
+  - statements in tables alone, file by file, and pairs of statements set beside each other by name:
+    `d_r8_details.py` (`FOLDERS`, `FILES`, `UNPAIRED`). It has no arrows and five cards, all quoted.
 
 ## The module
 

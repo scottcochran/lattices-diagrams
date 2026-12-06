@@ -229,11 +229,52 @@ contributions.
     circuit, `.compute`, `.start`, and `.classical`, `.Uses`, `.result` on `(H.plug A)`. What these would add
     to the counts of 36 was not counted. R7: `N_DOTTED`; R6: `NAMED`.
 
+## The further statements
+
+39. **`PaperDetails/` has 170 files with 1,455 declarations, and 11 of the files hold the 190 further
+    statements.** By the folder under it: `Common/` 86 files and 439 declarations, `P01/` 50 and 564, `P02/` 11
+    and 112, `P03/` 14 and 111, `P04/` 8 and 229, each `P0n/` with its start file `P0n.lean`; the root file
+    declares nothing. The statements are in six files of paper 1 (12, 32, 15, 10, 33 and 2), two of paper 2 (34
+    and 1), one of paper 3 (35) and two of paper 4 (15 and 1). The Challenge files take them file by file and
+    keep each file's order. R8: `FOLDERS`, `FILES`, `COUNTS`, and a check that raises.
+40. **The library the lakefile calls "Trusted: further statements of the papers" holds 17 theorems.** 16 are
+    in seven files of `PaperDetails/Common/` (`Saturated` 5, `Places` 3, `Exterior`, `Metrics` and
+    `ResidueSpaces` 2 each, `NumberFieldLattices` and `Ring` 1 each) and 1 in `PaperDetails/P01/Conjugation`.
+    None has `sorry` in its text; whether Lean accepts them was not checked. The other 1,438 declarations are
+    1,188 `def`, 120 `abbrev`, 81 `structure`, 28 `instance`, 12 `inductive` and 9 `class`. `CryptoDefs/` and
+    `ConsistencyDefs/`, which the lakefile also calls trusted, hold no theorem (33). R8: `KINDS`.
+41. **`docs/INDEX.md` lists 175 of the 190 under a printed number**: 96 of 104, 33 of 35, 31 of 35 and 15 of
+    16. The 15 it does not: of paper 1 `Abstract_moduleSIS_detailed`, `Abstract_conjecturesImplyBounds`,
+    `Statement_searchBoundFails`, `Statement_distinguishingBoundFails`, `Statement_randomCodes`,
+    `Statement_invariantsAreGenus`, `UnitVectorsTheorem` and `SummandsTheorem`; of paper 2 `Remark_B_converse`
+    and `Abstract_random_lattices_detailed`; of paper 3 `Elliptical_noise`, `Abstract_converse_detailed`,
+    `Reduction_in_the_same_rank` and `Abstract_exponents_linearInGates`; of paper 4 `Statement_toldNumber`.
+    The theorems of the same names are in `proof/QL/Papers/P01/` (92) and `proof/QL/Named/` (12) for paper 1,
+    and in files directly in `proof/QL/Papers/` for papers 2 to 4. R8: `INDEXED`, `WHERE`; the names are
+    computed and drawn in band 3, an empty cell of the column "Index".
+42. **54 further statements are named `X_detailed`, and 53 have a main statement `X` of the same paper.** 16,
+    18, 16 and 4 by paper. `QL.P02.Proposition_23_1_detailed` has none: paper 2's start file declares
+    `Proposition_23_1a`, and the index lists the two under "Theorem 18.1" and "Proposition 23.1". The head of
+    `PaperDetails/P02.lean` states the rule ("A statement `X_detailed` refines the statement `X` of
+    `PaperDefs/P02`"); the heads of `P01.lean` and `P03.lean` name detailed forms without it, and the pairing
+    on R8 is by name. The index lists 46 of the 53 pairs under an item that has both. R8: `UNPAIRED`, `SAID`.
+43. **No detailed form names its statement.** By the reader's names, the text of no `X_detailed` writes `X`:
+    each is written out again, or through another definition. 6 are one line that names one declaration
+    (`Theorem_C_detailed` of paper 1 is `∃ P V C radius, IsProgramOfTheoremC P V C radius`,
+    `PaperDetails/P01/PartTwo.lean:291`; five of paper 2, as `∃ C, ReducesToLWE C`, `PaperDetails/P02.lean:375`).
+    The detailed form has more lines than its statement in 29 pairs, fewer in 11, as many in 13. The texts of
+    the 53 statements name 456 declarations, counted pair by pair, those of the detailed forms 438, and 291 are
+    named by both texts of a pair. One further statement names another (`QL.P02.Theorem_19_6` names
+    `QL.P02.QuantumStep`) and none names a main statement. These are the reader's names, not read against the
+    files by eye, and a count can be short (38). That a detailed form implies its statement is not checked by
+    these posters. R8: `NAMED`, and two checks that raise.
+
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
 item of the index is the paper's item of that number; whether any of this survives a build; what the 350
 declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; what the 186 declarations of the machine's 13 files name; whether a theorem of
-`Challenge/Machine.lean` says what a textbook says; anything about the
+`Challenge/Machine.lean` says what a textbook says; what a detailed form adds to its statement, text beside
+text; what the 1,248 declarations of `PaperDetails/` that are neither a statement nor a theorem define; anything about the
 papers beyond R3 to R6, the counts of R1, the index and the list of differences; anything about
 `proof/QLStatement/`, the statements on explicit programs, beyond the names the index gives there.

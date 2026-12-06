@@ -2,10 +2,10 @@
 
 Diagrams of the Lean 4 formalization of four papers on lattice problems and lattice-based cryptography, in the
 folder [`lattices/`](https://github.com/anthropics/formal-math/tree/main/lattices) of anthropics/formal-math:
-ten generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
+eleven generated posters of what is compared with what, how the 4,328 Lean files are sorted into libraries, what
 each of the four papers states, three of them declaration by declaration and the largest file by file, the
-machine the statements count steps of and the 63 theorems that hold it against textbook notions, the folder's
-own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
+machine the statements count steps of and the 63 theorems that hold it against textbook notions, the 190
+further statements of the papers, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
 and the longest chain of imports. More are planned ([PLAN.md](PLAN.md)).
 
 No Lean is built to draw a poster, and the tool Comparator, which the folder's README calls its fuller check, is
@@ -57,6 +57,11 @@ Open them on their own and zoom in.
   declare 186 names and no theorem. A table of their headings with the declarations under each, and a table of
   the 63 theorems of `Challenge/Machine.lean`, heading by heading, each with its docstring, the declarations of
   the 13 files its text names, and the line of the theorem of the same name in the proofs.
+- [The further statements](diagrams/R8-details-2026.12.06.svg): the 190 propositions of `PaperDetails/` that
+  the Challenge files state beside the main theorems, file by file, each with its heading, its printed number
+  in the index, the first paragraph of its docstring and the chain under it; the folder's 170 files counted;
+  and the 54 statements named `X_detailed`, each beside the main statement `X`, with the lines and the names
+  of both.
 - [Where the statements differ](diagrams/F1-departures-2026.12.06.svg): the 20 bullets of `docs/departures.md`
   in its five sections, each quoted whole; under a bullet, each printed number it writes with the item of
   `docs/INDEX.md` that carries it and the declarations the index gives for the item; and the two remarks the

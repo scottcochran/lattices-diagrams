@@ -2,8 +2,8 @@
 
 Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1, F2 and T1, at
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
-workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4, R5,
-R6 and R7 are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
+workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R8
+are built. Everything else after Phase 3 is a plan, not a record. The table "The source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -293,7 +293,9 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
   times that, so paper 1 is drawn by part. All three are built (Phases 4a, 4b and 4c, below). R6 came out as
   a card for each of the nine files and one table of the 81 statements, not as statements inside the cards.
 - **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
-  `…_detailed` forms are to be read beside the statements they detail.
+  `…_detailed` forms are to be read beside the statements they detail. Built as one poster for the four
+  papers, R8 (Phase 4e, below): every statement a row, every `X_detailed` a row beside its `X` with counts of
+  both. The two texts of a pair side by side are not drawn.
 - **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
   `Challenge/Machine.lean` that tie it to Turing machines and circuits. Built as R7 (Phase 4d, below), with
   the 6 files of `ConsistencyDefs/`, which hold the textbook notions the theorems are stated against.
@@ -427,6 +429,28 @@ the dark theme.
   (the library on the machine) and of `proof/CryptoConsistency/` beyond the 5 that hold the theorems;
   `proof/QL/Consistency/`. **Not checked:** that a notion of `ConsistencyDefs/` is the textbook's.
 - No character of R7 was outside the fonts.
+
+**Phase 4e, done 2026.12.06.** R8, the further statements, at the same pin: 3400 × 12,623 pixels, 5 cards and
+no arrows, with the ten earlier posters built again; none of their bytes changed. The generator exits 0 with no
+WARNING, ERROR or NOTE. By hand at plugin version 0.5.0: `check-expectations.py`, 87 expectations under 41 of 41
+names, all literals; `determinism.py`, 12 files byte-identical over 2 rounds; `check-links.py`, 3,521 links,
+3,273 to the source at the pin, 129 within a poster, 119 to another poster. R8 was rendered with Chromium and
+looked at in the light and the dark theme.
+
+- **One poster, not four.** The 190 statements are rows of one table, grouped by file; a poster for each
+  paper would repeat the same four bands. The module is `d_r8_details.py`, with the records `FOLDERS`,
+  `KINDS`, `COUNTS`, `FILES`, `SECTIONS`, `INDEXED`, `WHERE`, `UNPAIRED`, `NAMED` and `SAID`.
+- **A pair is made by name**: `X_detailed` beside the main statement `X` of the same paper. 53 of 54 have one
+  (`FINDINGS.md`, 42). A statement of paper 2 or 3 or 4 in the column `X` links to its card on R5, R4 or R3;
+  paper 1's statements have no card and link to the source alone.
+- **Read by eye:** the six one-line detailed forms and `Corollary_9_9_detailed` beside `Corollary_9_9`, to see
+  that the lines and the names of band 4 are what the files have. **Not read by eye:** the counts of names of
+  the 53 pairs (`NAMED`), and the two sentences that rest on the reader's names: that no detailed form names
+  its statement, and that no further statement names a main one. The poster says so.
+- **Not drawn:** the texts of a pair side by side; the 1,248 declarations of `PaperDetails/` that are neither
+  a statement nor a theorem; the `import` lines among the 170 files; which further statement is a step toward
+  which main theorem, which the heads of the start files say in words for paper 1 and no file says in names.
+- No character of R8 was outside the fonts.
 
 ### Phase 5: how the proof is written
 

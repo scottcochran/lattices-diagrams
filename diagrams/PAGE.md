@@ -40,25 +40,26 @@ And on the three posters of Phase 1b, the same day and the same way:
 F1 and T1 are tinted cards, F2 a table whose every row is tinted; the three are four to six levels darker than
 `#eeeeee`, as R1 is.
 
-And on the four posters of Phase 4, the same day and the same way:
+And on the five posters of Phase 4, the same day and the same way:
 
-| | R4 | R5 | R6 | R7 |
-|---|---|---|---|---|
-| Pixels | 3400 × 11602 | 3400 × 11855 | 3400 × 6836 | 3400 × 8262 |
-| Page background | 30.5% of the pixels | 32.1% | 25.7% | 28.7% |
-| Content | 69.5% | 67.9% | 74.3% | 71.3% |
-| Mean relative luminance of the content | 0.8579 | 0.8510 | 0.8184 | 0.8297 |
-| As an sRGB grey | 238.4, 93.5% white, `#eeeeee` | 237.5, 93.1% white, `#eeeeee` | 233.4, 91.5% white, `#e9e9e9` | 234.9, 92.1% white, `#ebebeb` |
-| Mean sRGB value of the content, for comparison | 234.2, 91.8% white | 232.6, 91.2% white | 231.2, 90.7% white | 230.8, 90.5% white |
+| | R4 | R5 | R6 | R7 | R8 |
+|---|---|---|---|---|---|
+| Pixels | 3400 × 11602 | 3400 × 11855 | 3400 × 6836 | 3400 × 8262 | 3400 × 12623 |
+| Page background | 30.5% of the pixels | 32.1% | 25.7% | 28.7% | 14.7% |
+| Content | 69.5% | 67.9% | 74.3% | 71.3% | 85.3% |
+| Mean relative luminance of the content | 0.8579 | 0.8510 | 0.8184 | 0.8297 | 0.8261 |
+| As an sRGB grey | 238.4, 93.5% white, `#eeeeee` | 237.5, 93.1% white, `#eeeeee` | 233.4, 91.5% white, `#e9e9e9` | 234.9, 92.1% white, `#ebebeb` | 234.4, 91.9% white, `#eaeaea` |
+| Mean sRGB value of the content, for comparison | 234.2, 91.8% white | 232.6, 91.2% white | 231.2, 90.7% white | 230.8, 90.5% white | 232.4, 91.1% white |
 
 R4 and R5, drawn as R3 is, are at `#eeeeee`. R5 was measured again when a table of it lost a line (Phase 4d): it
 was 0.8507 and `#ededed` at 3400 × 11874, and the grey is 237.5 both times. R6 is a tinted table for nearly half
-of its height and is five levels darker, as F2 is. R7, two tinted tables under 14 cards, is three levels darker.
+of its height and is five levels darker, as F2 is. R7, two tinted tables under 14 cards, is three levels darker, and R8, tinted tables for nine tenths of its
+height, four.
 
 R2 and R3 are within three levels of `#eeeeee`. R1 is six levels darker: its band of the four papers is tinted
 cards with little white in them. That is more than the step or two riemann-diagrams' document expects between
 posters, and the page stays `#eeeeee` all the same: one number for the three sets of posters, which share a
-library and a palette. With five of the ten posters here at `#e8` to `#ea` and a sixth at `#eb`, a page a few levels darker would
+library and a palette. With six of the eleven posters here at `#e8` to `#ea` and a seventh at `#eb`, a page a few levels darker would
 match this set better; that is a change to weigh across the three repositories, and it was not made. The dark theme is as the library had it (`#12151b` behind panels of `#1a1e26`).
 
 These renders were made with Chromium, which reads the embedded fonts, and not with `tools/measure-page.py`,

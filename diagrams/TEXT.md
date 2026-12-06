@@ -33,6 +33,9 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | Every heading of the 13 files of `CryptoDefs/` and `ConsistencyDefs/` | R7, band 3, the first column | as written, a heading under another after " · "; a cell in parentheses is the diagram's |
 | The 5 headings of level 2 of `Challenge/Machine.lean`, its headings of level 3, and the sentence the file writes after a heading | R7, band 4, a group's line and the third column | the heading as written; the sentence in quotation marks |
 | A docstring's first paragraphs, for each of the 63 theorems of `Challenge/Machine.lean` | R7, band 4, the fourth column | a table cell; abridged at 420 characters with " …" |
+| The comment at the head of each of the four start files `PaperDetails/P01.lean` to `P04.lean`: the title where it has one, and every paragraph | R8, band 1, four cards | cards with the pill "quoted": the title and first paragraph in italics, the other paragraphs and items as bullets |
+| Every heading of level 2 that a further statement stands under, in the 11 files that hold them | R8, band 2, the fifth column of the right table; band 3, the third column | as written; "(no heading)" is the diagram's |
+| A docstring's first paragraph, for each of the 190 further statements | R8, band 3, the fifth column | a table cell; abridged at 400 characters with " …" |
 
 ## 2. Quoted from the documents
 
@@ -51,6 +54,9 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The row of "What is formalized" on the machine, and the rows of "How the files are laid out" on `CryptoDefs/`, `ConsistencyDefs/`, `proof/Crypto/` and `proof/CryptoConsistency/` | `README.md` | R7, band 1, the card "The README" |
 | The comment above the table of each of the libraries `CryptoDefs`, `ConsistencyDefs`, `Crypto` and `CryptoConsistency` | `lakefile.toml` | R7, band 1, the card "The lakefile's comments" |
 | The paragraph of "The machine", whole, and the bullet "Time." of "In all papers" | `docs/departures.md` | R7, band 1, the third card, the paragraph in italics |
+| The row of "What is formalized" on `PaperDetails/`, and its row of "How the files are laid out" | `README.md` | R8, band 1, the first card |
+| The comment above the table of the library `PaperDetails` | `lakefile.toml` | R8, band 1, the first card, after "The lakefile"; its first word, in quotation marks, in the header of band 2 |
+| The printed numbers a further statement is listed under | `docs/INDEX.md` | R8, band 3, the column "Index"; band 4, the last column |
 | Every bullet, whole, and the paragraphs of "The machine" and "Not formalized" | `docs/departures.md` | F1, a card each with the pill "quoted", the text in italics; a bullet of "In all papers" has its bold first word as the card's title |
 | The paragraph of "Not formalized, or formalized weaker than printed" | `README.md` | F1, band 3, a card with the pill "quoted" |
 | A paper's title | `README.md`, the table "The papers" | F1, band 2, the line above a paper's row |
@@ -79,6 +85,8 @@ files'.
 - On R7: every bullet of a file's card (declarations by keyword, lines, headings, imports, names), every arrow,
   the columns of band 3 but for its headings, the columns of band 4 but for its headings and docstrings (the
   line and number of a theorem, the counts of names by file, the line of the proof), and the table of band 5.
+- On R8: both tables of band 2, the table of band 3 but for its headings and docstrings, the table of band 4,
+  and the first two bullets of "Read: this diagram".
 - The colour of a card: on R1 the paper or the library, on R2 the library (`PAPER_ACCENT`, `LIB_ACCENT` in
   `src/lat.py`), on R3, R4 and R5 the heading of the file (`SECTIONS`), on R6 the file (`ACCENT` in its
   module), on R7 the library of the file (`LIB_ACCENT`) and, in band 4, the heading of level 2. The hues carry no meaning.
@@ -140,6 +148,13 @@ Interpretations, each computed or behind a check that fails the build when the d
 | R7 | band 4: each name counted is a declaration the theorem writes; a count can be short; 29 of the 63 write a name after a dot that follows no name | read by eye on 2026.12.06, not checked by the build; `N_DOTTED` |
 | R7 | band 5: 55 of the 186 declarations are written in the text of a theorem; the others are reached, if at all, through the definitions that are | computed from the names under `NAMED`; the second clause is not followed or checked |
 | R7 | "Read: this diagram" | every clause is one of the checks above, or says what was read by eye |
+| R8 | the subtitle: 190 further statements beside 132 main ones; 170 files with 1,455 declarations, 11 of them with the statements; 54 named `_detailed`, 53 with a main statement of the name before the ending | `COUNTS`, `FOLDERS`, `FILES`, `UNPAIRED`; the README's two counts |
+| R8 | band 2: the lakefile calls the library "Trusted", and 17 of its declarations are theorems, each with its proof in place and none with `sorry` | `KINDS`; a check that raises on `sorry`; "with its proof in place" is that the text has no `sorry`, not that the proof is accepted |
+| R8 | band 2: the Challenge files take the statements file by file in this order and, within a file, in the file's order | a check that raises |
+| R8 | band 3: the index lists 175 of the 190; one further statement names another, and none names a main statement of its paper | `INDEXED`; a check that raises, on the reader's names, not read by eye |
+| R8 | band 4: 53 of the 54 have a statement `X`; the other is listed in the index with `Proposition_23_1a`; no detailed form names its statement | `UNPAIRED`; computed from the index; a check that raises, on the reader's names |
+| R8 | "Read: this diagram": how many detailed forms have more lines than their statement, fewer, as many; which are one line that names one declaration; how many pairs the index lists under one item; the names summed | computed from the pairs; `NAMED` |
+| R8 | band 4: "each is written out again, or in one line through another definition" | the diagram's reading of the two columns of lines and the six one-line forms; not checked beyond them |
 | F1 | the subtitle: 20 bullets in 5 sections and 2 sections of one paragraph | `SECTIONS` |
 | F1 | a line under a bullet: "…`_detailed`: N compared propositions of paper n have a name that ends so, all in `PaperDetails`" | `N_DETAILED`, and a check that raises on one elsewhere |
 | F1 | "Not formalized": the two remarks are marked "not stated" by the index, and the index marks others so | `NOT_FORMALIZED`; the others are computed and named |
@@ -169,6 +184,11 @@ Interpretations, each computed or behind a check that fails the build when the d
   3 to 5** are inferred by the same reading, for the 63 theorems of `Challenge/Machine.lean`; they are recorded
   in `NAMED` and were read against the file by eye on 2026.12.06, theorem by theorem. A name is not followed
   into the definition it names.
+- **A pair on R8** is inferred from the names: `X_detailed` beside the main statement `X` of the same paper.
+  The head of `PaperDetails/P02.lean` states the rule for paper 2 ("A statement `X_detailed` refines the
+  statement `X` of `PaperDefs/P02`"); for papers 1, 3 and 4 the pairing is by name alone. **The counts of names
+  in R8's band 4** are inferred by the same reading of identifiers as R6's, recorded in `NAMED`, and were not
+  read against the files by eye. That a detailed form implies or refines its statement is not checked.
 - **The counts of names in R6's band 4** are
   inferred, by the same reading of identifiers, for every declaration of the eight files; they are recorded in
   `NAMED` and were not read against the files by eye. A name is counted once for a file however many of its

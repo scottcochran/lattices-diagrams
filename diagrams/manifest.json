@@ -273,6 +273,16 @@
   "links_out": 2,
   "links_ext": 0
  },
+ "R8": {
+  "file": "R8-details-2026.12.06.svg",
+  "title": "The further statements: the 190 propositions of `PaperDetails/`, paper by paper, and the 54 detailed forms beside their statements",
+  "cards": 5,
+  "arrows": 0,
+  "anchors": [],
+  "links": 0,
+  "links_out": 40,
+  "links_ext": 4
+ },
  "T1": {
   "file": "T1-trace-imports-2026.12.06.svg",
   "title": "The longest chain of imports, file by file: 105 files from `proof/Crypto/Util/ByRecursor` to `scripts/PrintAxioms.lean`",
