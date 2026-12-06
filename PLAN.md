@@ -287,7 +287,14 @@ writes the notes from the tag's message. Not tried: `pages-index.py`, which asks
 - **R4 to R6**, papers 3, 2 and 1 statement by statement: 19, 24 and 81 main statements. Paper 1 is one card
   for each of its five parts and for `Cases`, with the statements listed inside, unless 81 full cards prove
   readable. R3 is 3400 × 5500 pixels for 30 declarations; 81 statements with their notions would be several
-  times that, so paper 1 is drawn by part.
+  times that, so paper 1 is drawn by part. Counted for R4 on 2026.12.06, with the reader and not by eye:
+  `PaperDefs/P03.lean` has 51 declarations under 11 headings, the 19 propositions of the paper's main theorems
+  and 32 notions; the reader finds 74 names of one declaration in another's text, none from a statement to a
+  statement, and none at all in the text of `Theorem_C` and `Proposition_13_1`, which is to be read against
+  the file. Two notions, `criticalRank` and `hermiteExponent`, stand under the heading "Main theorems" among
+  the statements, so R3's check that every declaration under that heading is a statement does not carry over
+  as it is. R3's module is written for paper 4 (its wording names `Parameters` and its three groups of
+  statements); R4 needs its drawing code moved to a module both can call, with R3's bytes unchanged.
 - **The further statements**, 190 in `PaperDetails/`: counted on R1; a poster for each paper where the
   `…_detailed` forms are to be read beside the statements they detail.
 - **The machine.** `CryptoDefs/` (7 files, 1,035 lines) file by file, with the 63 theorems of
