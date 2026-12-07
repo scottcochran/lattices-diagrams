@@ -7,7 +7,8 @@ each of the four papers states, three of them declaration by declaration and the
 machine the statements count steps of and the 63 theorems that hold it against textbook notions, the 190
 further statements of the papers, the 36 folders of the proofs, the statements on explicit programs with their README's count of lines made again, the cited works, the tactic steps of the Lean source by family and by word and where in the folder they are, the folder's own list of where its statements differ from the papers, its index of the papers' 744 numbered items,
 the longest chain of imports, the longest chain of declarations, and what a build of the folder and a run of
-Comparator showed. More are planned ([PLAN.md](PLAN.md)).
+Comparator showed. Every poster of the plan is built ([PLAN.md](PLAN.md)); a release, the links from F4 to the
+cited works and one test of CI on GitHub are not made, and are the custodian's to decide.
 
 No Lean is built to draw a poster, and the build of the posters does not run Comparator, the tool the folder's
 README calls its fuller check. The posters are read from the folder at one pinned commit, `LATTICES_COMMIT` =
