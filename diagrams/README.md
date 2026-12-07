@@ -197,7 +197,9 @@ seeds give the same bytes) and `check-links.py` (every link is to a card or to t
   `notation` for a name of Mathlib, is on 10, 11 and 2 lines of the start files of papers 2, 3 and 4 and is
   counted nowhere.
 - The declaration reader. It finds a declaration by its keyword at the start of a line, or on the line after
-  its modifiers. How many of the 89,300 it finds are misread, and how many it misses, is not known;
+  its modifiers. It finds 89,290. A build of the folder showed 36 it had misread, of four kinds, since
+  corrected (`FINDINGS.md`, 67): each of its 88,905 declarations outside `Challenge/` has the compiled constant
+  of its file with its name. How many declarations it misses is not known;
   grh-lean-diagrams' reader, from which it is taken, misread 15 of 23,243 there. One test it has passed: all
   5,207 names of `docs/INDEX.md` are found in the files the document gives for them, after the reader was
   changed to find 3 declarations it had missed (`FINDINGS.md`, 12).

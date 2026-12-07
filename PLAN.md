@@ -25,7 +25,7 @@ build fails when the files no longer say what the diagram draws.
 
 | What | Count | Counted how |
 |---|---|---|
-| Lean files under `lattices/` | 4,328, of which 4,118 under `proof/` | `find`; the reader finds 4,328, with 894,634 lines, 650,600 of them lines of code, and 89,300 declarations by keyword (R2; 89,297 before Phase 1b, `FINDINGS.md`, 12) |
+| Lean files under `lattices/` | 4,328, of which 4,118 under `proof/` | `find`; the reader finds 4,328, with 894,634 lines, 650,600 of them lines of code, and 89,290 declarations by keyword (R2; 89,297 before Phase 1b, 89,300 before Phase 6a, `FINDINGS.md`, 12 and 67) |
 | Lines of the files under `proof/` | 870,854, comments and blank lines included | `wc` |
 | Lines under `PaperDefs/`, `PaperDetails/`, `CryptoDefs/`, `ConsistencyDefs/`, `Challenge/`, `Solution/` | 6,717, 13,892, 1,035, 367, 1,217, 84 | `wc` |
 | Files with a `/-! … -/` comment, and with a `# ` title in one | 4,326 and 3,618 of 4,328 | regular expression |
@@ -618,6 +618,35 @@ check R3 to R6's arrows against, and a longest chain of declarations (T2). Then 
 calls the fuller check: three configurations of about 60, 40 and 5 minutes and up to 14 GB, on Linux. Its
 verdict would be recorded as grh-lean-diagrams records nanoda's. To find out first: whether the custodian's
 machine can run it, since grh-lean-diagrams' plan says that machine could not give Comparator its sandbox.
+
+**Phase 6a, done 2026.12.07: the build, and the reader corrected by it.** The folder was built at
+`LATTICES_COMMIT` = `6bb031d7ec` in a cloud container with 4 cores and 15 GB of memory, in a checkout outside
+this repository, with Lean 4.34.1 and Mathlib's cache (`lake exe cache get`, 8,908 files). `lake build` took 1
+hour 38 minutes, ran 9,045 jobs, reported no error and left 22 GB under `.lake`. Its 385 warnings `declaration
+uses sorry` are in the three files of `Challenge/`. No poster reads the build yet.
+
+A first reading of the compiled modules set each declaration the reader finds beside the compiled constant of its
+file with its name. Of the 88,915 the reader found outside `Challenge/`, 24 had none, and 18 had one only by the
+name as written, without its namespace. Six of the 24 are names the source writes with `«»` (`Fn.«at»`), which
+Lean prints without; the reader keeps them as written. The other 36 were faults of the reader, of four kinds,
+each read against its source line:
+
+- **10 instances without a name** whose first binder is in parentheses (`instance (D : PMF …) (α) : …`). The
+  reader took the parenthesis for a priority and what followed for the name. Only `(priority …)` is skipped
+  now, and such an instance is no declaration, as other instances without a name are not.
+- **5 names with universe parameters** (`theorem implies_of_data.{u, v}`), read with the dot at the end.
+- **1 `class inductive`** (`QL.P03.Form`), read as a class named `inductive`.
+- **20 declarations after `end B`** where `namespace A.B` had opened both: the reader closed `A` as well and
+  named what followed without it (`QL.DSA.oracular_key` as `oracular_key`). 2 had no constant; the 18 were
+  those joined by the name as written.
+
+The reader now reads all four. It finds 89,290 declarations where it found 89,300, and each of the 88,905
+outside `Challenge/` has the compiled constant of its file with its name. R2, R9 and F4 were regenerated: the
+count of declarations moved in six folders of `proof/QL` (`FOLDERS` of R9: `Cited` 4,773 to 4,770, `P01` 18,285
+to 18,282, `Lattice`, `P02`, `P03` and `P04` by one each) and in two folders of `Cited` (`FOLDERS` of F4:
+`BLPRS13` 433 to 431, `MM11` 113 to 112). The other thirteen posters came out byte for byte as before, and
+`tools/tactics.py` wrote the same `lean-tactics.json`. Not checked: whether the reader misses declarations. A
+compiled definition or theorem with no declaration of the reader beside it was not looked for.
 
 ## Risks
 

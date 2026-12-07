@@ -2,8 +2,8 @@
 
 Read from the folder `lattices/` of anthropics/formal-math at `LATTICES_COMMIT` = `6bb031d7ec`, as text. Each
 line names the recorded value it rests on; when the pin moves or a record changes, read the line again. Nothing
-here comes from a build, and none of it has been sent to the folder's authors: its README says it accepts no
-contributions.
+here comes from a build but the section "What a build showed", and none of it has been sent to the folder's
+authors: its README says it accepts no contributions.
 
 ## The folder's counts hold
 
@@ -59,8 +59,8 @@ contributions.
 12. **The names of the index found 3 declarations this repository's reader had missed.** `QL.P02.closestText`,
     `QL.P02.Rand.pairs` and `QL.LatData.firstDual` are written with the keyword on the indented line after the
     modifiers (`@[expose] noncomputable` and then `def`). The reader now reads such a pair of lines, and finds
-    89,300 declarations where it found 89,297. A fault of the reader, not of the folder; what else the reader
-    misses is not known. R2's count of declarations; `diagrams/README.md`, "What is not checked".
+    89,300 declarations where it found 89,297. A fault of the reader, not of the folder. What else it misread
+    a build showed later (67). R2's count of declarations; `diagrams/README.md`, "What is not checked".
 13. **289 of the 322 compared propositions of the papers are listed in the index**: 114 of the 132 main
     statements and 175 of the 190 further ones; by paper, 65 of 81 and 96 of 104, 22 of 24 and 33 of 35, 19 of
     19 and 31 of 35, 8 of 8 and 15 of 16. Of the 33 not listed, 18 have a name that begins `Abstract_` or
@@ -271,8 +271,8 @@ contributions.
 
 ## The proofs, by folder
 
-44. **`proof/QL/` has 3,187 files in 36 folders, with 72,509 declarations, 60,394 of them `theorem` or
-    `lemma`.** `P01/` has 590 files and 18,285 declarations, `Quantum/` 340 and 9,725, `Lattice/` 172,
+44. **`proof/QL/` has 3,187 files in 36 folders, with 72,499 declarations, 60,394 of them `theorem` or
+    `lemma`.** `P01/` has 590 files and 18,282 declarations, `Quantum/` 340 and 9,725, `Lattice/` 172,
     `P02/` 164, `P03/` 140, `Cited/` 137; `Complexity/` has 1 file and `Witness/` 4. No file is outside a
     folder, and the root file `proof/QL.lean` has no `import` line. The theorems of the same names as the 322
     compared statements are in `Papers/` (301) and `Named/` (21). R9: `FOLDERS`, `WHERE`.
@@ -384,8 +384,8 @@ docstring lists.
     tactic block, with 7 steps each on average, rounded down. 349,321 steps (99.3%) are under a word some
     family holds; 2,137 are under 1,041 words none does, fields and names among them. The family of the
     proof's skeleton holds 52.8% (`have` 62,256 steps, `exact` 35,299, `obtain` 25,262), simp 12.9%, rewriting
-    11.7%, order 9.1% (`omega` 13,113). The rule counts 1,251 more declarations than the reader of the other
-    posters (89,300): it also counts `example`, `opaque` and `axiom`, and was not set beside the reader name
+    11.7%, order 9.1% (`omega` 13,113). The rule counts 1,261 more declarations than the reader of the other
+    posters (89,290): it also counts `example`, `opaque` and `axiom`, and was not set beside the reader name
     by name. F5: `TOTALS`, `COUNTS`, `TOP`.
 61. **The folder declares 73 tactics of its own, and they open 12,090 steps.** 77 declarations with `syntax`,
     `macro` or `elab` whose category is `tactic`, the first of each word in 5 libraries: 56 in `QL`, 12 in
@@ -419,6 +419,17 @@ docstring lists.
     machine's 63 among them; the 385 proofs hold 2,096 steps, 0.5% of the folder's. The one with the most is
     `QL.P01.corollary_36_5`, 68 steps. Each of the 385 is, by the rule's naming, a declaration at the file and
     line where the reader finds the theorem that proves it. What a proof names was not followed. F6: `NAMED`.
+
+## What a build showed
+
+The folder was built once at the pin, by hand (`PLAN.md`, Phase 6).
+
+67. **A build showed 36 declarations the reader had misread, and none of the folder's.** Set beside the
+    compiled constants, 10 instances without a name had been read as named by a binder, 5 names with universe
+    parameters with a dot at the end, 1 `class inductive` as a class named `inductive`, and 20 declarations
+    after `end B` without the first part of `namespace A.B`. All are faults of this repository's reader, since
+    corrected: it finds 89,290 declarations, and each of the 88,905 outside `Challenge/` has the compiled
+    constant of its file with its name. R9 and F4: `FOLDERS`; `PLAN.md`, Phase 6a.
 
 ## Not found, because not looked for
 

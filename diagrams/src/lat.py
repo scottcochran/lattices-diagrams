@@ -99,8 +99,11 @@ def linked(url, text):
 _T0 = re.compile(r"/-|--")
 _TN = re.compile(r"/-|-/")
 _MODS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial)\s+)*"
-_DECL = re.compile(r"^(?:@\[[^\]\n]*\]\s*)*" + _MODS + r"(theorem|lemma|def|abbrev|structure|class|instance|inductive)\b"
-                   r"[ \t]*(?:\([^)\n]*\)[ \t]*)?([^\s({\[:⦃]*)")
+# `class inductive` is one keyword, read as a class. The parenthesis an instance may have before its name is its
+# priority; any other is a binder, and the instance has no name.
+_DECL = re.compile(r"^(?:@\[[^\]\n]*\]\s*)*" + _MODS
+                   + r"(theorem|lemma|def|abbrev|structure|class[ \t]+inductive|class|instance|inductive)\b"
+                   r"[ \t]*(?:\(priority\b[^)\n]*\)[ \t]*)?([^\s({\[:⦃]*)")
 # A line of attributes and modifiers alone: the keyword of its declaration opens the next line, indented.
 _LEAD = re.compile(r"(?:@\[[^\]\n]*\]\s*)*(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial)"
                    r"(?:\s+(?:private|protected|noncomputable|nonrec|scoped|local|public|meta|unsafe|partial))*")
@@ -252,8 +255,20 @@ class File:
                 continue
             m = _END.match(ln)
             if m:
-                if len(stack) > 1:
+                # `end B` after `namespace A.B` leaves A open; `end A.B` closes `namespace A` and `namespace B`
+                rest = m.group(1).split(".") if m.group(1) else []
+                while len(stack) > 1:
+                    kind, ns = stack[-1][0], stack[-1][1]
                     stack.pop()
+                    if kind != "namespace" or not rest:
+                        break
+                    parts = ns.split(".")
+                    if len(parts) > len(rest) and parts[-len(rest):] == rest:
+                        stack.append(("namespace", ".".join(parts[:-len(rest)]), [], [], []))
+                        break
+                    if len(parts) >= len(rest) or rest[-len(parts):] != parts:
+                        break
+                    rest = rest[:-len(parts)]
                 continue
             m = _OPEN.match(ln)
             if m and not ln.rstrip().endswith(" in"):
@@ -279,8 +294,9 @@ class File:
                                       "seal ", "unseal ", "universe ", "local ", "scoped ")):
                     pending = None
                 continue
-            kind, written = m.group(1), m.group(2)
-            written = re.sub(r"\.\{[^}]*\}$", "", written)
+            kind, written = " ".join(m.group(1).split()), m.group(2)
+            kind = "class" if kind == "class inductive" else kind
+            written = written.rstrip(".")        # `name.{u}`: the name stops before the universe parameters
             if not written:
                 pending = None
                 continue             # an instance without a name

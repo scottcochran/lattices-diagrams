@@ -27,10 +27,10 @@ PER_ROW = 5
 
 # The folders of proof/QL/Cited/: (files, declarations, theorems).
 FOLDERS = {
-    "ALNS20": (4, 131, 111), "AR05": (1, 14, 12), "BLPRS13": (10, 433, 338), "DH11": (3, 103, 85),
+    "ALNS20": (4, 131, 111), "AR05": (1, 14, 12), "BLPRS13": (10, 431, 338), "DH11": (3, 103, 85),
     "FIPS204": (1, 17, 14), "GINX16": (2, 96, 80), "GMSS99": (2, 22, 22), "GN08": (6, 258, 219),
     "GPV08": (1, 5, 3), "HBD17": (16, 667, 558), "LM09": (5, 124, 117), "LS19": (27, 1055, 905),
-    "MM11": (3, 113, 82), "MP12": (2, 78, 69), "MP13": (10, 333, 280), "MV13": (8, 387, 323),
+    "MM11": (3, 112, 82), "MP12": (2, 78, 69), "MP13": (10, 333, 280), "MV13": (8, 387, 323),
     "Mic08": (4, 100, 91), "PRS17": (3, 110, 93), "PT18": (5, 141, 126), "Reg09": (24, 586, 490),
 }
 # For each folder, the `import` lines that name one of its files from outside it, by where the importing file
