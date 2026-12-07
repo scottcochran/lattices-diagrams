@@ -422,7 +422,9 @@ docstring lists.
 
 ## What a build showed
 
-The folder was built once at the pin, by hand (`PLAN.md`, Phase 6).
+The folder was built once at the pin, by hand, and Comparator was run once on that build with the folder's own
+script (`PLAN.md`, Phase 6). `tools/lean-refs.py` read both into `diagrams/src/lean-refs.json`; the build of the
+posters checks that file against the source and cannot repeat either. One machine, one run each.
 
 67. **A build showed 36 declarations the reader had misread, and none of the folder's.** Set beside the
     compiled constants, 10 instances without a name had been read as named by a binder, 5 names with universe
@@ -430,11 +432,76 @@ The folder was built once at the pin, by hand (`PLAN.md`, Phase 6).
     after `end B` without the first part of `namespace A.B`. All are faults of this repository's reader, since
     corrected: it finds 89,290 declarations, and each of the 88,905 outside `Challenge/` has the compiled
     constant of its file with its name. R9 and F4: `FOLDERS`; `PLAN.md`, Phase 6a.
+68. **Each of the 385 compared theorems reaches three axioms and no other.** `Classical.choice`, `Quot.sound`
+    and `propext`, for every one, by a walk of this repository's tool through the type and value of all 282,987
+    constants the theorems reach, Mathlib's and Lean's included, and by Lean's `#print axioms` run in the same
+    build with the folder's `scripts/PrintAxioms.lean`. They are the three each configuration permits and the
+    three the README names. `sorryAx` is not among them. F7: `AXIOMS`, `N_REACHED`.
+69. **Each theorem of `Challenge/` has the type of the proved theorem of its name.** The three Challenge files
+    compile to 385 constants, all theorems, all with `sorry` for their value; the proofs declare the same 385
+    names as theorems, each with the same universe parameters and the same type, up to the names of bound
+    variables. The constants a type names were compared by name; that a name means the same in both is
+    Comparator's to check. F7: `COMPARED`.
+70. **Comparator accepted each of the 3 configurations.** Run with `.github/scripts/comparator-check.sh` of the
+    checkout, one configuration a run, with comparator `d03acab154`, lean4export `076e8e5770`, nanoda
+    `0da9f98fea` and landrun `811cfff51c`. Each log has the lines "nanoda kernel accepts the solution" and
+    "Lean default kernel accepts the solution", once each, and ends "Your solution is okay!". The runs took
+    1 minute 53 seconds (63 theorems on the machine), 23 minutes 54 seconds (137 theorems of papers 2 to 4)
+    and 26 minutes 48 seconds (185 theorems of paper 1), on 4 cores; the machine's memory in use peaked at
+    11.6 GB and 12.5 GB in the last two. The sandbox was not whole: landrun asks the kernel for Landlock
+    ABI 9, the machine had 7, and Comparator calls landrun with `--best-effort`, which applies what the kernel
+    has. A write outside the allowed paths was refused in a test there. F7: `VERDICTS`, `KERNELS`, `TOOLS`.
+71. **The 385 theorems use 74,410 of the 88,905 declarations outside `Challenge/`, and not 14,495.** Used: reached
+    from a compared theorem through what each compiled declaration refers to. Of the 14,495, 12,462 are in
+    the library `QL` (17.2% of its 72,499), 1,484 in `QLStatement` (18.4% of 8,077), 373 in `Crypto`, 76 of
+    the 94 of `QLMeta`, 52 of the 101 of `CryptoMeta`, 26 in `PaperDetails` and 22 in `CryptoConsistency`.
+    Every declaration of `PaperDefs`, `CryptoDefs` and `ConsistencyDefs` is used. Not used is not unproved:
+    all of it compiled. Why a declaration is not used was not read. F7: `COUNTS`, `BY_LIBRARY`.
+72. **No compared theorem uses a declaration of `proof/QL/Consistency`.** 920 declarations in 73 files, none
+    reached. More than half are not used in four other folders: `Named` (872 of 1,018), `Extract` (166 of
+    189), `Tactic` (65 of 127) and `Witness` (7 of 10). `P01` has the most not used, 3,910 of 18,282. In 2,513
+    of the 4,324 files outside `Challenge/` every declaration is used; in 622 files with declarations none
+    is. The README gives `proof/QL/` to `lake build`, not to Comparator. F7: `BY_FOLDER`, `TOP`, `FILES`.
+73. **The statements of the 385 theorems reach declarations of four libraries and no other.** A walk from the
+    types alone reaches 2,230 declarations: all 765 of `PaperDefs`, all 52 of `ConsistencyDefs`, 128 of the
+    134 of `CryptoDefs` and 1,285 of the 1,455 of `PaperDetails`; none in `proof/`. They are the four the
+    README's sentence "What a reader has to trust" names beside Mathlib. F7: `TRUSTED`, `BY_LIBRARY`.
+74. **The type of each of the 322 theorems of the papers is one proposition and nothing else.** As Lean
+    compiled it, the type of each is the one name the reader pairs the theorem with from the text
+    (finding 2); the 63 theorems on the machine write their statement out. R1; F7: `TIERS`.
+75. **The reading of names is nearly a part of what Lean records, where the two were compared.** For the 2,406
+    declarations of the four trusted libraries the reader finds 7,959 pairs (the text of B names A) and Lean
+    records 13,824 references; 7,896 are both. Of the 63 read and not recorded, 49 are misreadings (a field,
+    a bound name, a name after a dot, a constructor, taken for a declaration of the same last name), 12 are
+    pairs of definitions in one `mutual` block, which Lean compiles without a reference from one to the
+    other, and 2 are names Lean unfolds (`Fam.At` in an ascribed type, `Node` in `inferInstanceAs`). The
+    5,928 Lean records besides are references the text does not write by name. The arrows drawn hold: all 52
+    of R3, 76 of R4 and 80 of R5 are recorded, with 8, 2 and 0 references that are not arrows; of the 1,174
+    pairs behind R6's table 8 are not recorded, all misreadings, and Lean records 792 besides. Outside the
+    four libraries the two were not compared. F7: `READ`, `NOT_RECORDED`; R3 to R5: `RECORDED`; R6:
+    `NOT_RECORDED`, `N_PAIRS`.
+76. **The longest chain of declarations has 117.** From `Crypto.Farkas.Ctx`, which refers to no declaration of
+    the folder, to `QL.P03.abstract_exponents`, a theorem of paper 3, each referring to the one before, through
+    40 files; `QL.P03.abstract_exponents_detailed` heads a chain as long. 30 of the 40 files are on the
+    longest chain of imports (T1, 105 files). At 100 of the 116 steps the source text of the later declaration
+    also names the earlier one. A compared theorem reaches between 5 and 29,296 declarations. T2: `PATH`; F7:
+    `TIERS`.
+77. **19 declarations refer to each other in 8 circles, all of them types.** Each is an inductive type or a
+    structure declared with the others of its circle; the largest is `Crypto.Binding`, `Crypto.Callee`,
+    `Crypto.Instr` and `Crypto.Prog`, of `CryptoDefs/Foundations.lean`. No definition or theorem is in a
+    circle. F7: a check that raises; `lean-refs.json`, `circles`.
+78. **The files compile to about three constants for every declaration of the source.** The files outside `Challenge/` compile to
+    276,336 constants for their 88,905 declarations: 174,666 theorems, 90,893 definitions, 4,176
+    constructors, 3,119 inductive types with as many recursors, and 363 opaque constants. The theorems use
+    159,369 of them. F7: `COUNTS`, `KINDS`.
 
 ## Not found, because not looked for
 
 Whether any proposition departs from its paper; whether `docs/departures.md` lists every difference; whether an
-item of the index is the paper's item of that number; whether any of this survives a build; what the 350
+item of the index is the paper's item of that number; whether a second build or a second run of Comparator, on
+another machine or with the sandbox whole, shows the same; whether the reading of names outside the four trusted
+libraries is what Lean records; why any of the 14,495 declarations is not used, and whether the reader misses
+declarations the build has; what the 350
 declarations of paper 1's eight files name one by one, beyond the counts of R6 by file; what the 186 declarations of the machine's 13 files name; whether a theorem of
 `Challenge/Machine.lean` says what a textbook says; what a detailed form adds to its statement, text beside
 text; what the 1,248 declarations of `PaperDetails/` that are neither a statement nor a theorem define; what a

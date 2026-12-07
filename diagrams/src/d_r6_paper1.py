@@ -115,6 +115,18 @@ SECTIONS = {
 # How many of a file's statements docs/INDEX.md lists under a printed number.
 INDEXED = {"PaperDefs/P01/Cases": 0, "PaperDefs/P01/PartFive": 24, "PaperDefs/P01/PartFour": 6,
            "PaperDefs/P01/PartOne": 7, "PaperDefs/P01/PartThree": 6, "PaperDefs/P01/PartTwo": 22}
+# The names read from the nine files that are not references Lean records (src/lean-refs.json, read from a
+# build), (named, namer): misreadings of the reader, which NAMED counts all the same. And how many pairs the text
+# of the nine files gives with a declaration of the graph's libraries, and how many references Lean records from
+# the nine files that the text does not name.
+NOT_RECORDED = [
+    ("Crypto.Prog.length", "QL.P01.Theorem_Ba"), ("Crypto.qubits", "QL.LasVegasOn"),
+    ("Crypto.uniform", "QL.P01.ModuleLWE.Numbers.Sampled"),
+    ("Crypto.uniform", "QL.P01.ModuleLWE.Numbers.SampledForRounding"), ("QL.Negacyclic.map", "QL.P01.Theorem_D_NTRU"),
+    ("QL.P01.form", "QL.P01.Approximates"), ("QL.P01.form", "QL.P01.Approximation"),
+    ("QL.P01.form", "QL.P01.SamplingInstance"),
+]
+N_PAIRS = (1174, 792)
 # How many declarations of each file the text of a file's declarations names, as lat.Proof.resolve reads a name:
 # namer -> named -> count. Not read by eye.
 NAMED = {
@@ -210,6 +222,18 @@ def build():
         raise ValueError(f"R6: the names the reader finds, file by file, are {named}; the diagram says {NAMED}")
     if between:
         raise ValueError(f"R6: a statement names another, {between}; the header of band 3 says that none does")
+    # the same names, as a build records them (lean-refs.json; no Lean is built here)
+    graph = lat.read_refs()["graph"]
+    mine = {d.name for k in nine for d in files[k].decls}
+    if mine - set(graph):
+        raise ValueError(f"R6: src/lean-refs.json's graph has no {sorted(mine - set(graph))[:4]}: add the nine files "
+                         "to `graph` in tools/meta-lean-refs.json and run tools/lean-refs.py")
+    text = {(n, d.name) for k in nine for d in files[k].decls for n in p.named_in(d) if n in graph and n != d.name}
+    lean = {(a, b) for b in mine for a in graph[b]}
+    if sorted(text - lean) != NOT_RECORDED or (len(text), len(lean - text)) != N_PAIRS:
+        raise ValueError(f"R6: of the names read from the nine files, {sorted(text - lean)} are not references of "
+                         f"src/lean-refs.json, and (pairs read, references not read) are {(len(text), len(lean - text))}; "
+                         f"the diagram says NOT_RECORDED and N_PAIRS {N_PAIRS}")
     listed = collections.defaultdict(list)
     for e in p.index(PAPER):             # the reader raises on a name the file does not declare
         for fl, ns in e["files"].items():
@@ -266,9 +290,10 @@ def build():
                f"definitions alone. The eight files declare {n_decls} names, too many to draw as diagrams R3 to R5 "
                "draw the other papers, so this diagram has a card for a file, an arrow for an `import` line, and a "
                "row of a table for a statement, with the chain of diagram R1 in the row: the theorem that states it "
-               "with `sorry` and the theorem of the same name in the proofs. **No Lean was built** for this diagram, "
-               "and it does not compare a proposition with the paper: the paper is a PDF file, which the diagram "
-               "links and does not read. The docstrings are the files' own account of what each proposition says.",
+               "with `sorry` and the theorem of the same name in the proofs. **No Lean is built** to draw this "
+               "diagram; band 4 sets its reading of names beside the references a build of the folder recorded "
+               "once (`lean-refs.json`). It does not compare a proposition with the paper: the paper is a PDF "
+               "file, which the diagram links and does not read. The docstrings are the files' own account of what each proposition says.",
                W, f"`{lat.REPO}` at {p.commit}, the folder `{lat.FOLDER}/`: `{FILE}.lean` and the files of "
                f"`{FILE}/` for the cards, the `import` lines and the statements; `README.md` for the paper's title "
                "and counts; `Challenge/` and the files of `proof/` for the chain of a statement; `docs/INDEX.md` for "
@@ -460,7 +485,12 @@ def build():
              "through a file that does. An empty cell is none. **A count can be short:** a name after a dot that "
              "follows no name, as in `(f x).coefficients`, and a name on a variable bound without a type, as "
              "`semistable.InNP` after `let semistable := …`, are not read. The names of Mathlib and of Lean are "
-             "not read.")
+             f"not read. **Against a build.** The text of the nine files gives {N_PAIRS[0]:,} pairs of a declaration "
+             "and a declaration of the folder's statement libraries it names. By `lean-refs.json`, read once from a "
+             f"build of the folder at this commit (diagram F7), {N_PAIRS[0] - len(NOT_RECORDED):,} of them are "
+             f"references Lean records and {len(NOT_RECORDED)} are misreadings, counted here all the same: "
+             + "; ".join(f"`{short(a)}` in `{short(b)}`" for a, b in NOT_RECORDED)
+             + f". Lean records {N_PAIRS[1]:,} references more, where the text does not write the name.")
     groups = [("its own", lambda a, k: a == k), ("the other eight", lambda a, k: a != k and a in PLACE),
               ("`PaperDefs/Common/`", lambda a, k: a.startswith("PaperDefs/Common/")),
               ("`CryptoDefs/`", lambda a, k: a.startswith("CryptoDefs/"))]
@@ -497,7 +527,8 @@ def build():
         "names are the reader's.",
         "**Not checked:** that a proposition says what the paper prints, that a docstring describes its "
         "proposition, or that a proof is accepted. The counts of names were not read against the files by eye. No "
-        "Lean was built and Comparator was not run.",
+        "Lean is built to draw this diagram and it runs no Comparator; what a build and a run of Comparator "
+        "showed is on diagram F7.",
     ]
     h2 = c.card(rx + rw + G, y, rw, "Read: this diagram", body2, "red", size=S, draw=False)
     hh = max(ht, h1, h2)

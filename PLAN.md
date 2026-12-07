@@ -4,8 +4,9 @@ Written 2026.12.06. Phase 1 is built: the reader and the posters R1, R2, R3, F1,
 `LATTICES_COMMIT` = `6bb031d7ec`. Phase 2, the build in CI, runs, but for one test on GitHub. Of Phase 3 the
 workflows and tools are written and have not run: no release has been made and Pages is off. Of Phase 4, R4 to R9,
 F3 and F4 are built; the links from F4 to the cited works are not, and wait for the custodian (Phase 4h). Phase 5
-is built: F5 and F6, from a count of tactic steps made with the plugin's `reading-tactics`. Phase 6 is a plan, not
-a record: it needs a build. The table "The source, as counted" was made before the
+is built: F5 and F6, from a count of tactic steps made with the plugin's `reading-tactics`. Phase 6 is built: the
+folder was built and Comparator run on it, once, by hand, and F7 and T2 draw what they showed. The table "The
+source, as counted" was made before the
 reader existed, with `wc`, `grep` and a few lines of Python; where the reader has since made a count again, the
 table says so, and the rest is to be made again by the reader and recorded in a poster before it is relied on.
 
@@ -52,8 +53,8 @@ files (F2). Not compared: any Lean against a paper.
 As grh-lean-diagrams, word for word but for the names:
 
 1. **Every node is read from the files at build time**, or from a derived file the build checks against them
-   (`lean-tactics.json`: its hash, its commit, and the hash of the files it was read from). A diagram's own
-   words are marked as its own.
+   (`lean-tactics.json` and `lean-refs.json`: its hash, its commit, and the hash of the files it was read
+   from). A diagram's own words are marked as its own.
 2. **The arrows are checked.** Each diagram records what it expects, so a change in the source is a failing check,
    never a silent redraw.
 3. **The source is pinned.** `diagrams/src/lat.py` records one commit of anthropics/formal-math,
@@ -62,8 +63,9 @@ As grh-lean-diagrams, word for word but for the names:
    `determinism.py`, which varies the hash seed, is run by hand.
 5. **No Lean is built to draw a poster.** Declarations and the names between them are read from the source text,
    never claimed proved or resolved as Lean resolves them. `import` lines are exact. The tactic steps of F5 and
-   F6 are counted from the text as well, by a tool outside the generator and CI. A derived file read from a
-   build (Phase 6) is made by hand, outside the generator and CI, and a poster that reads it says so.
+   F6 are counted from the text as well, by a tool outside the generator and CI. `lean-refs.json` alone comes
+   from a build and a run of Comparator (Phase 6), made by hand, outside the generator and CI, and a poster that
+   reads it says so.
 6. **Standard library only** for the posters, on Python 3.12+.
 7. **The light page is a grey matched to the content's mean luminance** (`diagrams/PAGE.md`).
 
@@ -591,8 +593,8 @@ all links resolved. `FINDINGS.md`, 60 to 66.
   after `with_reducible` and `with_reducible_and_instances`, combinators now, whose next word is read as a
   step (`exact` twice, `rfl`, `assumption`).
 - **Trust and left-in**, every step: 385 `sorry`, in the three Challenge files, one in each theorem; none
-  elsewhere, and no other word of the two families is written. Not checked against axioms: there is no build
-  (Phase 6).
+  elsewhere, and no other word of the two families is written. Not checked against axioms then: there was no
+  build. Since Phase 6b F7 has the axioms a build reported.
 - **Where a tactic comes from** is stated for the 73 words only, each found in the folder's files at the
   pin. Whether another word is Lean's or Mathlib's was not read from `lean-toolchain` or a Mathlib checkout.
 - **Not done:** the join of steps to the 744 items of `docs/INDEX.md`; the steps by paper beyond the folders
@@ -648,10 +650,71 @@ to 18,282, `Lattice`, `P02`, `P03` and `P04` by one each) and in two folders of 
 `tools/tactics.py` wrote the same `lean-tactics.json`. Not checked: whether the reader misses declarations. A
 compiled definition or theorem with no declaration of the reader beside it was not looked for.
 
+**Phase 6b, done 2026.12.07: Comparator, the references file, F7 and T2.**
+
+- **Comparator** was run in the same container on the build of Phase 6a, with the checkout's own
+  `.github/scripts/comparator-check.sh` and `.github/pins/lattices.env`, one configuration a run: comparator
+  `d03acab154`, lean4export `076e8e5770`, nanoda `0da9f98fea`, landrun `811cfff51c` (0.1.18), built by the
+  script. `comparator-machine.json`: 1 minute 53 seconds. `comparator-papers2to4.json`: 23 minutes 54 seconds,
+  11.6 GB of the machine's memory in use at the most. `comparator-paper1.json`: 26 minutes 48 seconds, 12.5 GB.
+  Each log has the lines "nanoda kernel accepts the solution" and "Lean default kernel accepts the solution"
+  and ends "Your solution is okay!". The README's 60, 40 and 5 minutes are for 12 cores.
+- **The sandbox was not whole.** landrun 0.1.18 asks the kernel for Landlock ABI 9; the container's kernel,
+  Linux 6.18, has 7, and without `--best-effort` landrun fails there. Comparator calls landrun with
+  `--best-effort`, which applies what the kernel has. In a test in that container a write outside the allowed
+  paths was refused. What ABI 8 and 9 add was not applied. `tools/meta-lean-refs.json` records this, and F7
+  shows it.
+- **`tools/lean-refs.lean`**, run with `lake env lean` in the built checkout, prints for every constant of
+  the folder's modules outside `Challenge/` its kind, its module and the constants its type and its value
+  name; for each of the 385 theorems the axioms a walk from it reaches; and, in a second environment, since
+  one cannot hold both, the constants of `Challenge/` with whether each has `sorry` and whether the proofs
+  have its name with its type. **`tools/lean-refs.py`** joins each declaration of the reader to the constant
+  of its file with its name (88,905 of 88,905; 6 by the name without `«»`), carries references through
+  constants no declaration is joined to, walks from the 385 theorems and from their types, finds the longest
+  chain, reads Comparator's logs, and writes `diagrams/src/lean-refs.json` (pinned by `LEAN_REFS_SHA256`).
+  It stops unless the checkout is at the commit, toolchain, Mathlib revision and script hash that
+  `tools/meta-lean-refs.json` gives, and unless each log has both lines on the kernels once. It takes about
+  three and a half minutes and several GB of memory; it was run when Comparator was not.
+- **`lat.read_refs()`** checks the file: its hash, its commit, the hash of the 4,328 files, the toolchain and
+  Mathlib revision, its counts by file against the reader's files and declarations, its sums, its theorems
+  against the configurations, its chain and circles, the names of its graph, and Comparator's configurations
+  against the reader's.
+- **F7**, what a build showed: `diagrams/README.md` lists its records. **T2**, the longest chain of
+  declarations, 117 from `Crypto.Farkas.Ctx` to `QL.P03.abstract_exponents`: `PATH`.
+- **The arrows read from text, against Lean's references.** R3, R4 and R5 now fail unless every arrow is a
+  reference Lean records between the two declarations, and record the references that are not arrows
+  (`RECORDED`: 8, 2, 0). R6 records the pairs its reading finds and Lean does not (`NOT_RECORDED`, 8) and the
+  two totals (`N_PAIRS`: 1,174 read, 792 recorded besides). R1 fails unless the compiled type of every paper
+  theorem is the proposition the reader pairs it with. F7 sets the reading beside Lean's for the 2,406
+  declarations of the four trusted libraries: 7,896 of 7,959 pairs are recorded; the 63 that are not were
+  each read in the source by eye on 2026.12.07, 49 misreadings, 12 pairs in `mutual` blocks (computed by the
+  build as well) and 2 names Lean unfolds. The reader was not changed for the 49: the posters count them and
+  say so. R7 and R8 count names by file and were not compared pair by pair; outside the four libraries
+  nothing was compared.
+- **For the numbering of Phase 3:** no arrow read from text was replaced by a reference Lean records: the
+  arrows of R3 to R6 are still the reading of text, and T2's are Lean's from the start. What R3 to R5 are
+  verified against did change, by one check more. No release has been made, so no number moves; the first
+  release has the posters as they stand.
+- **Not checked:** the build and the run were made once, on one machine; no second build, no second run, no
+  other kernel version. The walk for axioms is this repository's script, set beside `#print axioms` and not
+  beside Comparator's own list. Why a declaration is not used was not read. Whether the reader misses a
+  declaration the build has was not looked for. The papers were not read.
+- **For a release:** `tools/release-pins.py` records the second derived file in `pins.json`, with what it was
+  read with, and `tools/release-notes.py` writes a row for it and says in its last sentence that the file
+  comes from a build and a run made by hand. Neither was run on a tag. No tag was made.
+- **New record names** in `proof-posters.toml`: `RECORDED`, `NOT_RECORDED`, `N_PAIRS`, `N_REACHED`,
+  `COMPARED`, `VERDICTS`, `KERNELS`, `TOOLS`, `BY_LIBRARY`, `TRUSTED`, `BY_FOLDER`, `READ`.
+- **Checked by hand, 2026.12.07:** the generator twice with no WARNING or ERROR; `check-expectations.py` (18
+  modules, 150 expectations under 67 of 67 names), `determinism.py` (19 files, the same bytes under two hash
+  seeds) and `check-links.py` (18 outputs, 4,620 links). F7 and T2 were looked at in both themes. No
+  character of either was outside the fonts. F7 measures `#eb` and T2 `#ef` against the page's `#ee`
+  (`diagrams/PAGE.md`).
+
 ## Risks
 
 - **The reading of names is not Lean's**, and these files hide Mathlib's names inside their own namespaces (the
-  READMEs list which). Until Phase 6 no arrow read from text is checked against a build.
+  READMEs list which). Since Phase 6b the arrows of R3 to R5 are checked against the references Lean records,
+  and the reading is set beside Lean's for the four trusted libraries (F7); elsewhere it is not.
 - **A statement card says little.** A proposition here can run to dozens of lines of quantifiers. A card shows
   the doc comment and the head of the signature, and links to the file.
 - **Size.** 744 index rows, 81 statements of paper 1, 36 folders of 3,187 files. grh-lean-diagrams' largest
@@ -661,7 +724,8 @@ compiled definition or theorem with no declaration of the reader beside it was n
 - **The posters check the folder against itself.** A statement that departs from its paper in a way
   `docs/departures.md` does not list is invisible to every check here.
 - **The build cannot be repeated in CI**: Phase 6's file is read and checked against the source, as
-  grh-lean-diagrams does.
+  grh-lean-diagrams does. A pin move needs the build and Comparator again: about two and a half hours on 4
+  cores, 22 GB of disk and up to 14 GB of memory by the README.
 
 ## Open
 
@@ -677,4 +741,7 @@ compiled definition or theorem with no declaration of the reader beside it was n
    (R3 paper 1 … R6 paper 4) would read better and build the hardest first.
 4. **Whether upstream hears of what the posters find.** The folder's README says it accepts no contributions.
    grh-lean-diagrams decided to send nothing and keep `FINDINGS.md`.
-5. **Where Phase 6 is built**, and whether Comparator can be run there.
+5. **Where Phase 6 is built**, and whether Comparator can be run there. *Settled 2026.12.07:* in a cloud
+   container with 4 cores and 15 GB of memory; Comparator ran there, with landrun's sandbox applied as far as
+   the kernel had it (Phase 6b). Whether to run both again on a machine whose kernel has Landlock ABI 9 is the
+   custodian's.

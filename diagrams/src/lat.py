@@ -1132,6 +1132,17 @@ def load():
     return Proof()
 
 
+@functools.lru_cache(maxsize=None)
+def files_sha256(p):
+    """The SHA-256 of one `<sha256>  <path>` line per `.lean` file the reader holds, in path order, the path from
+    the top of the checkout. The derived files record it, and the build makes it again from the bytes it reads."""
+    h = hashlib.sha256()
+    for path in sorted(p.files):
+        one = hashlib.sha256((p.dir / (path + ".lean")).read_bytes()).hexdigest()
+        h.update(f"{one}  {FOLDER}/{path}.lean\n".encode())
+    return h.hexdigest()
+
+
 _TACTIC_DECL = re.compile(r"\s*(?:@\[[^\]]*\]\s*)?(?:(?:local|scoped|private)\s+)*(syntax|macro|elab)\b")
 
 
@@ -1155,11 +1166,7 @@ def read_tactics():
     if t["commit"] != p.full:
         raise ValueError(f"src/lean-tactics.json was counted at {t['commit'][:10]}, the posters are drawn from "
                          f"{p.commit}: change tools/meta-tactics.json and run tools/tactics.py")
-    h = hashlib.sha256()
-    for path in sorted(p.files):
-        one = hashlib.sha256((p.dir / (path + ".lean")).read_bytes()).hexdigest()
-        h.update(f"{one}  {FOLDER}/{path}.lean\n".encode())
-    if h.hexdigest() != t["files_sha256"] or len(p.files) != t["totals"]["files"]:
+    if files_sha256(p) != t["files_sha256"] or len(p.files) != t["totals"]["files"]:
         raise ValueError(f"src/lean-tactics.json was counted from other `.lean` files than {FOLDER}/ holds now "
                          f"({t['totals']['files']} files then, {len(p.files)} now): run tools/tactics.py")
     here = collections.Counter(f.library or "(no library)" for f in p.files.values())
@@ -1182,4 +1189,104 @@ def read_tactics():
         if x.get("absent") or (x["file"], x["line"]) != (d.file + ".lean", d.line):
             raise ValueError(f"src/lean-tactics.json has {x['name']} at {x['file']}:{x.get('line')}, the reader "
                              f"at {d.file}.lean:{d.line}")
+    return t
+
+
+LEAN_REFS_SHA256 = "c24d31eed8d9ac870e07eea964f9ac72ec922fa5804cf051b09038bf5a0c4377"
+
+
+@functools.lru_cache(maxsize=None)
+def read_refs():
+    """lean-refs.json, checked. Its hash is LEAN_REFS_SHA256. Its commit is the pin's, its toolchain and Mathlib
+    those the folder pins. The hash it records of the folder's `.lean` files is the hash of the files the checkout
+    holds now, so what was built is what the other posters read. Its files are the reader's files outside
+    `Challenge/`, with no more declarations joined than the reader finds in each, and its libraries add up to
+    them; the declarations it counts are the reader's count; its theorems are the names the comparator
+    configurations give, in their order; the constants it counts in `Challenge/` are no fewer than the theorems
+    the reader finds there; every declaration on its chain, in its circles and in its graph, and every
+    proposition it says a theorem states, is one the reader finds, on the chain at that file and line with that
+    keyword; and a verdict of Comparator it records is for a configuration of the
+    folder, with its names counted and its axioms. tools/lean-refs.py writes the file and says what it holds.
+    What the build cannot check is what only the compiled modules say: which constant refers to which, the
+    axioms, and what Comparator printed."""
+    p = load()
+    raw = (pathlib.Path(__file__).parent / "lean-refs.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != LEAN_REFS_SHA256:
+        raise ValueError(f"src/lean-refs.json hashes to {digest[:12]}…, not {LEAN_REFS_SHA256[:12]}…: read what "
+                         "changed, bring the posters that read it up to date, and update LEAN_REFS_SHA256")
+    t = json.loads(raw)
+    if t["commit"] != p.full:
+        raise ValueError(f"src/lean-refs.json was read from a build at {t['commit'][:10]}, the posters are drawn "
+                         f"from {p.commit}: change tools/meta-lean-refs.json and run tools/lean-refs.py")
+    if files_sha256(p) != t["files_sha256"] or len(p.files) != t["files"]:
+        raise ValueError(f"src/lean-refs.json was read from a build of other `.lean` files than {FOLDER}/ holds "
+                         f"now ({t['files']} files then, {len(p.files)} now): run tools/lean-refs.py")
+    if (t["toolchain"], t["mathlib"]) != ("leanprover/lean4:" + p.lean, p.mathlib):
+        raise ValueError("src/lean-refs.json was read with another toolchain or Mathlib than the folder pins: "
+                         f"{t['toolchain']}, {t['mathlib'][:10]}")
+    mine = {q: f for q, f in p.files.items() if f.module and f.library != "Challenge"}
+    by_file, d, k = t["by_file"], t["declarations"], t["constants"]
+    if set(by_file) != set(mine) or any(v[2] > len(mine[q].decls) or v[3] > v[2] or v[4] > v[3] or v[1] > v[0]
+                                        for q, v in by_file.items()):
+        raise ValueError("src/lean-refs.json and the reader give the folder different files, or a file more "
+                         "declarations than it has")
+    read = sum(len(f.decls) for f in mine.values())
+    sums = [sum(v[i] for v in by_file.values()) for i in range(5)]
+    libs = collections.defaultdict(lambda: [0] * 5)
+    for q, v in by_file.items():
+        libs[mine[q].library] = [a + b for a, b in zip(libs[mine[q].library], v)]
+    if (d["read"], d["joined"] + sum(d["unjoined"].values()), d["used"] + d["unused"], sum(t["unused"].values())) != (
+            read, read, d["joined"], d["unused"]) \
+            or sums != [k["all"], k["used"], d["joined"], d["used"], d["stated_with"]] \
+            or dict(libs) != t["by_library"] \
+            or [sum(v[i] for v in k["kinds"].values()) for i in range(3)] != [k["all"], k["used"], k["stated_with"]]:
+        raise ValueError(f"src/lean-refs.json counts {d['read']} declarations and the reader {read}, or its counts "
+                         "do not add up")
+    if [x["theorem"] for x in t["theorems"]] != list(p.statements):
+        raise ValueError("src/lean-refs.json names other theorems than the comparator configurations do now: run "
+                         "tools/lean-refs.py")
+    for x in t["theorems"]:
+        if x["stated_with"][0] > x["reaches"][0] or x["stated_with"][1] > x["reaches"][1] \
+                or x["reaches"][0] > k["used"] or x["chain"] > len(t["chain"]):
+            raise ValueError(f"src/lean-refs.json: the counts of {x['theorem']} do not fit the totals")
+    ch = t["challenge"]
+    n_ch = sum(len(f.decls) for f in p.files.values() if f.library == "Challenge")
+    if ch["theorems"] > n_ch or ch["constants"] < n_ch or sum(ch["kinds"].values()) != ch["constants"] \
+            or ch["same_type"] > ch["there"] or ch["there"] > ch["constants"] \
+            or len(ch["differing"]) != ch["constants"] - ch["same_type"]:
+        raise ValueError("src/lean-refs.json: the counts of `Challenge/` do not fit the reader's "
+                         f"{n_ch} declarations there")
+    where = {(x.name, x.file, x.line, x.kind) for f in mine.values() for x in f.decls}
+    for e in t["chain"]:
+        if (e["declaration"], e["file"], e["line"], e["kind"]) not in where:
+            raise ValueError(f"src/lean-refs.json names {e['declaration']} at {e['file']}:{e['line']}, which the "
+                             "reader does not find there")
+    on_chain = [e["declaration"] for e in t["chain"]]
+    if not on_chain or on_chain[0] not in p.statements or len(set(on_chain)) != len(on_chain) \
+            or len(on_chain) != max(x["chain"] for x in t["theorems"]):
+        raise ValueError("src/lean-refs.json: the chain does not start at a compared theorem, names a declaration "
+                         "twice, or is not as long as the longest chain it gives a theorem")
+    known = {x[0] for x in where}
+    circled = [n for c in t["circles"] for n in c]
+    if set(circled) - known or len(set(circled)) != len(circled) or any(
+            len(c) < 2 or c != sorted(c) for c in t["circles"]):
+        raise ValueError("src/lean-refs.json: a circle names a declaration the reader does not find, or names one "
+                         "twice")
+    for x in t["theorems"]:
+        if x["is"] is not None and x["is"] not in known:
+            raise ValueError(f"src/lean-refs.json: {x['theorem']} is said to state {x['is']}, which the reader does "
+                             "not find")
+    drawn = collections.Counter(x.name for q, f in mine.items() for x in f.decls
+                                if any(q == g or q.startswith(g + "/") for g in t["graph_files"]))
+    for a, bs in t["graph"].items():
+        if drawn[a] != 1 or any(drawn[b] != 1 for b in bs) or a in bs or bs != sorted(set(bs)):
+            raise ValueError(f"src/lean-refs.json: the graph's entry for {a} names what the reader does not find "
+                             f"once in {t['graph_files']}")
+    cmp = t["comparator"]
+    if cmp["run"] != bool(cmp["configurations"]) or (cmp["run"] and [
+            (c["configuration"], c["theorems"], c["permitted_axioms"]) for c in cmp["configurations"]] != [
+            (c["file"], len(c["names"]), sorted(c["axioms"])) for c in p.configs]):
+        raise ValueError("src/lean-refs.json: Comparator's verdicts are not for the folder's configurations, their "
+                         "names counted and their axioms")
     return t

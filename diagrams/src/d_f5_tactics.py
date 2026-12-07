@@ -297,7 +297,8 @@ def build():
         "**The check that counts** is not this one. A word in the text is a hint; the axioms a theorem's term "
         "rests on are the fact, and Lean reports them only after a build. The comparator configurations permit "
         + ", ".join(f"`{a}`" for a in axioms) + ". No Lean was built here and Comparator was not run, so this "
-        "diagram confirms nothing about axioms; it found no word in the source that says otherwise.",
+        "diagram confirms nothing about axioms; it found no word in the source that says otherwise. Diagram F7 "
+        "draws the axioms a build of the folder reported.",
     ]
     sh = c.card(rx, y, X1 - rx, "What was found", said, "amber", size=S, tint=False)
     y += max(fh, sh) + 50

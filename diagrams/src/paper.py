@@ -45,6 +45,7 @@ def build(m):
     STATED = m.STATED
     PLACE = m.PLACE
     EXPECTED = m.EXPECTED
+    RECORDED = m.RECORDED
     INDEXED = m.INDEXED
     OUTSIDE = m.OUTSIDE
     N_UNNAMED = m.N_UNNAMED
@@ -132,6 +133,26 @@ def build(m):
     if {k: len(v) for k, v in sorted(by_file.items())} != OUTSIDE:
         raise ValueError(f"{ID}: the file names declarations of {({k: len(v) for k, v in sorted(by_file.items())})}; "
                          f"the diagram says {OUTSIDE}")
+    # the same arrows, as a build records them (lean-refs.json; no Lean is built here)
+    graph = lat.read_refs()["graph"]
+    if own - set(graph):
+        raise ValueError(f"{ID}: src/lean-refs.json's graph has no {sorted(own - set(graph))}: add {FILE} to `graph` "
+                         "in tools/meta-lean-refs.json and run tools/lean-refs.py")
+    lean = sorted((short(a), short(b)) for b in own for a in graph[b] if a in own)
+    if set(EXPECTED) & set(RECORDED) or lean != sorted(EXPECTED + RECORDED):
+        raise ValueError(f"{ID}: the references Lean records among the declarations of {FILE}.lean "
+                         f"(src/lean-refs.json) are not the arrows with RECORDED: "
+                         f"{sorted(set(lean) ^ set(EXPECTED + RECORDED))}")
+    unwritten = collections.defaultdict(list)
+    for a, b in sorted(RECORDED):
+        unwritten[a].append(b)
+    against = (f"**Against a build.** Each of the {len(EXPECTED)} arrows is also a reference Lean records from the "
+               "compiled B to the compiled A, by `lean-refs.json`, read once from a build of the folder at this "
+               "commit (diagram F7). " + (
+                   f"Lean records {len(RECORDED)} more among these cards, where the text of B does not write the "
+                   "name of A, and no arrow is drawn for them: "
+                   + "; ".join(f"`{a}` in " + ", ".join(f"`{b}`" for b in bs) for a, bs in unwritten.items()) + "."
+                   if RECORDED else "It records no other among these cards."))
     for a, b in EXPECTED:
         if PLACE[a][0] >= PLACE[b][0]:
             raise ValueError(f"{ID}: PLACE draws {a} in row {PLACE[a][0]}, not above {b}, which names it")
@@ -173,13 +194,17 @@ def build(m):
                          if ELSEWHERE else "") + "This diagram draws all of them, each with its text and its docstring whole, and an arrow "
                "wherever the text of one names another. Under a statement stands the chain of diagram R1: the "
                "theorem that states it with `sorry`, the configuration that names that theorem, and the theorem "
-               "of the same name in the proofs. **No Lean was built** for this diagram, and it does not compare a "
+               "of the same name in the proofs. **No Lean is built** to draw this diagram: the arrows are read "
+               "from the text, and compared with the references a build recorded once (`lean-refs.json`), as the "
+               "header of band 2 says. The diagram does not compare a "
                "proposition with the paper: the paper is a PDF file, which the diagram links and does not read. "
                "The docstrings are the file's own account of what each proposition says.",
                W, f"`{lat.REPO}` at {p.commit}, the folder `{lat.FOLDER}/`: `{FILE}.lean` for every card, its "
                "headings and its head; `README.md` for the paper's title and counts; `Challenge/`, the "
                "`comparator-*.json` and the files of `proof/` for the chain under a statement; `docs/INDEX.md` for "
-               "the printed numbers; `docs/departures.md`; `PaperDetails/` for the further statements. The arrows, "
+               "the printed numbers; `docs/departures.md`; `PaperDetails/` for the further statements; and "
+               "`lean-refs.json` of this repository, read from a build of the folder, for the references the "
+               "arrows are compared with. The arrows, "
                "the placing and the colours are the diagram's own; the arrows are read from the text as the header "
                "of band 2 says.",
                state=f"State drawn: {lat.REPO} at {p.commit}, folder {lat.FOLDER}/")
@@ -259,7 +284,7 @@ def build(m):
              f"a card stands below all it names; the last {num(s_rows)} rows are the statements, placed by the "
              "notions they name and not in the file's order. **An arrow from A to B** says that the text of B "
              f"names A: {len(EXPECTED) - n_in} between two notions, {n_in} from a notion to a statement; no "
-             "statement names another. " + m.reading(ctx)
+             "statement names another. " + m.reading(ctx) + " " + against
              + (f" The card {' and '.join(f'`{k}`' for k in ELSEWHERE)} is not a declaration of this file: it is "
                 f"{other_file}, which a main theorem of the paper states. Its text names nothing of this file, and "
                 "no arrow is read for it." if ELSEWHERE else ""))
@@ -361,14 +386,16 @@ def build(m):
                 "amber", size=S)
     c.card(rx, y + h1 + 30, rw, "Read: this diagram", [
         f"**Checked at build time:** that `{FILE}.lean` declares these {len(decls)} names under these headings; "
-        f"that the names read from its text are the {len(EXPECTED)} arrows, no more and no fewer; that its "
+        f"that the names read from its text are the {len(EXPECTED)} arrows, no more and no fewer, and that "
+        f"the references `lean-refs.json` records among the cards are those arrows and {len(RECORDED)} more; that its "
         f"{num(len(statements))} propositions" + (f", and then {' and '.join(f'`{k}`' for k in ELSEWHERE)},"
                                                   if ELSEWHERE else "")
         + f" are, in order, those of the {num(len(main))} main theorems of paper {PAPER} in "
         f"`{main[0]['challenge'].file}.lean`, each with one theorem of the same name in the proofs; that "
         "`docs/INDEX.md` lists the file's declarations under the printed numbers the cards give.",
-        "**Not checked:** that a proposition says what the paper prints, that a docstring describes its "
-        "proposition, or that a proof is accepted. No Lean was built and Comparator was not run."
+        "**Not checked:** that a proposition says what the paper prints, or that a docstring describes its "
+        "proposition. No Lean is built to draw this diagram and it runs no Comparator; what a build and a run "
+        "of Comparator showed is on diagram F7."
         + (" " + m.UNNAMED if N_UNNAMED else ""),
     ], "red", size=S, h=max(ht - h1 - 30, 0) or None)
     return c

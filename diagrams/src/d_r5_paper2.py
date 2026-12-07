@@ -167,6 +167,8 @@ N_DEPARTURES = 2
 
 
 HEADING = "What a classical reduction does with an oracle, and a quantum one with a circuit"
+# The references Lean records among the cards that are not arrows (src/lean-refs.json, read from a build): none.
+RECORDED = []
 
 
 def reading(ctx):
@@ -243,5 +245,5 @@ def build():
     """The records above, handed to the code the paper posters share, which compares each with the file."""
     return paper.build(types.SimpleNamespace(
         ID=ID, W=W, G=G, S=S, VG=VG, PAPER=PAPER, FILE=FILE, NS=NS, SECTIONS=SECTIONS, STATED=STATED, AMONG=AMONG,
-        ELSEWHERE=ELSEWHERE, PLACE=PLACE, EXPECTED=EXPECTED, INDEXED=INDEXED, OUTSIDE=OUTSIDE, N_UNNAMED=N_UNNAMED,
-        UNNAMED=UNNAMED, N_DEPARTURES=N_DEPARTURES, reading=reading, key=key))
+        ELSEWHERE=ELSEWHERE, PLACE=PLACE, EXPECTED=EXPECTED, RECORDED=RECORDED, INDEXED=INDEXED, OUTSIDE=OUTSIDE,
+        N_UNNAMED=N_UNNAMED, UNNAMED=UNNAMED, N_DEPARTURES=N_DEPARTURES, reading=reading, key=key))

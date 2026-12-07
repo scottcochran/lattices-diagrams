@@ -1,0 +1,22 @@
+{
+ "commit": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+ "toolchain": "leanprover/lean4:v4.34.1",
+ "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+ "script_sha256": "4babe40b0639d39bc8227ba70ce76f8b3bdb09349a7454799bf66f40135b294d",
+ "script": "tools/lean-refs.lean",
+ "graph": [
+  "CryptoDefs",
+  "ConsistencyDefs",
+  "PaperDefs",
+  "PaperDetails"
+ ],
+ "comparator": {
+  "comparator": "d03acab154d269c06e60e4de7e4cc85deebff94b",
+  "lean4export": "076e8e57707e813375e8f9da8bf989799ace9680",
+  "nanoda": "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929",
+  "landrun": "811cfff51ceaf3d9843708aa6d22e9b84ccac8b4",
+  "script": "`.github/scripts/comparator-check.sh` of the checkout, with `.github/pins/lattices.env`, one configuration a run",
+  "sandbox": "landrun 0.1.18 with `--best-effort`, as Comparator calls it, on Linux 6.18 with Landlock ABI 7; landrun asks for ABI 9 and without `--best-effort` it fails to apply its sandbox there. In a test on that machine a write outside the allowed paths was refused.",
+  "machine": "a cloud container with 4 cores and 15 GB of memory, 2026.12.07"
+ }
+}

@@ -137,6 +137,9 @@ N_UNNAMED = 0
 UNNAMED = ""
 # The bullets of docs/departures.md under "Paper 3".
 N_DEPARTURES = 4
+# The references Lean records among the cards that are not arrows: the text of the second does not write the name
+# of the first (src/lean-refs.json, read from a build). Each uses `publicKeyDigits` and writes no `PublicKey`.
+RECORDED = [("PublicKey", "BreaksDecisionLWE"), ("PublicKey", "BreaksEncryption")]
 
 
 def reading(ctx):
@@ -198,5 +201,6 @@ def build():
     """The records above, handed to the code the paper posters share, which compares each with the file."""
     return paper.build(types.SimpleNamespace(
         ID=ID, W=W, G=G, S=S, VG=VG, PAPER=PAPER, FILE=FILE, NS=NS, SECTIONS=SECTIONS, STATED=STATED, AMONG=AMONG,
-        PLACE=PLACE, EXPECTED=EXPECTED, INDEXED=INDEXED, OUTSIDE=OUTSIDE, N_UNNAMED=N_UNNAMED, UNNAMED=UNNAMED,
+        PLACE=PLACE, EXPECTED=EXPECTED, RECORDED=RECORDED, INDEXED=INDEXED, OUTSIDE=OUTSIDE,
+        N_UNNAMED=N_UNNAMED, UNNAMED=UNNAMED,
         N_DEPARTURES=N_DEPARTURES, reading=reading, key=key))

@@ -97,6 +97,12 @@ def build():
     total = len(stm)
     n_direct = sum(1 for s in stm.values() if s["direct"])
     n_named = sum(1 for s in stm.values() if s["prop"] and p.names(s["prop"], s["proof"]))
+    # the same, as a build records it (lean-refs.json): the type of the theorem is that proposition and no more
+    states = {x["theorem"]: x["is"] for x in lat.read_refs()["theorems"]}
+    wrong = sorted(n for n, s in stm.items() if states[n] != (s["prop"].name if s["prop"] else None))
+    if wrong:
+        raise ValueError(f"R1: by src/lean-refs.json the type of {wrong[:4]} is not the proposition the text pairs "
+                         "it with and nothing else (for a theorem on the machine: is one proposition)")
     if n_named != n_main + n_further:
         raise ValueError(f"R1: of the {n_main + n_further} theorems of the papers, the text of {n_named} proofs "
                          "names the proposition")
@@ -133,9 +139,10 @@ def build():
                "what that rests on in the files: the papers, the three lists of theorem names Comparator is given, "
                "and the chain of five files that every name runs through, from a proposition that states a "
                "printed result to the theorem that proves it. Band 2 follows one statement; band 3 counts all "
-               f"{total}. **No Lean was built and Comparator was not run** for this diagram: it reads the text of "
+               f"{total}. **No Lean is built and Comparator is not run** to draw this diagram: it reads the text of "
                "the files and says where a statement stands and that a theorem of the same name stands in a file "
-               "the solution imports. It does not say that a proof is accepted, and it does not compare a "
+               "the solution imports. It does not say that a proof is accepted; diagram F7 draws what one build "
+               "of the folder and one run of Comparator showed. And it does not compare a "
                "statement with its paper: the papers are PDF files, which this diagram links and does not read.",
                W, f"`{lat.REPO}` at {p.commit}, the folder `{lat.FOLDER}/`: `README.md` for the tables of the papers, "
                "of what is formalized and for the quoted paragraphs; `lakefile.toml` for the libraries; the three "
@@ -265,7 +272,8 @@ def build():
         bullets=[f"`{proof.name}`: the one declaration of this name outside `Challenge/`, stated with "
                  f"`{prop.last}` in the namespace `{'.'.join(proof.scope)}`.",
                  "Whether this term proves the proposition is Lean's to say, and Comparator's whether it is the "
-                 "proposition of the Challenge file. Neither was run here."],
+                 "proposition of the Challenge file. Neither is run to draw this diagram; F7 draws what a build "
+                 "and a run of Comparator showed."],
         foot=[f"**Lean** {linked(p.decl_url(proof), code(proof.file + '.lean:' + str(proof.line), 60))}"])
     hh = max(node(c, 0, 0, CW5, draw=False, **kw) for kw in chain.values())
     pos, rowof = {}, {}
@@ -333,7 +341,9 @@ def build():
         "the machine are stated in full in their Challenge file.",
         f"**The proof.** Each name is declared exactly once outside `Challenge/`, as a theorem, in a file the "
         f"Solution file imports: for {n_direct} directly, for {total - n_direct} through other files. For all "
-        f"{n_named} theorems of the papers the text of that theorem names the proposition.",
+        f"{n_named} theorems of the papers the text of that theorem names the proposition, and by a build of "
+        "the folder, read once (`lean-refs.json`, diagram F7), the compiled type of each is that proposition and "
+        "nothing else.",
         f"**The words.** {n_sorry[0]} lines of code hold the word `sorry`, all in `Challenge/`, one for each "
         f"theorem; {n_sorry[1]} lines elsewhere do, and {n_axiom} lines begin with `axiom`. This is a search of "
         "the text, comments left out, not a check by Lean.",
@@ -358,14 +368,15 @@ def build():
              say=rich(how[3].split(":**", 1)[1]), foot=[src + ", fourth paragraph, after its opening words"]),
     ]
     own = [
-        "The checks quoted beside this card are the folder's account of the formalization. This diagram repeated "
-        "none of them: it built no Lean and ran neither Comparator nor a kernel. It says what the files state, "
-        "and where.",
+        "The checks quoted beside this card are the folder's account of the formalization. This diagram repeats "
+        "none of them: it builds no Lean and runs neither Comparator nor a kernel. It says what the files state, "
+        "and where. Diagram F7 draws what one build of the folder and one run of Comparator, made by hand at this "
+        "commit, showed.",
         "What it adds is narrow. Read from the text, the README's counts are the counts of the Challenge files, "
         "every compared name has one proposition and one theorem behind it, and `sorry` stands where the README "
         "says it does.",
         "Whether a proposition says what its paper prints is for the reader to judge, as the README has it. "
-        "`docs/departures.md` lists the differences the folder itself records; no poster draws it yet.",
+        "`docs/departures.md` lists the differences the folder itself records; diagram F1 draws it.",
     ]
     hh = max([node(c, 0, 0, qw, draw=False, **kw) for kw in quoted]
              + [c.card(0, 0, qw, "Read: this diagram", own, draw=False, size=S)])

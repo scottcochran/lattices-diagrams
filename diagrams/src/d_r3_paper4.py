@@ -116,6 +116,14 @@ N_UNNAMED = 1
 N_DEPARTURES = 3
 UNNAMED = (f"{N_UNNAMED} declaration of the file is not drawn: an `instance` without a name, in the namespace "
            "`Parameters`.")
+# The references Lean records among the cards that are not arrows: the text of the second does not write the name
+# of the first (src/lean-refs.json, read from a build). Six take `x : Parameters` from a `variable` line; in
+# `decryptionError` binds `keys` without a type and hands what `encryption` gives to `decryption`.
+RECORDED = [
+    ("Ciphertext", "decryptionError"), ("Parameters", "Parameters.Bounded"), ("Parameters", "Parameters.Decides"),
+    ("Parameters", "Parameters.Distinguishes"), ("Parameters", "Parameters.factor"),
+    ("Parameters", "Parameters.input"), ("Parameters", "Parameters.α"), ("PublicKey", "decryptionError"),
+]
 
 
 def reading(ctx):
@@ -150,5 +158,6 @@ def build():
     """The records above, handed to the code the paper posters share, which compares each with the file."""
     return paper.build(types.SimpleNamespace(
         ID=ID, W=W, G=G, S=S, VG=VG, PAPER=PAPER, FILE=FILE, NS=NS, SECTIONS=SECTIONS, STATED=STATED,
-        PLACE=PLACE, EXPECTED=EXPECTED, INDEXED=INDEXED, OUTSIDE=OUTSIDE, N_UNNAMED=N_UNNAMED, UNNAMED=UNNAMED,
+        PLACE=PLACE, EXPECTED=EXPECTED, RECORDED=RECORDED, INDEXED=INDEXED, OUTSIDE=OUTSIDE,
+        N_UNNAMED=N_UNNAMED, UNNAMED=UNNAMED,
         N_DEPARTURES=N_DEPARTURES, reading=reading, key=key))

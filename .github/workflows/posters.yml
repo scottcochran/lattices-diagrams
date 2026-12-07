@@ -10,6 +10,10 @@
 # proof-posters plugin, which is not here: the generator checks the file's hash, its commit and the hash of the
 # Lean files it was counted from against this checkout, and does not count again.
 #
+# F7, T2, R1 and R3 to R6 read diagrams/src/lean-refs.json, which tools/lean-refs.py wrote from a build of the
+# folder made by hand and from a run of Comparator on it: the generator checks the file's hash, its commit, the
+# hash of the Lean files, and its declarations, files and theorems against this checkout, and builds nothing.
+#
 # No Lean is built here and Comparator is not run. The plugin's three scripts (check-expectations.py,
 # determinism.py, check-links.py) are not run here either: the plugin is not in this repository.
 name: posters

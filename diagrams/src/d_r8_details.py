@@ -427,7 +427,8 @@ def build():
         "has, and that it does not name it; that the counts of names are the reader's.",
         "**Not checked:** that a statement says what the paper prints, that a docstring describes its "
         "proposition, that a detailed form implies or refines its statement, or that a proof is accepted. The "
-        "counts of names were not read against the files by eye. No Lean was built and Comparator was not run.",
+        "counts of names were not read against the files by eye. No Lean was built and Comparator was not run "
+        "for this diagram; diagram F7 draws what a build and a run of Comparator showed.",
         f"**Not drawn:** the {n_decls - n_all - n_thm:,} declarations of `{ROOT}/` that are neither a statement nor "
         f"a theorem, and the `import` lines among its {n_files} files; the texts of a pair side by side.",
     ]

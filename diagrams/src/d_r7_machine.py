@@ -519,7 +519,8 @@ def build():
         "the textbook's, or that a proof is accepted. The names of band 4 were read against the file by eye; the "
         f"names the reader does not read (band 4: after a dot that follows no name, in {len(dotted)} theorems) "
         "were not counted by eye, and a name is not followed into the definition it names. The lists of "
-        "declarations of band 3 are the reader's and were not read against the files by eye. No Lean was built and Comparator was not run.",
+        "declarations of band 3 are the reader's and were not read against the files by eye. No Lean was built and "
+        "Comparator was not run for this diagram; diagram F7 draws what a build and a run of Comparator showed.",
         f"**Not drawn:** the files of `proof/Crypto/` and `proof/CryptoConsistency/` beyond the "
         f"{len(set(WHERE.values()))} that hold the theorems; `proof/QL/Consistency/`, where "
         "`docs/departures.md` says classical oracle programs are tied.",

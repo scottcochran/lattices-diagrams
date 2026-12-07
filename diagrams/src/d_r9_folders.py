@@ -467,7 +467,8 @@ def build():
         "out of the folder; the levels; that the two folders on a cycle are the only ones; where the theorems of "
         "the compared statements are; the README's row.",
         "**Not checked:** what a folder is for, beyond the titles its files give; that a theorem is proved. No "
-        "Lean was built and Comparator was not run.",
+        "Lean was built and Comparator was not run for this diagram; diagram F7 draws what a build and a run "
+        "of Comparator showed.",
         "**Not drawn:** the files; the folders inside a folder; arrows.",
     ]
     c.card(X0, y, WW, "Read: this diagram", body, "red", size=S)

@@ -41,6 +41,8 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | The titles of the first three files, by path, of each of the 20 folders of `proof/QL/Cited/` | F4, band 2, a card's second bullet | in quotation marks, each before its file's name |
 | The first paragraph of the comment at the head of each of the 35 files of `proof/QLStatement/Cited/` | F4, band 3, the last column | a table cell; abridged at 430 characters with " …" |
 | The first paragraph of the comment at the head of each of the 44 files `proof/QLStatement/README.md` lists as the files of the main theorems | F3, band 3, the last column | a table cell; abridged at 520 characters with " …" |
+| The signature of each of the 117 declarations of the chain, as the source writes it | T2, the Lean panel of every card | a white panel in the code face, wrapped; a long one is cut, and the line in grey italics that counts the lines left out is the diagram's |
+| A docstring's first paragraph, for each declaration of the chain that has one | T2, a card's line in italics | italics; abridged at 420 characters with " …"; "The source gives this declaration no docstring." is the diagram's |
 
 ## 2. Quoted from the documents
 
@@ -82,6 +84,8 @@ Markdown emphasis is dropped and line breaks become spaces. Nothing else is chan
 | An item's label ("Lemma 3.2"), and the words after "not stated" | `docs/INDEX.md` | F2, band 2, the first cell of a row; F1, the bold word that opens a line under a bullet |
 | A declaration's name as the document lists it | `docs/INDEX.md` | F2, band 2, the second cell, in the code face, linked to the declaration's line |
 | The line on `scripts/PrintAxioms.lean` | `README.md`, the table "How the files are laid out" | T1, the subtitle and band 2, in quotation marks |
+| The words "How to check it" and "the fuller check"; the sentence "What a reader has to trust", whole; the words of the fourth row of "What is formalized" | `README.md` | F7, the headers of bands 1, 2 and 3, in quotation marks |
+| The last line of each of Comparator's three logs, and the two lines on the kernels | the logs of the run of Comparator, by way of `src/lean-refs.json`; they are not in the folder | F7, band 1, the last column of the first table and the card "Reading the counts", in quotation marks |
 
 ## 3. Computed
 
@@ -128,6 +132,15 @@ files'.
 - On T1: the chain itself, a card's pill (its place on the chain) and foot (path, declarations by keyword, lines
   of code, imports and importers), the colour (the folder, in the chain's order; `CYCLE`), the table of band 2
   and every number of "Reading the chain".
+- On T2: a card's pill (its place on the chain and the keyword) and foot (file and line), the colour (the
+  folder of the file, in the chain's order; `CYCLE`), the table of band 2 and every number of "Reading the
+  chain". The chain itself is not computed by the build: it is read from `src/lean-refs.json` and compared
+  with `PATH`.
+- On F7: every cell of every table. The numbers are read from `src/lean-refs.json`, which a tool of this
+  repository computed from a build; the build of the posters compares them with the diagram's records and
+  computes the sums, the shares, the medians and the comparison of band 4 from the file and the source.
+- On R3, R4, R5 and R6: the numbers of the sentence "Against a build" in a band's header, from the graph of
+  `src/lean-refs.json` and the reading of the text.
 
 ## 4. Written for this repository
 
@@ -217,6 +230,15 @@ Interpretations, each computed or behind a check that fails the build when the d
 | F2 | "Read: the counts": every file exists, every name is declared where the document says | raised by `Proof.index`; `N_NAMES`, `FILES` |
 | F2 | band 3: how many compared propositions the document lists, and what the unlisted are named | `LISTED`; the counts by name and namespace are computed |
 | T1 | the subtitle and "Reading the chain": no chain is longer, where it ties, where it ends, that it enters no folder twice | `PATH`; the rest computed, three clauses behind a check that raises |
+| T2 | the subtitle and "Reading the chain": no chain from a compared theorem is longer; at 100 of the 116 steps the text also names the earlier declaration; 30 of its 40 files are on T1's chain | `PATH`, against the chain of `src/lean-refs.json`; that it is the longest is the tool's reading of the build, and `read_refs` checks only that no theorem's recorded chain is longer; the other two computed from the source and from T1's `PATH` |
+| F7 | the subtitle and "Reading the counts": every compared theorem reaches the three axioms and no other, by the tool's walk and by `#print axioms`; no theorem rests on a `sorry`; each theorem of `Challenge/` has the type of its namesake | `AXIOMS`, `N_REACHED`, `COMPARED`; a check that raises if `sorryAx` is among the axioms or a configuration permits others |
+| F7 | "Reading the counts", on Comparator: each log has the two lines on the kernels and ends "Your solution is okay!"; what that says is given "by the README" | `VERDICTS`, `KERNELS`, `TOOLS`; the sentence on what an accepted run says is the README's claim, quoted in R1, not this repository's |
+| F7 | "Not used is not unproved"; "Reading the table": most of `proof/QL` is used, none of `Consistency`, more than half not in four folders | `COUNTS`, `BY_FOLDER`; the folders named are computed from it |
+| F7 | "Reading the tables": the statements reach declarations of the four trusted libraries alone; the type of 322 theorems is one proposition; circles are inductive types and structures | `TRUSTED`, `BY_LIBRARY`, `TIERS`; checks that raise |
+| F7 | band 4, "Reading the comparison": 49 misreadings, 12 in `mutual` blocks, 2 unfolded | `NOT_RECORDED`; the 12 computed from the files, the other reasons the eye's, recorded when the diagram was written (2026.12.07) |
+| R3, R4, R5 | "Against a build": every arrow is a reference Lean records; so many references are not arrows | `EXPECTED`, `RECORDED`, compared with the graph of `src/lean-refs.json` both ways |
+| R6 | "Against a build": of the pairs the text gives, 8 are not recorded and are misreadings; Lean records 792 besides | `NOT_RECORDED`, `N_PAIRS`; that the 8 are misreadings is the eye's (2026.12.07) |
+| R1 | the type of every paper theorem is its proposition and nothing else, as Lean compiled it | computed from `src/lean-refs.json` against the reader's pairing; raised |
 
 ## 5. Relations the source does not state
 
@@ -228,6 +250,16 @@ Interpretations, each computed or behind a check that fails the build when the d
   namespace `N` that ends in a capitalised name has an `f`. Lean's own resolution is not run. The pairs are
   recorded in `EXPECTED`, and R3's 52, R4's 76 and R5's 80 were read against the files by eye on 2026.12.06. A
   notation is not read: `uniformLaw` stands for a name of Mathlib and is no declaration.
+- **An arrow on T2, and a reference on F7**, is what Lean compiled, as `tools/lean-refs.lean` read it from a
+  build: B refers to A when the type or the value of B's constant holds A's constant, or holds a constant no
+  declaration of the source is joined to (a proof Lean took out of a definition, an equation lemma, a
+  constructor, a projection) from which such references lead to A. A declaration of the source is joined to
+  the constant of its file with its name. "Used" is reached from the 385 compared theorems by those references,
+  from an inductive type to its constructors, and from a constructor or recursor to its type; "stated with" is
+  reached from the types of the 385 alone. These words are this repository's, and so is the walk: Lean has no
+  such list. A reference says that the compiled term names a constant, not where the source writes it.
+- **The reasons of F7's last table** ("Why, by eye") are the diagram's reading of the source line: a field, a
+  bound name, a name after a dot, a constructor, a name Lean unfolds. "One `mutual` block" alone is computed.
 - **A name is not read** where the text alone does not say what it means: a name that stands alone where the
   text of the declaration, or a `variable` line in force, binds it as a variable (`(P : Prog Ω Ξ)`, `∀ x,`,
   `fun r =>`, `{x | …}`); the name of a field or argument before `:=` (`{ time := T }`, `(k := 2)`); a name
@@ -323,5 +355,6 @@ The four papers. The bodies of proofs beyond the names in them and, for F5 and F
 tactic steps; the comments inside proofs. Of
 `docs/INDEX.md`, the files and names are read; the dots it writes for the further declarations of a file are
 not followed, so which declarations they stand for is on no poster. Of `proof/QLStatement/README.md`, F3 and F4 read the sections named in section 2; its section "What time and
-memory mean", three paragraphs before its first section and three of "Three tiers" are on no poster. `PaperDefs/README.md` and the other READMEs inside the folder are read by no poster yet. `.github/` of the repository, with the Comparator and nanoda
-commits its CI uses, is not read. No file of another project of anthropics/formal-math is read.
+memory mean", three paragraphs before its first section and three of "Three tiers" are on no poster. `PaperDefs/README.md` and the other READMEs inside the folder are read by no poster yet. `.github/` of the repository is read by no poster: the run of Comparator behind `src/lean-refs.json` used its
+script `comparator-check.sh` and its pins `pins/lattices.env`, and the commits of the tools on F7 are those
+`tools/meta-lean-refs.json` records of that run. No file of another project of anthropics/formal-math is read.

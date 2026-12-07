@@ -51,7 +51,16 @@ skill is how each of those is done here, with this repository's library, and the
     Both read `lat.read_tactics()`, the checked reading of `src/lean-tactics.json`, and draw with
     `src/tactics.py`. They draw no card `node` makes, so the manifest counts none. A new fact about the
     steps is added to `tools/tactics.py` and the file written again (`proof-posters:reading-tactics`), not
-    counted in a poster's module.
+    counted in a poster's module;
+  - what a build of the folder showed, as tables: `d_f7_build.py` (`COMPARED`, `VERDICTS`, `KERNELS`, `TOOLS`,
+    `BY_LIBRARY`, `TRUSTED`, `BY_FOLDER`, `READ`, `NOT_RECORDED`); and a chain of declarations, an arrow for
+    each reference Lean records: `d_t2_trace_declarations.py` (`PATH`). Both read `lat.read_refs()`, the
+    checked reading of `src/lean-refs.json`. A new fact about the compiled folder is added to
+    `tools/lean-refs.py` and the file written again from the built checkout
+    (`proof-posters:extracting-lean-deps`), not computed in a poster's module. A poster that draws arrows
+    read from text for declarations of `CryptoDefs/`, `ConsistencyDefs/`, `PaperDefs/` or `PaperDetails/`
+    checks them against `read_refs()["graph"]` as `paper.py` does, and records the references that are not
+    arrows (`RECORDED`) or the pairs Lean does not record (`NOT_RECORDED`).
 
 ## The module
 
@@ -63,7 +72,7 @@ skill is how each of those is done here, with this repository's library, and the
   `configs`, `statements`, `compared(paper, tier)`, `index(paper)` (a list of items, each a dict with `item`,
   `note`, `files` and `found`), `departures()`, `programs_readme()` (`proof/QLStatement/README.md`),
   `doc(name)`, `readme_section(title)`; `resolve`, `named_in`,
-  `after_dot`, `names`, `visible`, `depth`, `importers`; and `lat.read_tactics()` for the derived file. A table of a document a poster needs and the reader does
+  `after_dot`, `names`, `visible`, `depth`, `importers`; and `lat.read_tactics()` and `lat.read_refs()` for the two derived files. A table of a document a poster needs and the reader does
   not parse yet is parsed there, strictly: a changed header or a row of the wrong length raises.
 - **The papers are not read.** Link a paper with `p.doc_url(paper["pdf"])` and say that the poster does not read
   it. Never write that a Lean statement matches its paper.
@@ -83,13 +92,15 @@ skill is how each of those is done here, with this repository's library, and the
 | 2. Record what you expect | `EXPECTED` (edges as `(named, namer)`), `PLACE`, count guards (`N_*`), tables of counts (`COUNTS`, `IMPORTS`, `FOLDERS`); the full list is `[build].expected_names` in `proof-posters.toml`, and a new name is added there. The build raises `ValueError` with both values and what to re-read. |
 | 3. Four kinds of sentence | `diagrams/TEXT.md` is the rule. Quotations are in italics, a Lean panel, quotation marks or a card with the pill "quoted", and name their file. An interpretation is computed or guarded, and gets a row in TEXT.md, section 4. |
 | 4. Deterministic bytes | The only date is `lib.DATE`. Sort every ranking by count, then by name. `vary_env` is `PYTHONHASHSEED` 0, then 1. |
-| 5. Say what is not checked | No Lean is built and Comparator is not run; the papers are not read; a card says what is stated, not that it is proved; an arrow between declarations is a reading of text; an import says a file may use another, not what it uses. |
+| 5. Say what is not checked | No Lean is built to draw a poster and the build does not run Comparator; a poster that reads `lean-refs.json` says that it comes from one build and one run made by hand; the papers are not read; a card says what is stated, not that it is proved; an arrow between declarations is a reading of text unless the poster says it is a reference Lean records; an import says a file may use another, not what it uses. |
 | 6. The docs that count | The list under "The docs a poster touches", below. |
 
 An arrow read from text is also read against the file by eye, once, when it is recorded, and the poster and
 `PLAN.md` say that it was. `named_in` gives fewer names than the text has: it passes over a bound variable, a
 field name before `:=`, a name after a dot that follows no name, and `v.f` where `v` is bound without a type
-(`diagrams/TEXT.md`, section 5). A poster that counts names says that a count can be short.
+(`diagrams/TEXT.md`, section 5). A poster that counts names says that a count can be short. Where
+`lean-refs.json` has the references (its `graph_files`), the reading is also set against them, and a pair read
+and not recorded is listed with why, read in the source by eye.
 
 ## Build and look
 

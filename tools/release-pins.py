@@ -11,7 +11,8 @@ LATTICES_COMMIT it is given is the one lat.py assigns and FULL_COMMIT begins wit
 record a pin other than the one its posters were drawn at. LEAN_TACTICS_SHA256 is read from lat.py as well, and
 what the tactics file was counted with from tools/meta-tactics.json; it stops unless the file hashes to its pin
 and the meta file's commit is FULL_COMMIT, so that a release cannot record a derived file other than the one its
-posters were drawn from. The commit of this repository and the run come from the workflow's environment (GITHUB_SHA,
+posters were drawn from. LEAN_REFS_SHA256 and tools/meta-lean-refs.json are read and checked the same way, for the
+file read from a build. The commit of this repository and the run come from the workflow's environment (GITHUB_SHA,
 GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_REPOSITORY); outside a workflow they are written as "local". The Pages
 site serves the file, and its deploy job reads the tag back from it. Standard library only.
 """
@@ -27,6 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PINS = ROOT / "diagrams" / "src" / "lat.py"
 TACTICS = ROOT / "diagrams" / "src" / "lean-tactics.json"
 META = ROOT / "tools" / "meta-tactics.json"
+REFS = ROOT / "diagrams" / "src" / "lean-refs.json"
+META_REFS = ROOT / "tools" / "meta-lean-refs.json"
 
 
 def pin_of(name, pattern):
@@ -55,12 +58,22 @@ def main(tag, pin, full):
         sys.exit(f"release-pins: {TACTICS.relative_to(ROOT)} hashes to {held}, LEAN_TACTICS_SHA256 is {tactics}")
     if meta["commit"] != full:
         sys.exit(f"release-pins: {META.relative_to(ROOT)} was counted at {meta['commit']}, the pin resolves to {full}")
+    refs = pin_of("LEAN_REFS_SHA256", "[0-9a-f]{64}")
+    held = hashlib.sha256(REFS.read_bytes()).hexdigest()
+    meta_refs = json.loads(META_REFS.read_text(encoding="utf-8"))
+    if held != refs:
+        sys.exit(f"release-pins: {REFS.relative_to(ROOT)} hashes to {held}, LEAN_REFS_SHA256 is {refs}")
+    if meta_refs["commit"] != full:
+        sys.exit(f"release-pins: {META_REFS.relative_to(ROOT)} was read at {meta_refs['commit']}, the pin resolves "
+                 f"to {full}")
     print(json.dumps({
         "tag": tag,
         "source": {"repository": repo, "folder": folder, "pin": pin, "commit": full,
                    "url": f"https://github.com/{repo}/tree/{full}/{folder}"},
         "derived": {"LEAN_TACTICS_SHA256": {"sha256": tactics, "file": TACTICS.relative_to(ROOT).as_posix(),
-                                            "counted": meta}},
+                                            "counted": meta},
+                    "LEAN_REFS_SHA256": {"sha256": refs, "file": REFS.relative_to(ROOT).as_posix(),
+                                         "read": meta_refs}},
         "generator": {"commit": sha, "url": f"{here}/commit/{sha}"},
         "python": platform.python_version(),
         "run": {"id": run, "url": f"{here}/actions/runs/{run}"},
